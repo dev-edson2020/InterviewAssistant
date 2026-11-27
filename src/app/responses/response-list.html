@@ -53,7 +53,7 @@
           @default { {{ response.title }} }
           }
         </span>
-        @if (response.audioAvailable) {
+      @if (audio.entries()[response.id]?.storage_path || (data.isDemo(preparationId()) && response.audioAvailable)) {
         @if (selectedId() === response.id) {
         <span class="response-card__equalizer" aria-hidden="true"><i></i><i></i><i></i></span>
         } @else {
@@ -73,11 +73,14 @@
       </div>
       }
     </div>
-    <p class="response-page__demo-note">Prévia visual: a seleção destaca a resposta. A reprodução real será conectada em
-      uma etapa futura.</p>
+    @if (data.isDemo(preparationId())) {
+      <p class="response-page__demo-note">Exemplos de demonstração. A geração de áudio está disponível nas respostas da sua conta.</p>
+    } @else if (audio.error()) {
+      <p class="status-message status-message--error" role="status">{{ audio.error() }}</p>
+    }
   </section>
 </main>
-<app-audio-player [response]="selectedResponse()" />
+<app-audio-player [response]="selectedResponse()" [demo]="data.isDemo(preparationId())" />
 } @else {
 <main id="main-content" class="response-page">
   <section class="empty-state">

@@ -1,0 +1,324 @@
+"""Process the signed-in user's audio queue using the loopback Kokoro API."""
+
+import argparse
+from dataclasses import dataclass
+from getpass import getpass
+from pathlib import Path
+from urllib.error import HTTPError, URLError
+from urllib.parse import quote
+from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
+from xml.sax.saxutils import escape
+import json
+import re
+import sys
+import time
+import uuid
+
+from windows_credentials import Credential
+
+
+ROOT = Path(__file__).resolve().parent
+PROJECT = "https://bvhoxbqroxqvslbibdvr.supabase.co"
+KOKORO = "http://127.0.0.1:7860"
+VOICES = ("pf_dora", "pm_alex", "pm_santa")
+MAX_BYTES = 2 * 1024 * 1024
+SAMPLE = (
+    "Minha experiência inclui APIs REST, Java e Angular. Eu acompanho a qualidade com testes automatizados.\n\n"
+    "Em um projeto recente, reduzi o tempo de resposta de uma consulta ao PostgreSQL."
+)
+
+
+class RequestError(Exception):
+    def __init__(self, status=0):
+        self.status = status
+
+
+class NoRedirect(HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+HTTP = build_opener(ProxyHandler({}), NoRedirect())
+
+
+def request(base, path, *, body=None, headers=None, timeout=10, limit=262_144):
+    headers = dict(headers or {})
+    if body is not None and not isinstance(body, bytes):
+        headers["Content-Type"] = "application/json"
+        body = json.dumps(body, ensure_ascii=False).encode()
+    try:
+        with HTTP.open(Request(base + path, body, headers), timeout=timeout) as response:
+            data = response.read(limit + 1)
+            if len(data) > limit:
+                raise RequestError(413)
+            return data
+    except HTTPError as error:
+        error.close()
+        raise RequestError(error.code) from None
+    except (URLError, OSError):
+        raise RequestError() from None
+
+
+def decode(data):
+    return json.loads(data) if data else None
+
+
+@dataclass(frozen=True)
+class Settings:
+    voice: str
+    speed: float
+    sentence_pause_ms: int
+    paragraph_pause_ms: int
+    poll_seconds: int
+    auth_config: Path
+
+    @classmethod
+    def load(cls, config):
+        settings = json.loads(config.read_text(encoding="utf-8-sig"))
+        config_file = config.parent / settings["auth_config"]
+        result = cls(settings["voice"], float(settings["speed"]), int(settings["sentence_pause_ms"]),
+                     int(settings["paragraph_pause_ms"]), int(settings["poll_seconds"]), config_file)
+        if (result.voice not in VOICES or not 0.65 <= result.speed <= 1
+                or not 0 <= result.sentence_pause_ms <= result.paragraph_pause_ms <= 1000
+                or not 5 <= result.poll_seconds <= 15):
+            raise ValueError("Configuração de voz, pausas ou intervalo inválida.")
+        return result
+
+
+class Supabase:
+    def __init__(self, settings, email):
+        config = json.loads(settings.auth_config.read_text(encoding="utf-8-sig"))
+        self.key = config["publishableKey"]
+        if config["supabaseUrl"].rstrip("/") != PROJECT or not re.fullmatch(r"sb_publishable_[\w-]+", self.key):
+            raise ValueError("Use a URL do InterviewAssistant e uma Publishable Key.")
+        self.email = email
+        self.credential = Credential(f"InterviewAssistant/audio/{email}")
+        self.token = ""
+        self.refresh = self.credential.read()
+        self.expires = 0
+
+    def authorize(self):
+        if time.monotonic() < self.expires:
+            return
+        headers = {"apikey": self.key}
+        if self.refresh:
+            try:
+                session = decode(request(PROJECT, "/auth/v1/token?grant_type=refresh_token",
+                                         headers=headers, body={"refresh_token": self.refresh}))
+                self.accept(session)
+                return
+            except RequestError as error:
+                if error.status not in (400, 401, 403):
+                    raise
+                self.credential.delete()
+                self.refresh = None
+        if not sys.stdin.isatty():
+            raise ValueError("Abra um terminal interativo para autenticar.")
+        password = getpass("Senha da sua conta (não será armazenada): ")
+        session = decode(request(PROJECT, "/auth/v1/token?grant_type=password",
+                                 headers=headers, body={"email": self.email, "password": password}))
+        self.accept(session)
+
+    def accept(self, session):
+        if session["user"]["email"].casefold() != self.email:
+            self.credential.delete()
+            raise ValueError("A sessão retornada pertence a outra conta.")
+        self.token = session["access_token"]
+        self.refresh = session["refresh_token"]
+        self.expires = time.monotonic() + max(1, int(session["expires_in"]) - 60)
+        if not self.credential.write(self.refresh) and not getattr(self, "_warned", False):
+            self._warned = True
+            print("O cofre do Windows não está disponível. O token fica só na memória.")
+
+    def call(self, path, body, headers=None):
+        self.authorize()
+        try:
+            return request(PROJECT, path, body=body,
+                           headers={"apikey": self.key, "Authorization": f"Bearer {self.token}", **(headers or {})})
+        except RequestError as error:
+            if error.status == 401:
+                self.expires = 0
+            raise
+
+    def rpc(self, name, body):
+        return decode(self.call(f"/rest/v1/rpc/interview_audio_{name}", body))
+
+    def upload(self, job, data):
+        path = job["object_path"]
+        pieces = path.split("/")
+        if (len(pieces) != 6 or pieces[-1] != "audio.mp3"
+                or any(str(uuid.UUID(piece)) != piece for piece in pieces[:-1])
+                or pieces[3] != job["job_id"] or pieces[4] != job["claim_id"]):
+            raise ValueError("Caminho inesperado para o áudio.")
+        self.call("/storage/v1/object/interview-audios/" + quote(path, safe="/"), data,
+                  {"Content-Type": "audio/mpeg", "x-upsert": "false"})
+
+
+def ssml(content, settings):
+    # Keep sentence separators out of decimal numbers and programming identifiers.
+    segments = re.split(r"(\n\s*\n|(?<=[.!?])[^\S\n]+)", content.strip().replace("\r\n", "\n"))
+    output = ["<speak>"]
+    budget = 29_000
+    for index, segment in enumerate(segments):
+        if index % 2:
+            pause = settings.paragraph_pause_ms if "\n" in segment else settings.sentence_pause_ms
+            if budget >= pause and len(output) < 400:
+                output.append(f'<break time="{pause}ms"/>')
+                budget -= pause
+            else:
+                output.append(" ")
+        else:
+            output.append(escape(re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f]", "", segment)))
+    return "".join(output) + "</speak>"
+
+
+def mp3_duration(data):
+    position = 0
+    if data[:3] == b"ID3" and len(data) >= 10:
+        size = 0
+        for byte in data[6:10]:
+            if byte >= 128:
+                raise ValueError("ID3 inválido")
+            size = (size << 7) | byte
+        position = 10 + size + (10 if data[3] == 4 and data[5] & 16 else 0)
+    seconds = 0.0
+    frames = 0
+    while position + 4 <= len(data):
+        if len(data) - position == 128 and data[position:position + 3] == b"TAG":
+            position = len(data)
+            break
+        header = int.from_bytes(data[position:position + 4], "big")
+        version, layer = (header >> 19) & 3, (header >> 17) & 3
+        bitrate, sample = (header >> 12) & 15, (header >> 10) & 3
+        if header >> 21 != 0x7ff or version == 1 or layer != 1 or not 1 <= bitrate <= 14 or sample == 3:
+            raise ValueError("Quadro MPEG inválido")
+        if version == 3:
+            bits = (32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320)[bitrate - 1]
+            rate = (44100, 48000, 32000)[sample]
+            samples = 1152
+        else:
+            bits = (8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160)[bitrate - 1]
+            rate = (22050, 24000, 16000)[sample] // (2 if version == 0 else 1)
+            samples = 576
+        position += samples * bits * 125 // rate + ((header >> 9) & 1)
+        frames += 1
+        seconds += samples / rate
+    if position != len(data) or frames < 2 or not 0 < seconds <= 600:
+        raise ValueError("MP3 incompleto ou duração inválida")
+    return round(seconds, 3)
+
+
+def voice_available(voice):
+    speakers = decode(request(KOKORO, "/tts/speakers?language=p"))
+    return voice in speakers["speakers"]
+
+
+def render(content, voice, settings):
+    return request(KOKORO, "/tts/generate", body={
+        "text": ssml(content, settings), "input_type": "ssml", "voice": voice,
+        "speed": settings.speed, "device": "cpu", "output_format": "mp3",
+    }, timeout=125, limit=MAX_BYTES)
+
+
+def process(cloud, job, settings):
+    identifiers = {"p_job": job["job_id"], "p_claim": job["claim_id"]}
+    error_code, retry = "kokoro_unavailable", True
+    try:
+        audio = render(job["content"], settings.voice, settings)
+        error_code, retry = "invalid_mp3", False
+        duration = mp3_duration(audio)
+        error_code, retry = "upload_failed", True
+        try:
+            cloud.upload(job, audio)
+        except RequestError as error:
+            # A timeout can hide a successful upload. Verify via the idempotent finish RPC.
+            if error.status not in (0, 409, 500, 502, 503, 504):
+                raise
+        error_code = "finish_failed"
+        for attempt in range(3):
+            try:
+                if cloud.rpc("finish", {**identifiers, "p_duration": duration}):
+                    print(f"Áudio concluído: {job['job_id']}", flush=True)
+                    return
+            except RequestError as error:
+                if error.status not in (0, 401, 429, 500, 502, 503, 504):
+                    raise
+            if attempt < 2:
+                time.sleep(2 ** attempt)
+    except RequestError as error:
+        if error.status in (400, 413, 422):
+            retry = False
+    except ValueError:
+        retry = False
+    print(f"Tentativa interrompida: {job['job_id']} ({error_code})", flush=True)
+    try:
+        cloud.rpc("fail", {**identifiers, "p_error": error_code, "p_retry": retry})
+    except RequestError:
+        print("A fila retomará o pedido depois que a reserva expirar.", flush=True)
+
+
+def work(cloud, settings):
+    cloud.authorize()
+    voice_checked = False
+    delay = settings.poll_seconds
+    print("Agente iniciado. Deixe esta janela aberta.", flush=True)
+    while True:
+        try:
+            request(KOKORO, "/health/ready")
+            if not voice_checked:
+                if not voice_available(settings.voice):
+                    raise ValueError(f"Voz {settings.voice} indisponível no Kokoro instalado.")
+                voice_checked = True
+            jobs = cloud.rpc("claim", {"p_voice": settings.voice, "p_speed": settings.speed})
+            if jobs:
+                process(cloud, jobs[0], settings)
+            delay = settings.poll_seconds
+        except RequestError as error:
+            if error.status in (400, 401, 403, 404):
+                raise
+            if delay == settings.poll_seconds:
+                print("Conexão temporariamente indisponível. O agente tentará novamente.", flush=True)
+            delay = min(delay * 2, 60)
+        time.sleep(delay)
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--config", type=Path, default=ROOT / "config.local.json")
+    parser.add_argument("--samples", action="store_true")
+    parser.add_argument("--forget-session", action="store_true")
+    args = parser.parse_args()
+    if args.forget_session:
+        email = input("E-mail: ").strip().casefold()
+        Credential(f"InterviewAssistant/audio/{email}").delete()
+        print("Sessão removida deste computador.")
+        return
+    settings = Settings.load(args.config.resolve())
+    if args.samples:
+        directory = ROOT / "samples"
+        directory.mkdir(exist_ok=True)
+        for voice in VOICES:
+            if not voice_available(voice):
+                print(f"{voice} indisponível no Kokoro instalado.")
+                continue
+            audio = render(SAMPLE, voice, settings)
+            duration = mp3_duration(audio)
+            path = directory / f"{voice}.mp3"
+            path.write_bytes(audio)
+            print(f"{path.name}: {duration:.2f}s")
+        return
+    email = input("E-mail da conta InterviewAssistant: ").strip().casefold()
+    if not email or "@" not in email:
+        raise ValueError("Informe o e-mail da sua conta.")
+    work(Supabase(settings, email), settings)
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except KeyboardInterrupt:
+        print("\nAgente encerrado.")
+    except RequestError as error:
+        raise SystemExit(f"Serviço indisponível ou acesso recusado (HTTP {error.status}).") from None
+    except (ValueError, KeyError, OSError):
+        raise SystemExit("Confira a configuração local, a voz instalada e a sessão da conta.") from None

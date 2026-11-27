@@ -1,0 +1,8 @@
+{
+  "auth_config": "../public/auth-config.local.json",
+  "voice": "pf_dora",
+  "speed": 0.82,
+  "sentence_pause_ms": 280,
+  "paragraph_pause_ms": 560,
+  "poll_seconds": 10
+}

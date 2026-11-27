@@ -49,10 +49,16 @@ export class InterviewDataService {
   private readonly preparationsState = signal<Preparation[]>([]);
   private readonly responsesState = signal<Record<string, ResponseCard[]>>(this.demoResponses());
   private readonly counts = signal<Record<string, number>>({});
+  private readonly audioOwnerState = signal<string | null>(null);
   private scope?: Scope;
 
   readonly preparations = this.preparationsState.asReadonly();
   readonly demoPreparations = DEMO_PREPARATIONS;
+  readonly audioOwner = this.audioOwnerState.asReadonly();
+
+  audioSession(): Readonly<Scope> {
+    return this.requireScope();
+  }
 
   activateSession(client: SupabaseClient, userId: string, accessToken: string): void {
     if (this.scope?.userId === userId && this.scope.client === client) {
@@ -61,10 +67,12 @@ export class InterviewDataService {
     }
     if (this.scope) this.resetSessionData();
     this.scope = { client, userId, accessToken };
+    this.audioOwnerState.set(userId);
   }
 
   resetSessionData(): void {
     this.scope = undefined;
+    this.audioOwnerState.set(null);
     this.preparationsState.set([]);
     this.counts.set({});
     this.responsesState.set(this.demoResponses());

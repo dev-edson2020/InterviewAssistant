@@ -9,6 +9,11 @@
 # Node
 /node_modules
 /public/auth-config.local.json
+/audio-agent/config.local.json
+/audio-agent/.venv/
+/audio-agent/.cache/
+/audio-agent/samples/
+/audio-agent/**/__pycache__/
 npm-debug.log
 yarn-error.log
 

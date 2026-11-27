@@ -52,6 +52,21 @@
   &__details { display: grid; min-inline-size: 0; flex: 1; gap: tokens.$space-1; }
   &__title { overflow: hidden; color: tokens.$color-text; font-size: tokens.$font-size-sm; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
   &__state { overflow: hidden; color: tokens.$color-text-secondary; font-size: tokens.$font-size-xs; line-height: tokens.$line-height-normal; text-overflow: ellipsis; white-space: nowrap; }
+  &__queue {
+    inline-size: fit-content;
+    min-block-size: tokens.$space-5;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: tokens.$color-text;
+    font: inherit;
+    font-size: tokens.$font-size-xs;
+    text-decoration: underline;
+    text-underline-offset: tokens.$space-1;
+    &:disabled { opacity: tokens.$disabled-opacity; }
+    &:focus-visible { @include mixins.focus-ring; }
+  }
+  &__details:has(&__queue) { gap: 0; }
 
   &__controls {
     display: flex;
@@ -68,7 +83,9 @@
       border-radius: tokens.$radius-pill;
       background: tokens.$color-surface;
       color: tokens.$color-text-secondary;
-      opacity: tokens.$disabled-opacity;
+      &:disabled { opacity: tokens.$disabled-opacity; }
+      &:focus-visible { @include mixins.focus-ring; }
+      &[aria-pressed='true'] { border-color: tokens.$color-primary; color: tokens.$color-text; }
     }
 
     svg { inline-size: tokens.$icon-size-md; block-size: tokens.$icon-size-md; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: tokens.$icon-stroke; }
@@ -81,7 +98,6 @@
     background: tokens.$brand-gradient;
     box-shadow: tokens.$button-shadow;
     color: tokens.$color-white;
-    opacity: tokens.$disabled-opacity;
 
     svg { inline-size: tokens.$icon-size-md; block-size: tokens.$icon-size-md; fill: currentColor; stroke: none; }
   }
@@ -99,12 +115,31 @@
     line-height: tokens.$line-height-tight;
   }
 
-  &__trackline { block-size: tokens.$audio-timeline-height; flex: 1; overflow: hidden; border-radius: tokens.$radius-pill; background: rgba(tokens.$color-white, tokens.$opacity-surface); }
-  &__trackline span { display: block; inline-size: 0; block-size: 100%; background: var(--player-progress-accent); }
+  &__trackline {
+    min-inline-size: 0;
+    flex: 1;
+    margin: 0;
+    accent-color: var(--player-progress-accent);
+    &:focus-visible { @include mixins.focus-ring; }
+  }
 }
 
 @media (min-width: tokens.$breakpoint-tablet) {
   :host { padding-inline: tokens.$space-4; background: transparent; backdrop-filter: none; }
   .audio-player { padding-inline: tokens.$space-5; }
   .audio-player__timeline { inset-inline: tokens.$space-5; margin-inline-start: calc(tokens.$audio-cover-size + tokens.$space-3); }
+}
+
+:host(.audio-player-inline) {
+  position: static;
+  block-size: auto;
+  padding: 0;
+  background: transparent;
+  backdrop-filter: none;
+}
+
+:host(.audio-player-inline) .audio-player {
+  max-inline-size: none;
+  border-block-end: tokens.$border-width solid tokens.$color-border;
+  border-radius: tokens.$radius-xl;
 }

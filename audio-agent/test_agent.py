@@ -1,0 +1,62 @@
+import unittest
+from pathlib import Path
+from unittest.mock import Mock, patch
+from uuid import uuid4
+
+from agent import RequestError, Settings, Supabase, mp3_duration, process, ssml
+
+
+SETTINGS = Settings("pm_alex", 0.82, 280, 560, 10, Path("unused"))
+JOB = {"job_id": "job", "claim_id": "claim", "content": "Texto salvo."}
+# Synthetic MPEG-1 Layer III headers, 128 kbps at 44.1 kHz. No voice is encoded.
+FRAME = bytes.fromhex("fffb9000") + bytes(413)
+
+
+class AgentTest(unittest.TestCase):
+    def test_sentence_and_paragraph_pauses_escape_input(self):
+        markup = ssml("A & B. Versão 2.0.\n\n<texto> com .NET.", SETTINGS)
+        self.assertEqual(markup, '<speak>A &amp; B.<break time="280ms"/>Versão 2.0.'
+                         '<break time="560ms"/>&lt;texto&gt; com .NET.</speak>')
+
+    def test_mp3_validation_detects_truncation_and_reads_multiple_frames(self):
+        self.assertAlmostEqual(mp3_duration(FRAME * 4), 0.104, places=3)
+        with self.assertRaises(ValueError):
+            mp3_duration(FRAME * 2 + FRAME[:100])
+        with self.assertRaises(ValueError):
+            mp3_duration(b'{"error":"not audio"}')
+
+    def test_upload_rejects_path_of_a_different_claim(self):
+        cloud = object.__new__(Supabase)
+        cloud.call = Mock()
+        owner, preparation, response, job, claim, foreign_claim = [str(uuid4()) for _ in range(6)]
+        with self.assertRaises(ValueError):
+            cloud.upload({"job_id": job, "claim_id": claim,
+                          "object_path": f"{owner}/{preparation}/{response}/{job}/{foreign_claim}/audio.mp3"}, FRAME)
+        cloud.call.assert_not_called()
+
+    @patch("agent.render", return_value=FRAME * 4)
+    def test_lost_upload_response_checks_existing_file_without_uploading_again(self, _render):
+        cloud = Mock()
+        cloud.upload.side_effect = RequestError()
+        cloud.rpc.return_value = True
+        process(cloud, JOB, SETTINGS)
+        cloud.upload.assert_called_once()
+        cloud.rpc.assert_called_once_with("finish", {"p_job": "job", "p_claim": "claim", "p_duration": 0.104})
+
+    @patch("agent.render", return_value=b"invalid")
+    def test_invalid_mp3_never_reaches_storage(self, _render):
+        cloud = Mock()
+        process(cloud, JOB, SETTINGS)
+        cloud.upload.assert_not_called()
+        cloud.rpc.assert_called_once_with("fail", {"p_job": "job", "p_claim": "claim",
+                                                   "p_error": "invalid_mp3", "p_retry": False})
+
+    @patch("agent.time.sleep")
+    @patch("agent.render", return_value=FRAME * 4)
+    def test_network_error_at_completion_retries_same_claim(self, _render, _sleep):
+        cloud = Mock()
+        cloud.rpc.side_effect = [RequestError(503), True]
+        process(cloud, JOB, SETTINGS)
+        cloud.upload.assert_called_once()
+        self.assertEqual(cloud.rpc.call_count, 2)
+        self.assertEqual(cloud.rpc.call_args_list[0], cloud.rpc.call_args_list[1])

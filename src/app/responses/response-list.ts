@@ -5,16 +5,19 @@ import { InterviewDataService, interviewDataMessage } from '../core/services/int
 import { Preparation } from '../core/models/preparation.model';
 import { ResponseCard } from '../core/models/response-card.model';
 import { AudioPlayer } from '../shared/audio-player/audio-player';
+import { AudioLibrary } from '../core/services/audio-library.service';
 
 @Component({
   selector: 'app-response-list',
   imports: [AudioPlayer, RouterLink],
+  providers: [AudioLibrary],
   templateUrl: './response-list.html',
   styleUrl: './response-list.scss',
 })
 export class ResponseList {
   private readonly route = inject(ActivatedRoute);
   protected readonly data = inject(InterviewDataService);
+  protected readonly audio = inject(AudioLibrary);
   private readonly destroyRef = inject(DestroyRef);
   private readonly router = inject(Router);
   private request = 0;
@@ -60,6 +63,7 @@ export class ResponseList {
       this.notice.set(info === 'response-saved' ? 'Resposta salva.' :
         info === 'demo-response-saved' ? 'Resposta de demonstração atualizada nesta sessão.' : '');
       this.preparationId.set(params.get('preparationId') ?? '');
+      this.audio.open(this.preparationId());
       this.selectedId.set(null);
       void this.load();
     });

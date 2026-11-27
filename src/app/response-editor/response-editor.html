@@ -27,14 +27,24 @@
       <section class="audio-manager" aria-labelledby="audio-manager-title">
         <div class="audio-manager__heading">
           <span class="audio-manager__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 10v4m4-7v10m4-14v18m4-13v8m4-5v2" /></svg></span>
-          <div><h2 id="audio-manager-title">Áudio da resposta</h2><p>{{ existing()?.response?.audioAvailable ? 'Arquivo de áudio associado' : 'Nenhum áudio associado' }}</p></div>
+          <div><h2 id="audio-manager-title">Áudio da resposta</h2></div>
         </div>
-        <p class="audio-manager__note">Os controles de áudio estarão disponíveis quando a integração for implementada.</p>
-        <div class="audio-manager__actions">
-          <button class="button button--secondary" type="button" disabled>Gerar áudio</button>
-          <button class="button button--secondary" type="button" disabled>Ouvir áudio</button>
-          <button class="button button--secondary" type="button" disabled>Substituir áudio</button>
-        </div>
+        @if (existing(); as saved) {
+          @if (isDemo()) {
+            <p class="audio-manager__note">A geração de áudio está disponível nas respostas da sua conta.</p>
+          } @else {
+            <app-audio-player class="audio-player-inline" [response]="saved.response"
+              [generationDisabled]="saving() || answer() !== saved.response.answer" />
+            @if (answer() !== saved.response.answer) {
+              <p class="audio-manager__note">Salve o texto atualizado antes de solicitar o áudio.</p>
+            }
+            @if (audio.error()) {
+              <p class="status-message status-message--error" role="status">{{ audio.error() }}</p>
+            }
+          }
+        } @else {
+          <p class="audio-manager__note">Salve a resposta para solicitar o áudio.</p>
+        }
       </section>
 
       <p class="editor-page__session-note">

@@ -1,4 +1,7 @@
-<section class="audio-player" [attr.data-category]="response?.id" aria-label="Player de áudio — prévia visual">
+<section class="audio-player" [attr.data-category]="response()?.id" aria-label="Player de áudio">
+  <audio #media preload="none" hidden [loop]="repeat()" (play)="playing.set(true)"
+    (pause)="playing.set(false)" (ended)="playing.set(false)" (timeupdate)="updateTime()"
+    (loadedmetadata)="metadata()" (error)="mediaError()"></audio>
   <div class="audio-player__track">
     <span class="audio-player__cover" aria-hidden="true">
       <svg viewBox="0 0 24 24" fill="none">
@@ -6,26 +9,33 @@
       </svg>
     </span>
     <div class="audio-player__details" aria-live="polite">
-      <span class="audio-player__title">{{ response?.title ?? 'Toque em um card para ouvir' }}</span>
-      <span class="audio-player__state">Prévia visual · áudio não conectado</span>
+      <span class="audio-player__title" [title]="response()?.title ?? ''">{{ response()?.title ?? 'Toque em um card para ouvir' }}</span>
+      <span class="audio-player__state" [title]="state()">{{ state() }}</span>
+      @if (response() && !demo() && !active() && !generating()) {
+        <button class="audio-player__queue" type="button" [disabled]="generationDisabled()" (click)="queue()">
+          {{ path() ? 'Gerar novo áudio' : entry()?.state === 'failed' ? 'Tentar novamente' : 'Gerar áudio' }}
+        </button>
+      }
     </div>
-    <div class="audio-player__controls" aria-label="Controles indisponíveis nesta prévia">
-      <button type="button" aria-label="Repetir resposta" disabled>
+    <div class="audio-player__controls" aria-label="Controles de reprodução">
+      <button type="button" aria-label="Repetir resposta" [disabled]="!path()" [attr.aria-pressed]="repeat()" (click)="repeat.set(!repeat())">
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <path d="M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4m14-1v2a3 3 0 0 1-3 3H3" />
         </svg>
       </button>
-      <button class="audio-player__play" type="button" aria-label="Reproduzir resposta" disabled>
+      <button class="audio-player__play" type="button" [disabled]="!path() || connecting()"
+        [attr.aria-label]="playing() ? 'Pausar resposta' : elapsed() ? 'Continuar resposta' : 'Reproduzir resposta'" (click)="toggle()">
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <path d="m8 5 12 7-12 7V5Z" />
+          <path [attr.d]="playing() ? 'M7 5h4v14H7zm6 0h4v14h-4z' : 'm8 5 12 7-12 7V5Z'" />
         </svg>
       </button>
     </div>
   </div>
 
   <div class="audio-player__timeline">
-    <span>00:00</span>
-    <div class="audio-player__trackline" aria-hidden="true"><span></span></div>
-    <span>00:00</span>
+    <span>{{ formatTime(elapsed()) }}</span>
+    <input class="audio-player__trackline" type="range" min="0" [max]="duration()" step="0.1" [value]="elapsed()"
+      aria-label="Posição do áudio" [attr.aria-valuetext]="formatTime(elapsed())" [disabled]="!measured()" (input)="seek($event)" />
+    <span>{{ formatTime(duration()) }}</span>
   </div>
 </section>

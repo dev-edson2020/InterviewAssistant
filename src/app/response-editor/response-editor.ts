@@ -4,10 +4,13 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { InterviewDataService, interviewDataMessage } from '../core/services/interview-data.service';
 import { Preparation } from '../core/models/preparation.model';
+import { AudioLibrary } from '../core/services/audio-library.service';
+import { AudioPlayer } from '../shared/audio-player/audio-player';
 
 @Component({
   selector: 'app-response-editor',
-  imports: [FormsModule, RouterLink],
+  imports: [FormsModule, RouterLink, AudioPlayer],
+  providers: [AudioLibrary],
   templateUrl: './response-editor.html',
   styleUrl: './response-editor.scss',
 })
@@ -15,6 +18,7 @@ export class ResponseEditor {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly data = inject(InterviewDataService);
+  protected readonly audio = inject(AudioLibrary);
   private readonly destroyRef = inject(DestroyRef);
   private request = 0;
   private responseId: string | null = null;
@@ -37,6 +41,7 @@ export class ResponseEditor {
   constructor() {
     this.route.paramMap.pipe(takeUntilDestroyed()).subscribe((params) => {
       this.preparationId.set(params.get('preparationId') ?? '');
+      this.audio.open(this.preparationId());
       this.responseId = params.get('responseId');
       void this.load();
     });
