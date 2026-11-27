@@ -1,0 +1,59 @@
+@if (preparation) {
+  <main id="main-content" class="response-page" aria-labelledby="response-page-title">
+    <header class="response-page__header">
+      <div>
+        <h1 id="response-page-title">{{ preparation.title }}</h1>
+      </div>
+      <div class="response-page__actions" [class.response-page__actions--paired]="selectedResponse()">
+        @if (selectedResponse(); as selected) {
+          <a class="button button--secondary" [routerLink]="['/preparations', preparationId, 'responses', selected.id, 'edit']">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m14 5 5 5M4 20l4.5-1 11-11a2.12 2.12 0 0 0-3-3l-11 11L4 20Z" /></svg>
+            Editar resposta
+          </a>
+        }
+        <a class="button button--primary" [routerLink]="['/preparations', preparationId, 'responses', 'new']">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg> Nova resposta
+        </a>
+      </div>
+    </header>
+
+    <section aria-label="Respostas desta preparação">
+      <div class="response-grid">
+        @for (response of responses; track response.id) {
+          <button class="card card--interactive response-card" type="button" [attr.data-category]="response.id" (click)="selectedId.set(response.id)" [attr.aria-pressed]="selectedId() === response.id" [attr.aria-label]="'Selecionar resposta: ' + response.title">
+              <span class="response-card__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path [attr.d]="responseIcons[response.id] ?? responseIcons[response.icon]" /></svg></span>
+              <span class="response-card__title">
+                @switch (response.id) {
+                  @case ('about-me') { Sobre mim }
+                  @case ('experience') { Experiência }
+                  @case ('projects') { Projetos }
+                  @case ('java') { Java }
+                  @case ('spring-boot') { Spring Boot }
+                  @case ('dotnet') { .NET }
+                  @case ('angular') { Angular }
+                  @case ('technical-challenges') { Desafios }
+                  @case ('teamwork') { Equipe }
+                  @default { {{ response.title }} }
+                }
+              </span>
+              @if (response.audioAvailable) {
+                @if (selectedId() === response.id) {
+                  <span class="response-card__equalizer" aria-hidden="true"><i></i><i></i><i></i></span>
+                } @else {
+                  <span class="response-card__audio" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 10v4h3l5 4V6l-5 4H4Zm12-2a6 6 0 0 1 0 8m2-11a10 10 0 0 1 0 14" /></svg>
+                  </span>
+                }
+              }
+          </button>
+        } @empty {
+          <div class="empty-state"><span class="empty-state__icon" aria-hidden="true">✦</span><h2>Ainda não há respostas</h2><p>Adicione uma resposta sobre este assunto para organizar sua preparação.</p><a class="button button--primary" [routerLink]="['/preparations', preparationId, 'responses', 'new']">Criar primeira resposta</a></div>
+        }
+      </div>
+      <p class="response-page__demo-note">Prévia visual: a seleção destaca a resposta. A reprodução real será conectada em uma etapa futura.</p>
+    </section>
+  </main>
+  <app-audio-player [response]="selectedResponse()" />
+} @else {
+  <main id="main-content" class="response-page"><section class="empty-state"><h1>Preparação não encontrada</h1><a class="button button--secondary" routerLink="/">Voltar às preparações</a></section></main>
+}

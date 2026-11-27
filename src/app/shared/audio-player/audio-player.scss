@@ -1,0 +1,110 @@
+@use 'sass:map';
+@use '../../../styles/mixins' as mixins;
+@use '../../../styles/tokens' as tokens;
+
+:host {
+  position: fixed;
+  z-index: tokens.$layer-player;
+  inset-inline: 0;
+  inset-block-end: 0;
+  display: block;
+  block-size: calc(tokens.$audio-player-height + env(safe-area-inset-bottom, tokens.$safe-area-fallback));
+  padding-block-end: env(safe-area-inset-bottom, tokens.$safe-area-fallback);
+  background: rgba(tokens.$color-elevated, tokens.$player-surface-alpha);
+  backdrop-filter: blur(tokens.$header-blur);
+  pointer-events: none;
+}
+
+@each $category, $accent in tokens.$response-category-colors {
+  .audio-player[data-category='#{$category}'] { --player-progress-accent: #{$accent}; }
+}
+
+.audio-player {
+  --player-progress-accent: #{tokens.$color-primary};
+
+  position: relative;
+  @include mixins.content-container;
+  block-size: tokens.$audio-player-height;
+  padding: tokens.$space-2 tokens.$space-4;
+  border: tokens.$border-width solid tokens.$color-border;
+  border-block-end: 0;
+  border-radius: tokens.$radius-xl tokens.$radius-xl 0 0;
+  background: rgba(tokens.$color-elevated, tokens.$player-surface-alpha);
+  box-shadow: tokens.$shadow-lg;
+  pointer-events: auto;
+
+  &__track { display: flex; min-inline-size: 0; align-items: center; gap: tokens.$space-3; }
+
+  &__cover {
+    display: grid;
+    inline-size: tokens.$audio-cover-size;
+    block-size: tokens.$audio-cover-size;
+    flex: none;
+    place-items: center;
+    border: tokens.$border-width solid rgba(tokens.$color-white, tokens.$opacity-strong-border);
+    border-radius: tokens.$radius-icon;
+    background: rgba(tokens.$color-white, tokens.$opacity-surface);
+    color: tokens.$color-white;
+
+    svg { inline-size: tokens.$icon-size-md; block-size: tokens.$icon-size-md; stroke: currentColor; stroke-linecap: round; stroke-width: tokens.$icon-stroke; }
+  }
+
+  &__details { display: grid; min-inline-size: 0; flex: 1; gap: tokens.$space-1; }
+  &__title { overflow: hidden; color: tokens.$color-text; font-size: tokens.$font-size-sm; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+  &__state { overflow: hidden; color: tokens.$color-text-secondary; font-size: tokens.$font-size-xs; line-height: tokens.$line-height-normal; text-overflow: ellipsis; white-space: nowrap; }
+
+  &__controls {
+    display: flex;
+    align-items: center;
+    gap: tokens.$space-2;
+
+    button {
+      display: grid;
+      inline-size: tokens.$audio-cover-size;
+      block-size: tokens.$audio-cover-size;
+      flex: none;
+      place-items: center;
+      border: tokens.$border-width solid tokens.$color-border;
+      border-radius: tokens.$radius-pill;
+      background: tokens.$color-surface;
+      color: tokens.$color-text-secondary;
+      opacity: tokens.$disabled-opacity;
+    }
+
+    svg { inline-size: tokens.$icon-size-md; block-size: tokens.$icon-size-md; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: tokens.$icon-stroke; }
+  }
+
+  &__controls .audio-player__play {
+    inline-size: tokens.$audio-play-size;
+    block-size: tokens.$audio-play-size;
+    border-color: tokens.$color-primary;
+    background: tokens.$brand-gradient;
+    box-shadow: tokens.$button-shadow;
+    color: tokens.$color-white;
+    opacity: tokens.$disabled-opacity;
+
+    svg { inline-size: tokens.$icon-size-md; block-size: tokens.$icon-size-md; fill: currentColor; stroke: none; }
+  }
+
+  &__timeline {
+    position: absolute;
+    inset-inline: tokens.$space-4;
+    inset-block-end: tokens.$space-1;
+    display: flex;
+    align-items: center;
+    gap: tokens.$space-2;
+    color: tokens.$color-text-secondary;
+    font-size: tokens.$font-size-xs;
+    font-variant-numeric: tabular-nums;
+    line-height: tokens.$line-height-tight;
+  }
+
+  &__trackline { block-size: tokens.$audio-timeline-height; flex: 1; overflow: hidden; border-radius: tokens.$radius-pill; background: rgba(tokens.$color-white, tokens.$opacity-surface); }
+  &__trackline span { display: block; inline-size: 0; block-size: 100%; background: var(--player-progress-accent); }
+}
+
+@media (min-width: tokens.$breakpoint-tablet) {
+  :host { padding-inline: tokens.$space-4; background: transparent; backdrop-filter: none; }
+  .audio-player { padding-inline: tokens.$space-5; }
+  .audio-player__timeline { inset-inline: tokens.$space-5; margin-inline-start: calc(tokens.$audio-cover-size + tokens.$space-3); }
+}

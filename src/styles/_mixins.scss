@@ -1,0 +1,36 @@
+@use 'tokens' as tokens;
+
+@mixin focus-ring {
+  outline: tokens.$border-width-strong solid tokens.$color-primary;
+  outline-offset: tokens.$focus-outline-offset;
+  box-shadow: tokens.$shadow-focus;
+}
+
+@mixin interactive-transition($properties...) {
+  transition-property: $properties;
+  transition-duration: tokens.$duration-normal;
+  transition-timing-function: tokens.$ease-standard;
+}
+
+@mixin touch-target($size: tokens.$touch-target-min) {
+  min-inline-size: $size;
+  min-block-size: $size;
+}
+
+@mixin content-container {
+  inline-size: 100%;
+  max-inline-size: tokens.$content-max-width;
+  margin-inline: auto;
+}
+
+@mixin tablet-up {
+  @media (min-width: tokens.$breakpoint-tablet) {
+    @content;
+  }
+}
+
+@mixin desktop-up {
+  @media (min-width: tokens.$breakpoint-desktop) {
+    @content;
+  }
+}

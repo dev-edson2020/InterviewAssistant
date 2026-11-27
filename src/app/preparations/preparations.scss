@@ -1,0 +1,162 @@
+@use 'sass:map';
+@use '../../styles/mixins' as mixins;
+@use '../../styles/tokens' as tokens;
+
+:host { display: block; min-block-size: calc(tokens.$viewport-height-dynamic - tokens.$header-height); }
+
+.preparations {
+  @include mixins.content-container;
+  padding: tokens.$space-6 tokens.$app-content-horizontal-mobile calc(tokens.$space-10 + env(safe-area-inset-bottom, tokens.$safe-area-fallback));
+
+  &__hero { margin-block-end: tokens.$space-6; }
+  &__hero-copy { display: grid; gap: tokens.$space-2; }
+  &__eyebrow, &__hero-signal { display: none; }
+
+  h1 {
+    font-size: tokens.$font-size-3xl;
+    font-weight: 800;
+    letter-spacing: tokens.$letter-spacing-title;
+    line-height: tokens.$line-height-tight;
+  }
+
+  &__subtitle { color: tokens.$color-text-secondary; font-size: tokens.$font-size-sm; }
+
+  &__section-heading {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: tokens.$space-2;
+    margin-block-end: tokens.$space-3;
+  }
+
+  &__create {
+    display: inline-flex;
+    inline-size: 100%;
+    min-block-size: tokens.$control-height-lg;
+    align-items: center;
+    justify-content: center;
+    gap: tokens.$space-2;
+    border-radius: tokens.$radius-md;
+    box-shadow: tokens.$button-shadow;
+
+    svg { inline-size: tokens.$icon-size-md; stroke: currentColor; stroke-linecap: round; stroke-width: tokens.$icon-stroke; }
+    span { font-size: tokens.$font-size-md; font-weight: 700; white-space: nowrap; }
+  }
+
+  &__demo-note { margin-block-start: tokens.$space-4; color: tokens.$color-text-muted; font-size: tokens.$font-size-xs; line-height: tokens.$line-height-normal; }
+}
+
+.preparation-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: tokens.$space-3;
+}
+
+.create-dialog__actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: tokens.$space-3;
+  .button { inline-size: 100%; min-inline-size: 0; }
+}
+
+@each $technology, $accent in tokens.$preparation-category-colors {
+  .preparation-card[data-technology='#{$technology}'] {
+    --preparation-accent: #{$accent};
+    --preparation-start: #{map.get(tokens.$preparation-category-card-colors, $technology)};
+    --preparation-end: #{map.get(tokens.$preparation-category-dark-colors, $technology)};
+  }
+}
+
+.preparation-card {
+  --preparation-accent: #{tokens.$color-primary};
+  --preparation-start: #{tokens.$color-elevated};
+  --preparation-end: #{tokens.$color-background};
+  --category-glow: color-mix(in srgb, var(--preparation-accent) tokens.$category-glow-mix, tokens.$color-transparent);
+
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  min-inline-size: 0;
+  min-block-size: tokens.$preparation-card-min-height;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: tokens.$space-3;
+  padding: tokens.$space-5 tokens.$space-4;
+  overflow: hidden;
+  border: tokens.$border-width solid color-mix(in srgb, var(--preparation-accent) 70%, transparent);
+  border-radius: tokens.$radius-lg;
+  background: linear-gradient(tokens.$gradient-card-angle, var(--preparation-start), var(--preparation-end));
+  box-shadow: tokens.$shadow-category-glow;
+  color: tokens.$color-white;
+  text-align: center;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: border-color tokens.$duration-fast tokens.$ease-standard,
+    box-shadow tokens.$duration-fast tokens.$ease-standard,
+    transform tokens.$duration-fast tokens.$ease-standard;
+
+  &::before {
+    position: absolute;
+    z-index: -1;
+    inset-block-start: tokens.$space-2;
+    inset-inline-end: tokens.$space-2;
+    inline-size: tokens.$space-16;
+    aspect-ratio: 1;
+    border-radius: tokens.$radius-pill;
+    background: radial-gradient(circle, rgba(tokens.$color-white, tokens.$opacity-subtle), tokens.$color-transparent tokens.$radial-highlight-size);
+    content: '';
+    pointer-events: none;
+  }
+
+  &:hover, &:focus-visible {
+    border-color: tokens.$color-white;
+    box-shadow: tokens.$shadow-category-glow, tokens.$shadow-focus;
+    transform: translateY(tokens.$hover-lift);
+  }
+  &:active { transform: scale(tokens.$press-scale); }
+
+  &__icon {
+    display: grid;
+    inline-size: tokens.$preparation-icon-size;
+    block-size: tokens.$preparation-icon-size;
+    flex: none;
+    place-items: center;
+    border: tokens.$border-width solid rgba(tokens.$color-white, tokens.$opacity-strong-border);
+    border-radius: tokens.$radius-icon;
+    background: tokens.$color-white;
+    color: var(--preparation-accent);
+    box-shadow: tokens.$shadow-sm;
+
+    > svg { inline-size: tokens.$icon-size-lg + tokens.$space-2; max-block-size: tokens.$icon-size-lg + tokens.$space-2; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: tokens.$icon-stroke; }
+  }
+
+  &__brand-pair { display: flex; align-items: center; gap: tokens.$space-1; }
+  &__brand-pair svg { inline-size: tokens.$icon-size-lg; block-size: tokens.$icon-size-lg; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: tokens.$icon-stroke; }
+  &[data-preparation='java-spring-angular'] { --preparation-first: #{map.get(tokens.$preparation-category-card-colors, 'java')}; --preparation-second: #{map.get(tokens.$preparation-category-card-colors, 'angular')}; --preparation-accent: #{map.get(tokens.$preparation-category-colors, 'java')}; background: linear-gradient(tokens.$gradient-combo-angle, var(--preparation-first), var(--preparation-second)); }
+  &[data-preparation='dotnet-angular'] { --preparation-first: #{map.get(tokens.$preparation-category-card-colors, 'dotnet')}; --preparation-second: #{map.get(tokens.$preparation-category-card-colors, 'angular')}; --preparation-accent: #{map.get(tokens.$preparation-category-colors, 'dotnet')}; background: linear-gradient(tokens.$gradient-combo-angle, var(--preparation-first), var(--preparation-second)); }
+  &[data-preparation='java-spring-angular'] &__brand-pair svg:last-child { color: #{map.get(tokens.$preparation-category-colors, 'angular')}; }
+  &[data-preparation='dotnet-angular'] &__brand-pair svg:last-child { color: #{map.get(tokens.$preparation-category-colors, 'angular')}; }
+
+  &__title { display: block; min-inline-size: 0; color: tokens.$color-white; font-size: tokens.$font-size-md; font-weight: 700; line-height: tokens.$line-height-tight; overflow-wrap: anywhere; text-wrap: balance; }
+
+  &__count {
+    padding: tokens.$space-1 tokens.$space-3;
+    border: tokens.$border-width solid rgba(tokens.$color-white, tokens.$opacity-surface);
+    border-radius: tokens.$radius-pill;
+    background: rgba(tokens.$color-white, tokens.$opacity-subtle);
+    color: tokens.$color-white;
+    font-size: tokens.$font-size-xs;
+    font-weight: 600;
+  }
+}
+
+@media (min-width: tokens.$breakpoint-tablet) {
+  .preparations { padding: tokens.$space-8 tokens.$app-content-horizontal-wide calc(tokens.$space-12 + env(safe-area-inset-bottom, tokens.$safe-area-fallback)); }
+  .preparation-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: tokens.$space-4; }
+}
+
+@media (min-width: tokens.$breakpoint-desktop) {
+  .preparation-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+@media (prefers-reduced-motion: reduce) { .preparation-card { transition: none; } }

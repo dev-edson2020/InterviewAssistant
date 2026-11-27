@@ -1,0 +1,261 @@
+@use 'mixins' as mixins;
+@use 'tokens' as tokens;
+
+.button {
+  @include mixins.touch-target();
+  @include mixins.interactive-transition(
+    background-color,
+    border-color,
+    color,
+    box-shadow,
+    transform,
+    filter
+  );
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: tokens.$space-2;
+  padding: tokens.$space-2 tokens.$space-4;
+  border: tokens.$border-width solid transparent;
+  border-radius: tokens.$radius-md;
+  font: inherit;
+  font-size: tokens.$font-size-md;
+  font-weight: 600;
+  line-height: tokens.$line-height-tight;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+
+  &:focus-visible {
+    @include mixins.focus-ring;
+  }
+
+  @media (hover: hover) {
+    &:hover:not(:disabled, [aria-disabled='true']) {
+      filter: brightness(tokens.$hover-brightness);
+      transform: translateY(tokens.$hover-lift);
+    }
+  }
+
+  &:active:not(:disabled, [aria-disabled='true']) {
+    transform: scale(tokens.$press-scale);
+  }
+
+  &:disabled,
+  &[aria-disabled='true'] {
+    opacity: tokens.$opacity-disabled;
+    cursor: not-allowed;
+  }
+
+  &--primary {
+    background: tokens.$brand-gradient;
+    color: tokens.$color-on-primary;
+    font-weight: 700;
+    box-shadow: tokens.$button-shadow;
+  }
+
+  &--secondary {
+    background: tokens.$color-surface;
+    border-color: tokens.$color-border;
+    color: tokens.$color-text;
+  }
+
+  &--icon {
+    inline-size: tokens.$control-height-md;
+    padding: tokens.$space-2;
+  }
+}
+
+.card {
+  @include mixins.interactive-transition(background-color, border-color, box-shadow, transform);
+
+  padding: tokens.$space-4;
+  border: tokens.$border-width solid tokens.$color-border;
+  border-radius: tokens.$radius-lg;
+  background: tokens.$color-card;
+  box-shadow: tokens.$shadow-card;
+  color: tokens.$color-text;
+
+  &--interactive {
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+
+    @media (hover: hover) {
+      &:hover:not([aria-disabled='true']) {
+        filter: brightness(tokens.$hover-brightness);
+        transform: translateY(tokens.$hover-lift);
+      }
+    }
+
+    &:hover {
+      border-color: rgba(tokens.$color-primary, tokens.$opacity-interactive-border);
+    }
+
+    &:active {
+      transform: scale(tokens.$press-scale);
+    }
+
+    &:focus-visible {
+      @include mixins.focus-ring;
+    }
+  }
+
+  &[aria-selected='true'],
+  &--selected {
+    border-color: tokens.$color-primary;
+    box-shadow:
+      inset 0 0 0 tokens.$border-width tokens.$color-primary,
+      tokens.$shadow-card;
+  }
+}
+
+.field {
+  display: grid;
+  gap: tokens.$space-2;
+
+  &__label {
+    color: tokens.$color-text;
+    font-size: tokens.$font-size-sm;
+    font-weight: 600;
+  }
+
+  &__control {
+    @include mixins.interactive-transition(border-color, box-shadow);
+
+    inline-size: 100%;
+    min-block-size: tokens.$control-height-md;
+    padding: tokens.$space-3 tokens.$space-4;
+    border: tokens.$border-width solid tokens.$color-border;
+    border-radius: tokens.$radius-md;
+    background: tokens.$color-surface;
+    color: tokens.$color-text;
+    font: inherit;
+
+    &::placeholder {
+      color: tokens.$color-text-muted;
+      opacity: 1;
+    }
+
+    &:focus-visible {
+      @include mixins.focus-ring;
+    }
+
+    &[aria-invalid='true'] {
+      border-color: tokens.$color-error;
+    }
+  }
+
+  &__hint {
+    color: tokens.$color-text-muted;
+    font-size: tokens.$font-size-xs;
+  }
+
+  &__error {
+    color: tokens.$color-error;
+    font-size: tokens.$font-size-sm;
+  }
+}
+
+.status-message {
+  padding: tokens.$space-3 tokens.$space-4;
+  border: tokens.$border-width solid currentColor;
+  border-radius: tokens.$radius-md;
+  font-size: tokens.$font-size-sm;
+
+  &--success {
+    color: tokens.$color-success;
+  }
+
+  &--error {
+    color: tokens.$color-error;
+  }
+}
+
+.audio-player {
+  padding: tokens.$space-3 tokens.$space-4 calc(tokens.$space-3 + env(safe-area-inset-bottom, tokens.$safe-area-fallback));
+  border: tokens.$border-width solid tokens.$color-border;
+  border-radius: tokens.$radius-lg tokens.$radius-lg 0 0;
+  background: tokens.$color-surface;
+  box-shadow: tokens.$shadow-raised;
+}
+
+.modal-backdrop {
+  position: fixed;
+  z-index: 100;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: tokens.$space-4;
+  background: tokens.$color-overlay;
+}
+
+.modal {
+  inline-size: min(100%, tokens.$modal-max-width);
+  max-block-size: min(tokens.$modal-max-height, tokens.$modal-max-block-size);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: tokens.$space-6;
+  border: tokens.$border-width solid tokens.$color-border;
+  border-radius: tokens.$radius-xl;
+  background: tokens.$color-surface;
+  box-shadow: tokens.$shadow-raised;
+}
+
+.menu {
+  padding: tokens.$space-2;
+  border: tokens.$border-width solid tokens.$color-border;
+  border-radius: tokens.$radius-md;
+  background: tokens.$color-surface;
+  box-shadow: tokens.$shadow-raised;
+
+  &__item {
+    @include mixins.touch-target();
+
+    display: flex;
+    align-items: center;
+    gap: tokens.$space-3;
+    padding: tokens.$space-2 tokens.$space-3;
+    border-radius: tokens.$radius-sm;
+    color: tokens.$color-text;
+    text-decoration: none;
+
+    &:hover,
+    &[aria-current='true'] {
+      background: tokens.$color-card;
+    }
+
+    &:focus-visible {
+      @include mixins.focus-ring;
+    }
+  }
+}
+
+.playback-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: tokens.$space-1;
+  color: tokens.$color-primary;
+
+  &__bar {
+    inline-size: tokens.$playback-bar-width;
+    block-size: tokens.$playback-bar-height;
+    border-radius: tokens.$radius-pill;
+    background: currentColor;
+  }
+
+  &[data-playing='false'] .playback-indicator__bar {
+    block-size: tokens.$playback-bar-idle-height;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button,
+  .card,
+  .field__control {
+    transition-duration: tokens.$reduced-motion-duration;
+  }
+}

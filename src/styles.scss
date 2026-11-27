@@ -1,0 +1,172 @@
+@use 'styles/tokens';
+@use 'styles/mixins' as mixins;
+@use 'styles/components';
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  min-block-size: 100%;
+  background: tokens.$color-atmosphere;
+  scroll-behavior: smooth;
+  text-size-adjust: 100%;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  min-inline-size: 0;
+  min-block-size: tokens.$viewport-height;
+  min-block-size: tokens.$viewport-height-dynamic;
+  margin: 0;
+  overflow-x: hidden;
+  background: tokens.$color-atmosphere;
+  background-attachment: fixed;
+  color: tokens.$color-text;
+  font-family: tokens.$font-family-sans;
+  font-size: tokens.$font-size-md;
+  font-weight: 400;
+  line-height: tokens.$line-height-normal;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+app-root {
+  display: block;
+  min-block-size: tokens.$viewport-height;
+  min-block-size: tokens.$viewport-height-dynamic;
+}
+
+main {
+  min-inline-size: 0;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+p {
+  margin-block: 0;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  color: tokens.$color-text;
+  font-weight: 650;
+  line-height: tokens.$line-height-tight;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: clamp(tokens.$font-size-2xl, tokens.$fluid-title-factor, tokens.$font-size-4xl);
+}
+
+h2 {
+  font-size: clamp(tokens.$font-size-xl, tokens.$fluid-subtitle-factor, tokens.$font-size-3xl);
+}
+
+h3 {
+  font-size: tokens.$font-size-xl;
+}
+
+p {
+  color: tokens.$color-text-muted;
+  text-wrap: pretty;
+}
+
+small,
+.text-caption {
+  color: tokens.$color-text-muted;
+  font-size: tokens.$font-size-xs;
+  line-height: tokens.$line-height-normal;
+}
+
+a {
+  color: tokens.$color-primary;
+  text-underline-offset: tokens.$text-underline-offset;
+
+  &:focus-visible {
+    @include mixins.focus-ring;
+    border-radius: tokens.$radius-sm;
+  }
+}
+
+button,
+input,
+textarea,
+select {
+  color: inherit;
+  font: inherit;
+}
+
+button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+img,
+svg,
+video,
+canvas {
+  display: block;
+  max-inline-size: 100%;
+}
+
+svg {
+  flex: none;
+}
+
+::selection {
+  background: rgba(tokens.$color-primary, tokens.$opacity-focus);
+  color: tokens.$color-text;
+}
+
+:focus-visible {
+  outline: tokens.$border-width-strong solid tokens.$color-primary;
+  outline-offset: tokens.$focus-outline-offset;
+}
+
+@media (min-width: tokens.$breakpoint-tablet) {
+  body {
+    padding-inline: env(safe-area-inset-left, tokens.$safe-area-fallback) env(safe-area-inset-right, tokens.$safe-area-fallback);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: tokens.$reduced-motion-duration !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: tokens.$reduced-motion-duration !important;
+  }
+}
+
+.skip-link {
+  position: fixed;
+  z-index: tokens.$layer-overlay;
+  inset-block-start: tokens.$space-2;
+  inset-inline-start: tokens.$space-2;
+  transform: translateY(-160%);
+  padding: tokens.$space-3 tokens.$space-4;
+  border-radius: tokens.$radius-md;
+  background: tokens.$color-primary;
+  color: tokens.$color-on-primary;
+  font-weight: 600;
+
+  &:focus {
+    transform: translateY(0);
+  }
+}

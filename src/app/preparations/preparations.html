@@ -1,0 +1,68 @@
+<main id="main-content" class="preparations" aria-labelledby="preparations-title">
+  <header class="preparations__hero">
+    <div class="preparations__hero-copy">
+      <p class="preparations__eyebrow">Preparação para entrevistas</p>
+      <h1 id="preparations-title">Minhas Preparações</h1>
+      <p class="preparations__subtitle">Escolha sua stack e treine</p>
+    </div>
+    <span class="preparations__hero-signal" aria-hidden="true">
+      <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+    </span>
+  </header>
+
+  @if (notice()) { <p class="status-message status-message--success" role="status">{{ notice() }}</p> }
+
+  <section class="preparations__section" aria-label="Coleções de preparação">
+    <div class="preparations__section-heading">
+      <button class="button button--primary preparations__create" type="button" aria-label="Nova preparação" title="Nova preparação" (click)="createOpen.set(true)">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+        <span>Nova preparação</span>
+      </button>
+    </div>
+    <div class="preparation-grid">
+      @for (preparation of data.preparations(); track preparation.id) {
+        <a class="card card--interactive preparation-card" [attr.data-technology]="preparation.icon" [attr.data-preparation]="preparation.id" [routerLink]="['/preparations', preparation.id, 'responses']">
+          <span class="preparation-card__icon" aria-hidden="true">
+              @switch (preparation.icon) {
+                @case ('java') { <svg viewBox="0 0 32 32" fill="none"><path d="M12 7c-2 2 5 2 1 5-2 2 3 2 1 4M18 6c-2 2 5 3 1 6-2 2 3 2 1 4M8 20h16l-2 5H10l-2-5Zm2 8h12m-10-3v3m8-3v3" /></svg> }
+                @case ('dotnet') { <svg viewBox="0 0 32 32" fill="none"><path d="m13 9-7 7 7 7m6-14 7 7-7 7m-1-10h4m-4 6h4" /></svg> }
+                @case ('angular') { <svg viewBox="0 0 32 32" fill="none"><path d="m16 4 12 4-2 15-10 5L6 23 4 8l12-4Z" /><path d="m10 21 6-13 6 13m-9-4h6" /></svg> }
+                @case ('combined') {
+                  <span class="preparation-card__brand-pair">
+                    @if (preparation.id === 'java-spring-angular') {
+                      <svg viewBox="0 0 32 32" fill="none"><path d="M12 7c-2 2 5 2 1 5-2 2 3 2 1 4M18 6c-2 2 5 3 1 6-2 2 3 2 1 4M8 20h16l-2 5H10l-2-5Z" /></svg>
+                    } @else {
+                      <svg viewBox="0 0 32 32" fill="none"><path d="m13 9-7 7 7 7m6-14 7 7-7 7m-1-10h4m-4 6h4" /></svg>
+                    }
+                    <svg viewBox="0 0 32 32" fill="none"><path d="m16 4 12 4-2 15-10 5L6 23 4 8l12-4Z" /><path d="m10 21 6-13 6 13m-9-4h6" /></svg>
+                  </span>
+                }
+                @default { <svg viewBox="0 0 32 32" fill="none"><rect x="5" y="6" width="15" height="15" rx="3" /><rect x="12" y="12" width="15" height="15" rx="3" /></svg> }
+              }
+          </span>
+          <span class="preparation-card__title">{{ preparation.title }}</span>
+          <span class="preparation-card__count">{{ data.responseCount(preparation.id) }} respostas</span>
+        </a>
+      }
+    </div>
+    <p class="preparations__demo-note">Os dados de demonstração ficam disponíveis apenas durante esta sessão.</p>
+  </section>
+</main>
+
+@if (createOpen()) {
+  <div class="modal-backdrop" (click)="$event.target === $event.currentTarget && createOpen.set(false)">
+    <section class="modal create-dialog" role="dialog" aria-modal="true" aria-labelledby="create-title">
+      <h2 id="create-title">Nova preparação</h2>
+      <p>Crie uma coleção para organizar suas respostas por tecnologia.</p>
+      <label class="field">
+        <span class="field__label">Nome da preparação</span>
+        <input class="field__control" maxlength="70" placeholder="Ex.: React + Node.js" [ngModel]="newTitle()" (ngModelChange)="newTitle.set($event)" (keydown.enter)="createPreparation()" />
+      </label>
+      <div class="create-dialog__actions">
+        <button class="button button--secondary" type="button" (click)="createOpen.set(false)">Cancelar</button>
+        <button class="button button--primary" type="button" [disabled]="!newTitle().trim()" (click)="createPreparation()">Criar preparação</button>
+      </div>
+      <small>Esta alteração não será salva após fechar ou recarregar o aplicativo.</small>
+    </section>
+  </div>
+}

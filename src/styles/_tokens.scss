@@ -1,0 +1,305 @@
+@use 'sass:color';
+@use 'sass:map';
+
+// The single source of truth for the Interview Assistant visual system.
+$color-background: #0b0f1a;
+$color-elevated: #121829;
+$color-surface: #171e33;
+$color-card: $color-surface;
+$color-white: #ffffff;
+$color-black: #000000;
+$color-transparent: transparent;
+$color-primary: #3d8bff;
+$color-brand-violet: #7c5cff;
+$brand-gradient: linear-gradient(135deg, $color-brand-violet 0%, $color-primary 100%);
+$color-text: #ffffff;
+$color-text-secondary: #a9b4cc;
+$color-text-muted: #6f7b96;
+$color-success: #22c55e;
+$color-error: #ef4444;
+$color-on-primary: #ffffff;
+$color-border: rgba($color-white, 0.1);
+$color-primary-border: rgba($color-primary, 0.42);
+$color-primary-subtle: rgba($color-primary, 0.1);
+$color-primary-border-subtle: rgba($color-primary, 0.2);
+$color-overlay: rgba($color-background, 0.78);
+$color-atmosphere: radial-gradient(ellipse at 0% 0%, rgba($color-brand-violet, 0.18) 0%, transparent 42%), radial-gradient(ellipse at 100% 100%, rgba($color-primary, 0.14) 0%, transparent 44%), $color-background;
+
+$response-category-colors: (
+  'about-me': #8b5cf6,
+  'experience': #f59e0b,
+  'projects': #ec4899,
+  'java': #f97316,
+  'spring-boot': #22c55e,
+  'rest-apis': #06b6d4,
+  'postgresql': #3b82f6,
+  'docker': #0ea5e9,
+  'technical-challenges': #ef4444,
+  'teamwork': #84cc16,
+  'dotnet': #6366f1,
+  'angular': #f43f5e,
+);
+
+// Saturated response-card palettes. Kept separate from the audio-player accents
+// so a card-only visual refinement does not change the mini-player.
+$response-card-palettes: (
+  'about-me': (#A78BFA, #7C3AED, #ffffff, #ffffff, #7C3AED),
+  'experience': (#FDE047, #FACC15, #1A1300, #1A1300, #FDE047),
+  'projects': (#F472B6, #EC4899, #ffffff, #ffffff, #EC4899),
+  'java': (#FB923C, #F97316, #ffffff, #ffffff, #F97316),
+  'spring-boot': (#4ADE80, #16A34A, #ffffff, #ffffff, #16A34A),
+  'rest-apis': (#22D3EE, #0891B2, #ffffff, #ffffff, #0891B2),
+  'postgresql': (#60A5FA, #2563EB, #ffffff, #ffffff, #2563EB),
+  'docker': (#38BDF8, #0284C7, #ffffff, #ffffff, #0284C7),
+  'technical-challenges': (#F87171, #DC2626, #ffffff, #ffffff, #DC2626),
+  'teamwork': (#BEF264, #84CC16, #14210A, #14210A, #BEF264),
+  'dotnet': (#A5B4FC, #6366F1, #ffffff, #ffffff, #6366F1),
+  'angular': (#FDA4AF, #E11D48, #ffffff, #ffffff, #E11D48),
+);
+$response-category-card-colors: ();
+$response-category-dark-colors: ();
+$response-category-shadows: ();
+@each $category, $accent in $response-category-colors {
+  $response-category-card-colors: map.merge(
+    $response-category-card-colors,
+    ($category: color.scale($accent, $lightness: -38%))
+  );
+  $response-category-dark-colors: map.merge(
+    $response-category-dark-colors,
+    ($category: color.scale($accent, $lightness: -58%))
+  );
+  $response-category-shadows: map.merge(
+    $response-category-shadows,
+    ($category: 0 8px 24px -6px rgba($accent, 0.4))
+  );
+}
+
+$preparation-category-colors: (
+  'java': #f97316,
+  'dotnet': #7c3aed,
+  'angular': #dd0031,
+);
+$preparation-category-card-colors: ();
+$preparation-category-dark-colors: ();
+@each $category, $accent in $preparation-category-colors {
+  $preparation-category-card-colors: map.merge(
+    $preparation-category-card-colors,
+    ($category: color.scale($accent, $lightness: -38%))
+  );
+  $preparation-category-dark-colors: map.merge(
+    $preparation-category-dark-colors,
+    ($category: color.scale($accent, $lightness: -58%))
+  );
+}
+
+$space-0: 0;
+$space-1: 4px;
+$space-2: 8px;
+$space-3: 12px;
+$space-4: 16px;
+$space-5: 20px;
+$space-6: 24px;
+$space-8: 32px;
+$space-10: 40px;
+$space-12: 48px;
+$space-16: 64px;
+$safe-area-fallback: 0px;
+$viewport-height: 100vh;
+$viewport-height-dynamic: 100dvh;
+$fluid-title-factor: 6vw;
+$fluid-subtitle-factor: 4vw;
+$text-underline-offset: 0.18em;
+$focus-outline-offset: 2px;
+$reduced-motion-duration: 0.01ms;
+$modal-max-width: 512px;
+$modal-max-height: 85dvh;
+$modal-max-block-size: 768px;
+$playback-bar-width: 3px;
+$playback-bar-height: 12px;
+$playback-bar-idle-height: 4px;
+$card-title-lines: 2;
+$gradient-card-angle: 145deg;
+$gradient-combo-angle: 135deg;
+$radial-highlight-size: 70%;
+$category-card-start-mix: 62%;
+$category-card-end-mix: 42%;
+$category-glow-mix: 40%;
+$editor-copy-max-width: 704px;
+$editor-field-height: 52px;
+$editor-answer-min-height: 256px;
+$editor-answer-fluid-height: 42vh;
+$editor-answer-max-height: 448px;
+$audio-manager-icon-size: 48px;
+$audio-manager-icon-svg-size: 26px;
+$editor-action-min-inline: 160px;
+
+$radius-sm: 10px;
+$radius-md: 16px;
+$radius-lg: 20px;
+$radius-xl: 24px;
+$radius-icon: 14px;
+$radius-pill: 999px;
+$border-width: 1px;
+$border-width-strong: 2px;
+
+$shadow-sm: 0 2px 8px rgba($color-background, 0.24);
+$shadow-md: 0 8px 20px rgba($color-background, 0.28);
+$shadow-lg: 0 16px 40px rgba($color-background, 0.36);
+$shadow-card: $shadow-md;
+$shadow-raised: $shadow-lg;
+$shadow-focus: 0 0 0 4px rgba($color-primary, 0.28);
+$shadow-brand: 0 8px 24px -6px rgba($color-primary, 0.4);
+$shadow-category-glow: 0 8px 24px -6px var(--category-glow);
+
+$font-family-sans: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+$font-size-xs: 12px;
+$font-size-sm: 14px;
+$font-size-md: 16px;
+$font-size-lg: 20px;
+$font-size-xl: 24px;
+$font-size-2xl: 24px;
+$font-size-3xl: 32px;
+$font-size-4xl: 32px;
+$font-size-card-title: 15px;
+$line-height-tight: 1.2;
+$line-height-normal: 1.5;
+$line-height-relaxed: 1.65;
+$letter-spacing-title: -0.01em;
+$letter-spacing-display: -0.04em;
+
+$control-height-sm: 44px;
+$control-height-md: 48px;
+$control-height-lg: 56px;
+$touch-target-min: 48px;
+$header-height: 64px;
+$response-card-min-height: 128px;
+$response-icon-size: 48px;
+$response-card-padding: 16px;
+$response-card-gap: 12px;
+$response-card-radius: 22px;
+$response-card-title-size: 18px;
+$response-card-title-weight: 800;
+$response-card-title-shadow: 0 1px 2px rgba($color-black, 0.25);
+$response-card-glow: 0 10px 28px -8px var(--response-card-glow-color);
+$response-card-selected-ring: 3px;
+$response-card-selected-offset: 2px;
+$response-card-press-scale: 0.96;
+$response-card-press-duration: 120ms;
+$audio-badge-size: 24px;
+$audio-player-height: 84px;
+$audio-timeline-height: 3px;
+$audio-cover-size: 44px;
+$audio-play-size: 52px;
+$empty-button-max-width: 256px;
+$control-min-inline: 160px;
+$preparation-card-min-height: 144px;
+$preparation-icon-size: 56px;
+$icon-size-sm: 16px;
+$icon-size-md: 24px;
+$icon-size-lg: 28px;
+$icon-stroke-bold: 2.25px;
+$icon-stroke: 2px;
+$button-shadow: $shadow-brand;
+
+$duration-fast: 150ms;
+$duration-normal: 250ms;
+$duration-slow: 250ms;
+$ease-standard: cubic-bezier(0.2, 0.8, 0.2, 1);
+$press-scale: 0.97;
+$hover-lift: -2px;
+$hover-brightness: 1.08;
+$opacity-subtle: 0.12;
+$opacity-surface: 0.22;
+$opacity-strong-border: 0.3;
+$opacity-interactive-border: 0.48;
+$opacity-focus: 0.28;
+$opacity-disabled: 0.48;
+$disabled-opacity: 0.78;
+$player-surface-alpha: 0.96;
+$header-blur: 16px;
+$header-bg-alpha: 0.92;
+$header-inner-alpha: 0.88;
+$header-logo-mobile-width: 70vw;
+$header-logo-max-width: 250px;
+$app-content-horizontal-mobile: 16px;
+$app-content-horizontal-wide: 32px;
+
+$breakpoint-tablet: 600px;
+$breakpoint-desktop: 1024px;
+$content-max-width: 1200px;
+$content-reading-width: 72ch;
+$layer-header: 30;
+$layer-player: 20;
+$layer-overlay: 100;
+$z-decoration: 0;
+$z-content: 1;
+
+:root {
+  color-scheme: dark;
+  --color-background: #{$color-background};
+  --color-elevated: #{$color-elevated};
+  --color-surface: #{$color-surface};
+  --color-card: #{$color-card};
+  --color-primary: #{$color-primary};
+  --color-brand-violet: #{$color-brand-violet};
+  --brand-gradient: #{$brand-gradient};
+  --color-text: #{$color-text};
+  --color-text-secondary: #{$color-text-secondary};
+  --color-text-muted: #{$color-text-muted};
+  --color-success: #{$color-success};
+  --color-error: #{$color-error};
+  --color-on-primary: #{$color-on-primary};
+  --color-border: #{$color-border};
+  --color-primary-border: #{$color-primary-border};
+  --color-primary-subtle: #{$color-primary-subtle};
+  --color-overlay: #{$color-overlay};
+  --color-atmosphere: #{$color-atmosphere};
+  --shadow-sm: #{$shadow-sm};
+  --shadow-md: #{$shadow-md};
+  --shadow-lg: #{$shadow-lg};
+  --shadow-focus: #{$shadow-focus};
+  --shadow-brand: #{$shadow-brand};
+  --font-family-sans: #{$font-family-sans};
+  --font-size-xs: #{$font-size-xs};
+  --font-size-sm: #{$font-size-sm};
+  --font-size-md: #{$font-size-md};
+  --font-size-lg: #{$font-size-lg};
+  --font-size-xl: #{$font-size-xl};
+  --font-size-2xl: #{$font-size-2xl};
+  --font-size-3xl: #{$font-size-3xl};
+  --font-size-4xl: #{$font-size-4xl};
+  --line-height-tight: #{$line-height-tight};
+  --line-height-normal: #{$line-height-normal};
+  --line-height-relaxed: #{$line-height-relaxed};
+  --control-height-sm: #{$control-height-sm};
+  --control-height-md: #{$control-height-md};
+  --control-height-lg: #{$control-height-lg};
+  --touch-target-min: #{$touch-target-min};
+  --header-height: #{$header-height};
+  --response-card-min-height: #{$response-card-min-height};
+  --response-icon-size: #{$response-icon-size};
+  --audio-badge-size: #{$audio-badge-size};
+  --response-card-padding: #{$response-card-padding};
+  --response-card-gap: #{$response-card-gap};
+  --response-card-radius: #{$response-card-radius};
+  --response-card-title-size: #{$response-card-title-size};
+  --response-card-title-weight: #{$response-card-title-weight};
+  --response-card-title-shadow: #{$response-card-title-shadow};
+  --response-card-selected-ring: #{$response-card-selected-ring};
+  --response-card-selected-offset: #{$response-card-selected-offset};
+  --response-card-press-scale: #{$response-card-press-scale};
+  --response-card-press-duration: #{$response-card-press-duration};
+  --audio-player-height: #{$audio-player-height};
+  --duration-fast: #{$duration-fast};
+  --duration-normal: #{$duration-normal};
+  --duration-slow: #{$duration-slow};
+  --ease-standard: #{$ease-standard};
+  --breakpoint-tablet: #{$breakpoint-tablet};
+  --breakpoint-desktop: #{$breakpoint-desktop};
+  --content-max-width: #{$content-max-width};
+  --content-reading-width: #{$content-reading-width};
+  --layer-header: #{$layer-header};
+  --layer-player: #{$layer-player};
+  --layer-overlay: #{$layer-overlay};
+}
+

@@ -1,0 +1,50 @@
+<main id="main-content" class="editor-page">
+  @if (preparation) {
+    <header class="editor-page__header">
+      <p class="editor-page__eyebrow">{{ preparation.title }}</p>
+      <h1>{{ isEditing ? 'Editar resposta' : 'Nova resposta' }}</h1>
+      <p>Organize uma resposta preparada para suas entrevistas.</p>
+    </header>
+
+    <form class="editor-form" (ngSubmit)="save()">
+      <label class="field">
+        <span class="field__label">Título do assunto</span>
+        <input class="field__control" name="title" maxlength="100" required placeholder="Ex.: Minha experiência profissional" [ngModel]="title()" (ngModelChange)="title.set($event)" />
+        <span class="field__hint">Use um título curto que ajude a identificar a resposta.</span>
+      </label>
+
+      <label class="field">
+        <span class="field__label">Descrição ou categoria</span>
+        <input class="field__control" name="category" maxlength="60" placeholder="Ex.: Trajetória" [ngModel]="category()" (ngModelChange)="category.set($event)" />
+      </label>
+
+      <label class="field">
+        <span class="field__label">Sua resposta</span>
+        <textarea class="field__control editor-form__answer" name="answer" required maxlength="10000" placeholder="Escreva sua resposta aqui…" [ngModel]="answer()" (ngModelChange)="answer.set($event)"></textarea>
+        <span class="field__hint">{{ answer().length }} caracteres</span>
+      </label>
+
+      <section class="audio-manager" aria-labelledby="audio-manager-title">
+        <div class="audio-manager__heading">
+          <span class="audio-manager__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 10v4m4-7v10m4-14v18m4-13v8m4-5v2" /></svg></span>
+          <div><h2 id="audio-manager-title">Áudio da resposta</h2><p>{{ existing?.audioAvailable ? 'Arquivo de áudio associado' : 'Nenhum áudio associado' }}</p></div>
+        </div>
+        <p class="audio-manager__note">Os controles de áudio estarão disponíveis quando a integração for implementada.</p>
+        <div class="audio-manager__actions">
+          <button class="button button--secondary" type="button" disabled (click)="audioMessage.set('Geração de áudio ainda não disponível.')">Gerar áudio</button>
+          <button class="button button--secondary" type="button" disabled>Ouvir áudio</button>
+          <button class="button button--secondary" type="button" disabled>Substituir áudio</button>
+        </div>
+        @if (audioMessage()) { <p role="status">{{ audioMessage() }}</p> }
+      </section>
+
+      <p class="editor-page__session-note">As alterações são mantidas apenas nesta sessão e serão descartadas ao recarregar a página.</p>
+      <div class="editor-form__actions">
+        <button class="button button--secondary" type="button" (click)="cancel()">Cancelar</button>
+        <button class="button button--primary" type="submit" [disabled]="!canSave()">Salvar resposta</button>
+      </div>
+    </form>
+  } @else {
+    <section class="editor-form"><h1>Preparação não encontrada</h1><button class="button button--secondary" type="button" (click)="cancel()">Voltar às preparações</button></section>
+  }
+</main>
