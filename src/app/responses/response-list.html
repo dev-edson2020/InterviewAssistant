@@ -1,22 +1,22 @@
-@if (preparation) {
+@if (preparation(); as current) {
 <main id="main-content" class="response-page" aria-labelledby="response-page-title">
 
   <header class="response-page__header">
     <div>
-      <h1 id="response-page-title">{{ preparation.title }}</h1>
+      <h1 id="response-page-title">{{ current.title }}</h1>
     </div>
 
     <div class="response-page__actions">
       @if (selectedResponse(); as selected) {
       <a class="button button--secondary"
-        [routerLink]="['/preparations', preparationId, 'responses', selected.id, 'edit']">
+        [routerLink]="['/preparations', preparationId(), 'responses', selected.id, 'edit']">
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <path d="m14 5 5 5M4 20l4.5-1 11-11a2.12 2.12 0 0 0-3-3l-11 11L4 20Z" />
         </svg>
         Editar resposta
       </a>
       } @else {
-      <a class="button button--primary" [routerLink]="['/preparations', preparationId, 'responses', 'new']">
+      <a class="button button--primary" [routerLink]="['/preparations', preparationId(), 'responses', 'new']">
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <path d="M12 5v14M5 12h14" />
         </svg>
@@ -26,9 +26,13 @@
     </div>
   </header>
 
+  @if (notice()) {
+    <p class="status-message status-message--success" role="status">{{ notice() }}</p>
+  }
+
   <section aria-label="Respostas desta preparação">
     <div class="response-grid">
-      @for (response of responses; track response.id) {
+      @for (response of responses(); track response.id) {
       <button class="card card--interactive response-card" type="button" [attr.data-category]="response.id"
         (click)="selectedId.set(response.id)" [attr.aria-pressed]="selectedId() === response.id"
         [attr.aria-label]="'Selecionar resposta: ' + response.title">
@@ -65,7 +69,7 @@
       <div class="empty-state"><span class="empty-state__icon" aria-hidden="true">✦</span>
         <h2>Ainda não há respostas</h2>
         <p>Adicione uma resposta sobre este assunto para organizar sua preparação.</p><a class="button button--primary"
-          [routerLink]="['/preparations', preparationId, 'responses', 'new']">Criar primeira resposta</a>
+          [routerLink]="['/preparations', preparationId(), 'responses', 'new']">Criar primeira resposta</a>
       </div>
       }
     </div>
@@ -77,7 +81,15 @@
 } @else {
 <main id="main-content" class="response-page">
   <section class="empty-state">
-    <h1>Preparação não encontrada</h1><a class="button button--secondary" routerLink="/">Voltar às preparações</a>
+    @if (loading()) {
+      <h1>Carregando respostas</h1>
+      <p role="status">Aguarde…</p>
+    } @else {
+      <h1>Preparação indisponível</h1>
+      <p class="status-message status-message--error" role="alert">{{ error() }}</p>
+      <button class="button button--secondary" type="button" (click)="load()">Tentar novamente</button>
+      <a class="button button--secondary" routerLink="/">Voltar às preparações</a>
+    }
   </section>
 </main>
 }

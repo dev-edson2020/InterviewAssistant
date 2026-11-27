@@ -14,14 +14,20 @@
 
   <section class="preparations__section" aria-label="Coleções de preparação">
     <div class="preparations__section-heading">
-      <button class="button button--primary preparations__create" type="button" aria-label="Nova preparação" title="Nova preparação" (click)="createOpen.set(true)">
+      <button class="button button--primary preparations__create" type="button" aria-label="Nova preparação" title="Nova preparação" [disabled]="loading()" (click)="openCreate()">
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
         <span>Nova preparação</span>
       </button>
     </div>
+    @if (loading()) {
+      <p class="preparations__demo-note" role="status">Carregando suas preparações…</p>
+    } @else if (loadError()) {
+      <p class="status-message status-message--error" role="alert">{{ loadError() }}</p>
+      <button type="button" class="button button--secondary" (click)="load()">Tentar novamente</button>
+    }
     <div class="preparation-grid">
-      @for (preparation of data.preparations(); track preparation.id) {
-        <a class="card card--interactive preparation-card" [attr.data-technology]="preparation.icon" [attr.data-preparation]="preparation.id" [routerLink]="['/preparations', preparation.id, 'responses']">
+      @for (preparation of cards(); track preparation.id) {
+        <a class="card card--interactive preparation-card" [attr.data-technology]="preparation.icon" [attr.data-preparation]="preparation.id" [attr.aria-describedby]="data.isDemo(preparation.id) ? 'demo-note' : null" [routerLink]="['/preparations', preparation.id, 'responses']">
           <span class="preparation-card__icon" aria-hidden="true">
               @switch (preparation.icon) {
                 @case ('java') { <svg viewBox="0 0 32 32" fill="none"><path d="M12 7c-2 2 5 2 1 5-2 2 3 2 1 4M18 6c-2 2 5 3 1 6-2 2 3 2 1 4M8 20h16l-2 5H10l-2-5Zm2 8h12m-10-3v3m8-3v3" /></svg> }
@@ -45,24 +51,31 @@
         </a>
       }
     </div>
-    <p class="preparations__demo-note">Os dados de demonstração ficam disponíveis apenas durante esta sessão.</p>
+    <p id="demo-note" class="preparations__demo-note">
+      Os exemplos ficam disponíveis apenas nesta sessão.
+      @if (!loading() && !loadError() && !data.preparations().length) {
+        Use Nova preparação para salvar sua primeira coleção na conta.
+      }
+    </p>
   </section>
 </main>
 
 @if (createOpen()) {
-  <div class="modal-backdrop" (click)="$event.target === $event.currentTarget && createOpen.set(false)">
+  <div class="modal-backdrop" (click)="$event.target === $event.currentTarget && closeCreate()">
     <section class="modal create-dialog" role="dialog" aria-modal="true" aria-labelledby="create-title">
       <h2 id="create-title">Nova preparação</h2>
       <p>Crie uma coleção para organizar suas respostas por tecnologia.</p>
       <label class="field">
         <span class="field__label">Nome da preparação</span>
-        <input class="field__control" maxlength="70" placeholder="Ex.: React + Node.js" [ngModel]="newTitle()" (ngModelChange)="newTitle.set($event)" (keydown.enter)="createPreparation()" />
+        <input class="field__control" maxlength="70" placeholder="Ex.: React + Node.js" [readOnly]="saving()" [ngModel]="newTitle()" (ngModelChange)="newTitle.set($event)" (keydown.enter)="createPreparation()" />
       </label>
       <div class="create-dialog__actions">
-        <button class="button button--secondary" type="button" (click)="createOpen.set(false)">Cancelar</button>
-        <button class="button button--primary" type="button" [disabled]="!newTitle().trim()" (click)="createPreparation()">Criar preparação</button>
+        <button class="button button--secondary" type="button" [disabled]="saving()" (click)="closeCreate()">Cancelar</button>
+        <button class="button button--primary" type="button" [disabled]="saving() || !newTitle().trim()" (click)="createPreparation()">{{ saving() ? 'Salvando…' : 'Criar preparação' }}</button>
       </div>
-      <small>Esta alteração não será salva após fechar ou recarregar o aplicativo.</small>
+      @if (saveError()) {
+        <p class="status-message status-message--error" role="alert">{{ saveError() }}</p>
+      }
     </section>
   </div>
 }

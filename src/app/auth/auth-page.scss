@@ -1,0 +1,29 @@
+@use '../../styles/tokens' as tokens;
+
+.auth-page {
+  padding-block: tokens.$space-8 tokens.$space-12;
+  padding-inline: max(tokens.$space-4, env(safe-area-inset-left))
+    max(tokens.$space-4, env(safe-area-inset-right));
+}
+
+.auth-panel {
+  display: grid;
+  gap: tokens.$space-4;
+  max-inline-size: 28rem;
+  margin-inline: auto;
+  padding: clamp(tokens.$space-4, 5vw, tokens.$space-8);
+}
+
+h1 {
+  margin: 0;
+}
+
+.auth-form,
+.auth-links {
+  display: grid;
+  gap: tokens.$space-3;
+}
+
+.auth-links:empty {
+  display: none;
+}

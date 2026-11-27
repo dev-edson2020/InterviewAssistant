@@ -23,13 +23,22 @@
     display: flex;
     block-size: 100%;
     align-items: center;
+    justify-content: space-between;
+    gap: tokens.$space-3;
     padding-inline: calc(tokens.$space-4 + env(safe-area-inset-left, tokens.$safe-area-fallback))
       calc(tokens.$space-4 + env(safe-area-inset-right, tokens.$safe-area-fallback));
   }
 
   &__logo {
     inline-size: min(tokens.$header-logo-max-width, tokens.$header-logo-mobile-width);
+    min-inline-size: 0;
+    object-fit: contain;
+    object-position: left center;
     block-size: auto;
+  }
+
+  &__error {
+    margin: 0;
   }
 }
 

@@ -1,6 +1,8 @@
-import { Component, computed, inject, signal } from '@angular/core';
-import { ActivatedRoute, RouterLink } from '@angular/router';
-import { InterviewDataService } from '../core/services/interview-data.service';
+import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { InterviewDataService, interviewDataMessage } from '../core/services/interview-data.service';
+import { Preparation } from '../core/models/preparation.model';
 import { ResponseCard } from '../core/models/response-card.model';
 import { AudioPlayer } from '../shared/audio-player/audio-player';
 
@@ -13,12 +15,18 @@ import { AudioPlayer } from '../shared/audio-player/audio-player';
 export class ResponseList {
   private readonly route = inject(ActivatedRoute);
   protected readonly data = inject(InterviewDataService);
-  protected readonly preparationId = this.route.snapshot.paramMap.get('preparationId') ?? '';
-  protected readonly preparation = this.data.getPreparation(this.preparationId);
-  protected readonly responses = this.data.getResponses(this.preparationId);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly router = inject(Router);
+  private request = 0;
+  protected readonly preparationId = signal('');
+  protected readonly preparation = signal<Preparation | null>(null);
+  protected readonly responses = computed(() => this.data.getResponses(this.preparationId()));
+  protected readonly loading = signal(true);
+  protected readonly error = signal('');
+  protected readonly notice = signal('');
   protected readonly selectedId = signal<string | null>(null);
   protected readonly selectedResponse = computed<ResponseCard | null>(
-    () => this.responses.find((response) => response.id === this.selectedId()) ?? null,
+    () => this.responses().find((response) => response.id === this.selectedId()) ?? null,
   );
   protected readonly responseIcons: Record<string, string> = {
     'about-me': 'M20 21a8 8 0 0 0-16 0m8-10a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z',
@@ -45,4 +53,37 @@ export class ResponseList {
     sparkles:
       'm12 3 1.9 5.8L20 11l-6.1 2.2L12 19l-2-5.8L4 11l6-2.2L12 3Zm7 11 1.2 2.8L23 18l-2.8 1.2L19 22l-1.2-2.8L15 18l2.8-1.2L19 14Z',
   };
+
+  constructor() {
+    this.route.paramMap.pipe(takeUntilDestroyed()).subscribe((params) => {
+      const info = this.router.currentNavigation()?.extras.info;
+      this.notice.set(info === 'response-saved' ? 'Resposta salva.' :
+        info === 'demo-response-saved' ? 'Resposta de demonstração atualizada nesta sessão.' : '');
+      this.preparationId.set(params.get('preparationId') ?? '');
+      this.selectedId.set(null);
+      void this.load();
+    });
+  }
+
+  protected async load(): Promise<void> {
+    const request = ++this.request;
+    const id = this.preparationId();
+    this.loading.set(true);
+    this.error.set('');
+    this.preparation.set(null);
+    try {
+      const preparation = await this.data.loadPreparation(id);
+      if (!this.isCurrent(request)) return;
+      await this.data.loadResponses(id);
+      if (this.isCurrent(request)) this.preparation.set(preparation);
+    } catch (error) {
+      if (this.isCurrent(request)) this.error.set(interviewDataMessage(error));
+    } finally {
+      if (this.isCurrent(request)) this.loading.set(false);
+    }
+  }
+
+  private isCurrent(request: number): boolean {
+    return !this.destroyRef.destroyed && request === this.request;
+  }
 }

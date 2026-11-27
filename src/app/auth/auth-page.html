@@ -1,0 +1,68 @@
+<main id="main-content" class="auth-page" aria-labelledby="auth-title">
+  <section class="card auth-panel">
+    <h1 id="auth-title">{{ page.title }}</h1>
+
+    @if (auth.status() === 'starting') {
+      <p role="status">Verificando sessão…</p>
+    } @else if (auth.status() === 'unavailable') {
+      <p class="status-message status-message--error" role="alert">
+        A autenticação está indisponível. Confira a configuração pública e recarregue a página.
+      </p>
+    } @else {
+      @if (notice()) {
+        <p class="status-message status-message--success" role="status">{{ notice() }}</p>
+      }
+      @if (error()) {
+        <p id="auth-error" class="status-message status-message--error" role="alert">{{ error() }}</p>
+      }
+
+      <form #form="ngForm" (ngSubmit)="submit()" class="auth-form" [attr.aria-busy]="busy()">
+        @if (mode !== 'reset') {
+          <label class="field">
+            <span class="field__label">E-mail</span>
+            <input class="field__control" type="email" name="email" autocomplete="email"
+              required email [(ngModel)]="email" [attr.aria-describedby]="error() ? 'auth-error' : null" />
+          </label>
+        }
+
+        @if (mode !== 'request') {
+          <label class="field">
+            <span class="field__label">{{ mode === 'reset' ? 'Nova senha' : 'Senha' }}</span>
+            <input class="field__control" type="password" name="password" required
+              [minlength]="mode === 'login' ? 1 : 8"
+              [autocomplete]="mode === 'login' ? 'current-password' : 'new-password'"
+              [(ngModel)]="password" [attr.aria-describedby]="error() ? 'auth-error' : null" />
+            @if (mode !== 'login') {
+              <span class="field__hint">Use pelo menos 8 caracteres.</span>
+            }
+          </label>
+        }
+
+        @if (mode === 'reset') {
+          <label class="field">
+            <span class="field__label">Confirme a nova senha</span>
+            <input class="field__control" type="password" name="confirmation" autocomplete="new-password"
+              required [(ngModel)]="confirmation"
+              [attr.aria-invalid]="confirmation && password !== confirmation ? 'true' : null"
+              [attr.aria-describedby]="error() ? 'auth-error' : null" />
+          </label>
+        }
+
+        <button class="button button--primary" type="submit" [disabled]="busy() || form.invalid">
+          {{ busy() ? 'Aguarde…' : page.action }}
+        </button>
+      </form>
+
+      <nav class="auth-links" aria-label="Opções de conta">
+        @if (mode === 'login') {
+          <a class="button button--secondary" routerLink="/cadastro">Criar conta</a>
+          <a class="button button--secondary" routerLink="/recuperar-senha">Esqueci a senha</a>
+        } @else if (mode === 'reset') {
+          <a class="button button--secondary" routerLink="/recuperar-senha">Solicitar novo link</a>
+        } @else {
+          <a class="button button--secondary" routerLink="/login">Voltar para entrar</a>
+        }
+      </nav>
+    }
+  </section>
+</main>

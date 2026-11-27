@@ -1,0 +1,62 @@
+import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
+import { InterviewDataError, InterviewDataService } from '../core/services/interview-data.service';
+import { ResponseEditor } from './response-editor';
+
+describe('ResponseEditor', () => {
+  const preparation = { id: 'angular', title: 'Angular', summary: '', icon: 'angular', topics: [] };
+  const loadPreparation = vi.fn();
+  const loadResponse = vi.fn();
+  const saveResponse = vi.fn();
+
+  beforeEach(() => {
+    loadPreparation.mockReset().mockResolvedValue(preparation);
+    loadResponse.mockReset();
+    saveResponse.mockReset();
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([
+          { path: 'preparations/:preparationId/responses/new', component: ResponseEditor },
+          { path: 'preparations/:preparationId/responses/:responseId/edit', component: ResponseEditor },
+        ]),
+        {
+          provide: InterviewDataService,
+          useValue: { isDemo: () => false, loadPreparation, loadResponse, saveResponse },
+        },
+      ],
+    });
+  });
+
+  it('preserves the title and answer when saving fails', async () => {
+    saveResponse.mockRejectedValue(new InterviewDataError('Falha de conexão no teste.'));
+    const harness = await RouterTestingHarness.create('/preparations/angular/responses/new');
+    await harness.fixture.whenStable();
+    harness.detectChanges();
+    const root = harness.routeNativeElement!;
+    const title = root.querySelector<HTMLInputElement>('input[name=title]')!;
+    const answer = root.querySelector<HTMLTextAreaElement>('textarea[name=answer]')!;
+    title.value = 'Título digitado';
+    title.dispatchEvent(new Event('input'));
+    answer.value = 'Texto digitado';
+    answer.dispatchEvent(new Event('input'));
+    root.querySelector('form')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    await harness.fixture.whenStable();
+    harness.detectChanges();
+
+    expect(saveResponse).toHaveBeenCalledTimes(1);
+    expect(title.value).toBe('Título digitado');
+    expect(answer.value).toBe('Texto digitado');
+    expect(root.querySelector('[role=alert]')?.textContent).toContain('Falha de conexão no teste.');
+  });
+
+  it('does not turn an unavailable edit into a create form', async () => {
+    loadResponse.mockRejectedValue(new InterviewDataError('Registro indisponível ou sem autorização.'));
+    const harness = await RouterTestingHarness.create('/preparations/angular/responses/missing/edit');
+    await harness.fixture.whenStable();
+    harness.detectChanges();
+    expect(harness.routeNativeElement?.querySelector('h1')?.textContent).toBe('Editor indisponível');
+    expect(harness.routeNativeElement?.querySelector('form')).toBeNull();
+    expect(saveResponse).not.toHaveBeenCalled();
+  });
+});

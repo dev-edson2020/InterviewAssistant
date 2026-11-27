@@ -60,7 +60,7 @@
   }
 }
 
-.editor-form__answer {
+.editor-form .editor-form__answer {
   min-block-size: clamp(tokens.$editor-answer-min-height, tokens.$editor-answer-fluid-height, tokens.$editor-answer-max-height);
   resize: vertical;
   line-height: tokens.$line-height-relaxed;

@@ -1,5 +1,35 @@
 # InterviewAssistant
 
+## Autenticação e configuração pública
+
+O Angular usa o Supabase Auth do projeto `interview-assistant`. Para desenvolvimento,
+copie `public/auth-config.example.json` para `public/auth-config.local.json` e substitua
+o marcador pela publishable key do projeto. O arquivo local é ignorado pelo Git.
+Seu conteúdo é servido ao navegador e deve conter somente a URL do projeto e a
+publishable key. Mantenha chaves privilegiadas fora dessa configuração.
+
+Execute `npm start` e abra `http://localhost:4200`. O Supabase deve autorizar exatamente
+`http://localhost:4200/auth/callback` para os testes de confirmação e recuperação.
+Abra os links de e-mail no mesmo navegador que iniciou o fluxo PKCE.
+
+Para conferir a tela inicial, abra `http://localhost:4200/` em uma janela anônima
+com o servidor recém-iniciado. A página deve abrir em `/login`. Uma sessão válida
+restaurada abre Minhas Preparações. Use **Sair** no cabeçalho para voltar ao login.
+Se uma aba antiga continuar mostrando Minhas Preparações sem **Sair**, feche-a e
+reabra o endereço exibido no terminal do servidor atual.
+
+Em uma futura publicação na Vercel, gere `public/auth-config.local.json` no ambiente de
+build, antes do build Angular, a partir de `SUPABASE_URL` e `SUPABASE_PUBLISHABLE_KEY`.
+Verifique que o arquivo foi copiado para a saída estática e que o host serve o arquivo
+JSON e encaminha rotas Angular como `/auth/callback` para o aplicativo. Autorize no
+Supabase o callback HTTPS exato para cada domínio aprovado.
+
+Para validar a etapa de autenticação, use duas contas de teste com acesso aos e-mails.
+Verifique confirmação, login, recarga, renovação, expiração, recuperação, redefinição,
+logout e o bloqueio de links privados. Crie uma preparação com a primeira conta e
+confirme que ela não aparece ao entrar com a segunda. Os dados de preparação desta
+etapa permanecem em memória.
+
 This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.3.0.
 
 ## Development server

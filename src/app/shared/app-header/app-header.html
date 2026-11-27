@@ -1,5 +1,15 @@
 <header class="app-header" aria-label="Interview Assistant">
   <div class="app-header__inner">
     <img class="app-header__logo" src="assets/brand/interview-assistant-logo.svg" alt="Interview Assistant" />
+    @if (auth.status() === 'signed-in') {
+      <button class="button button--secondary" type="button" (click)="leave()" [disabled]="leaving()">
+        {{ leaving() ? 'Saindo…' : 'Sair' }}
+      </button>
+    }
   </div>
+  @if (logoutError()) {
+    <p class="status-message status-message--error app-header__error" role="alert">
+      Não foi possível sair. Tente novamente.
+    </p>
+  }
 </header>
