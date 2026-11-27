@@ -336,3 +336,18 @@
     box-sizing: border-box;
   }
 }
+
+@media (max-width: 767px) {
+  .response-page__actions:not(.response-page__actions--paired) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+  }
+
+  .response-page__actions:not(.response-page__actions--paired)>a.button--primary {
+    width: 100%;
+    inline-size: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+}
