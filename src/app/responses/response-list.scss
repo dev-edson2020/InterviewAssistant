@@ -59,17 +59,18 @@
 
   &__actions .button {
     inline-size: auto;
-
-    &__actions .response-list__new-button {
-      inline-size: 100%;
-    }
-
     min-inline-size: tokens.$control-min-inline;
     min-block-size: tokens.$control-height-md;
     justify-content: center;
     gap: tokens.$space-2;
     padding-inline: tokens.$space-2;
     font-size: tokens.$font-size-sm;
+  }
+
+  // Nova resposta: largura total no mobile
+  &__actions .response-list__new-button {
+    inline-size: 100%;
+    box-sizing: border-box;
   }
 
   &__actions svg {
@@ -308,5 +309,30 @@
 
   .response-card__equalizer i {
     animation: none;
+  }
+}
+
+/* Ajuste exclusivo do botão Nova resposta no mobile */
+@media (max-width: 767px) {
+  .response-page .response-page__header .response-page__actions>a.response-list__new-button {
+    display: flex;
+    width: 100%;
+    inline-size: 100%;
+    max-inline-size: none;
+    flex: 1 1 100%;
+    box-sizing: border-box;
+    justify-content: center;
+  }
+}
+
+/* Ajuste exclusivo do botão Nova resposta no mobile */
+@media (max-width: 767px) {
+  .response-page .response-page__header .response-page__actions>a.button--primary {
+    width: 100%;
+    inline-size: 100%;
+    min-inline-size: 0;
+    max-inline-size: none;
+    flex: 1 1 100%;
+    box-sizing: border-box;
   }
 }

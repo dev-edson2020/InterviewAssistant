@@ -17,8 +17,8 @@ export class ResponseList {
   protected readonly preparation = this.data.getPreparation(this.preparationId);
   protected readonly responses = this.data.getResponses(this.preparationId);
   protected readonly selectedId = signal<string | null>(null);
-  protected readonly selectedResponse = computed<ResponseCard | null>(() =>
-    this.responses.find((response) => response.id === this.selectedId()) ?? null,
+  protected readonly selectedResponse = computed<ResponseCard | null>(
+    () => this.responses.find((response) => response.id === this.selectedId()) ?? null,
   );
   protected readonly responseIcons: Record<string, string> = {
     'about-me': 'M20 21a8 8 0 0 0-16 0m8-10a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z',
@@ -31,8 +31,10 @@ export class ResponseList {
     postgresql: 'M4 5c0-3 16-3 16 0v14c0 3-16 3-16 0V5Zm0 0c0 3 16 3 16 0m-16 7c0 3 16 3 16 0',
     docker: 'M3 13h18v5H3zM6 8h3v3H6zm5 0h3v3h-3zm5 0h3v3h-3zM9 4h3v3H9z',
     angular: 'm12 2 9 3-1.5 13L12 22l-7.5-4L3 5l9-3Zm-4 13 4-9 4 9m-6-3h4',
-    'technical-challenges': 'M8 4h8v3h3v2a5 5 0 0 1-4 5 4 4 0 0 1-3 2v3h4v2H8v-2h4v-3a4 4 0 0 1-3-2 5 5 0 0 1-4-5V7h3V4Zm0 5H6v1a3 3 0 0 0 2 3m8-4h2v1a3 3 0 0 1-2 3',
-    teamwork: 'M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2m6-9a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm6-7a4 4 0 0 1 0 8m6 8v-2a4 4 0 0 0-3-3.87',
+    'technical-challenges':
+      'M8 4h8v3h3v2a5 5 0 0 1-4 5 4 4 0 0 1-3 2v3h4v2H8v-2h4v-3a4 4 0 0 1-3-2 5 5 0 0 1-4-5V7h3V4Zm0 5H6v1a3 3 0 0 0 2 3m8-4h2v1a3 3 0 0 1-2 3',
+    teamwork:
+      'M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2m6-9a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm6-7a4 4 0 0 1 0 8m6 8v-2a4 4 0 0 0-3-3.87',
     profile: 'M20 21a8 8 0 0 0-16 0m8-10a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z',
     briefcase: 'M3 7h18v13H3zM8 7V4h8v3m-13 5h18m-11 0v2h4v-2',
     code: 'm8 8-4 4 4 4m8-8 4 4-4 4m-3-11-2 14',
@@ -40,6 +42,7 @@ export class ResponseList {
     database: 'M4 5c0-3 16-3 16 0v14c0 3-16 3-16 0V5Zm0 0c0 3 16 3 16 0m-16 7c0 3 16 3 16 0',
     layers: 'm12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5m-18 5 9 5 9-5',
     team: 'M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2m6-9a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm6-7a4 4 0 0 1 0 8m6 8v-2a4 4 0 0 0-3-3.87',
-    sparkles: 'm12 3 1.9 5.8L20 11l-6.1 2.2L12 19l-2-5.8L4 11l6-2.2L12 3Zm7 11 1.2 2.8L23 18l-2.8 1.2L19 22l-1.2-2.8L15 18l2.8-1.2L19 14Z',
+    sparkles:
+      'm12 3 1.9 5.8L20 11l-6.1 2.2L12 19l-2-5.8L4 11l6-2.2L12 3Zm7 11 1.2 2.8L23 18l-2.8 1.2L19 22l-1.2-2.8L15 18l2.8-1.2L19 14Z',
   };
 }
