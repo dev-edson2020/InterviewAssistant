@@ -9,6 +9,6 @@
   <rect x="4" y="4" width="64" height="64" rx="20" fill="url(#brand)"/>
   <path d="M21 18h29a8 8 0 0 1 8 8v13a8 8 0 0 1-8 8H38l-10 7v-7h-7a8 8 0 0 1-8-8V26a8 8 0 0 1 8-8Z" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/>
   <path d="M25 34v7m7-13v19m7-14v9m7-16v21m7-14v7" fill="none" stroke="#fff" stroke-linecap="round" stroke-width="3"/>
-  <text x="84" y="45" fill="#fff" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="22" font-weight="700">Interview</text>
-  <text x="180" y="45" fill="url(#brand)" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="22" font-weight="700">Assistant</text>
+  <text x="84" y="46" fill="#fff" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="26" font-weight="700">Interview</text>
+  <text x="199" y="46" fill="url(#brand)" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="26" font-weight="700">Assistant</text>
 </svg>

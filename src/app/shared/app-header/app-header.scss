@@ -14,9 +14,8 @@
 
 .app-header {
   block-size: tokens.$header-height;
-  border-block-end: tokens.$border-width solid tokens.$color-border;
-  background: rgba(tokens.$color-elevated, tokens.$header-inner-alpha);
-  box-shadow: tokens.$shadow-sm;
+  background: tokens.$color-elevated;
+  box-shadow: 0 8px 24px rgba(tokens.$color-background, 0.46);
 
   &__inner {
     @include mixins.content-container;
