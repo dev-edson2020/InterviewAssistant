@@ -1,4 +1,4 @@
-﻿@use '../../styles/mixins' as mixins;
+@use '../../styles/mixins' as mixins;
 @use '../../styles/tokens' as tokens;
 @use 'sass:list';
 @use 'sass:map';
@@ -21,18 +21,75 @@
     border-block-end: tokens.$border-width solid tokens.$color-border;
   }
 
-  &__header > div:first-child { display: grid; min-inline-size: 0; gap: tokens.$space-1; }
-  &__header h1 { overflow-wrap: anywhere; font-size: tokens.$font-size-2xl; font-weight: 800; letter-spacing: tokens.$letter-spacing-title; line-height: tokens.$line-height-tight; }
-  &__header p { color: tokens.$color-text-secondary; font-size: tokens.$font-size-sm; line-height: tokens.$line-height-normal; }
-  &__actions { display: flex; flex-wrap: wrap; align-items: stretch; justify-content: flex-start; gap: tokens.$space-2; }
-  &__actions--paired { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  &__actions--paired { display: grid; }
-  &__actions .button { inline-size: auto; min-inline-size: tokens.$control-min-inline; min-block-size: tokens.$control-height-md; justify-content: center; gap: tokens.$space-2; padding-inline: tokens.$space-2; font-size: tokens.$font-size-sm; }
-  &__actions svg { inline-size: tokens.$icon-size-md; flex: none; stroke: currentColor; stroke-linecap: round; stroke-width: tokens.$icon-stroke; }
-  &__demo-note { display: none; }
+  &__header>div:first-child {
+    display: grid;
+    min-inline-size: 0;
+    gap: tokens.$space-1;
+  }
+
+  &__header h1 {
+    overflow-wrap: anywhere;
+    font-size: tokens.$font-size-2xl;
+    font-weight: 800;
+    letter-spacing: tokens.$letter-spacing-title;
+    line-height: tokens.$line-height-tight;
+  }
+
+  &__header p {
+    color: tokens.$color-text-secondary;
+    font-size: tokens.$font-size-sm;
+    line-height: tokens.$line-height-normal;
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: tokens.$space-2;
+  }
+
+  &__actions--paired {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  &__actions--paired {
+    display: grid;
+  }
+
+  &__actions .button {
+    inline-size: auto;
+
+    &__actions .response-list__new-button {
+      inline-size: 100%;
+    }
+
+    min-inline-size: tokens.$control-min-inline;
+    min-block-size: tokens.$control-height-md;
+    justify-content: center;
+    gap: tokens.$space-2;
+    padding-inline: tokens.$space-2;
+    font-size: tokens.$font-size-sm;
+  }
+
+  &__actions svg {
+    inline-size: tokens.$icon-size-md;
+    flex: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-width: tokens.$icon-stroke;
+  }
+
+  &__demo-note {
+    display: none;
+  }
 }
 
-.response-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: tokens.$space-3; }
+.response-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: tokens.$space-3;
+}
 
 @each $category, $palette in tokens.$response-card-palettes {
   .response-card[data-category='#{$category}'] {
@@ -78,7 +135,10 @@
   cursor: pointer;
   transition: transform tokens.$response-card-press-duration tokens.$ease-standard;
 
-  &:active { transform: scale(tokens.$response-card-press-scale); }
+  &:active {
+    transform: scale(tokens.$response-card-press-scale);
+  }
+
   &[aria-pressed='true'] {
     outline: tokens.$response-card-selected-ring solid tokens.$color-white;
     outline-offset: tokens.$response-card-selected-offset;
@@ -94,7 +154,14 @@
     place-items: center;
     color: var(--card-text);
 
-    svg { inline-size: 100%; block-size: 100%; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 2.5px; }
+    svg {
+      inline-size: 100%;
+      block-size: 100%;
+      stroke: currentColor;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-width: 2.5px;
+    }
   }
 
   &__title {
@@ -114,7 +181,8 @@
     text-shadow: tokens.$response-card-title-shadow;
   }
 
-  &__audio, &__equalizer {
+  &__audio,
+  &__equalizer {
     position: absolute;
     inset-block-start: tokens.$space-2;
     inset-inline-end: tokens.$space-2;
@@ -130,7 +198,14 @@
   &__audio {
     box-shadow: tokens.$shadow-sm;
 
-    svg { inline-size: tokens.$icon-size-sm; block-size: tokens.$icon-size-sm; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: tokens.$icon-stroke; }
+    svg {
+      inline-size: tokens.$icon-size-sm;
+      block-size: tokens.$icon-size-sm;
+      stroke: currentColor;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-width: tokens.$icon-stroke;
+    }
   }
 
   &__equalizer {
@@ -142,39 +217,96 @@
     background: var(--card-badge-bg);
     color: var(--card-badge-icon);
 
-    i { inline-size: 2px; block-size: 7px; border-radius: tokens.$radius-pill; background: currentColor; animation: response-equalizer 700ms ease-in-out infinite alternate; }
-    i:nth-child(2) { animation-delay: 180ms; }
-    i:nth-child(3) { animation-delay: 360ms; }
+    i {
+      inline-size: 2px;
+      block-size: 7px;
+      border-radius: tokens.$radius-pill;
+      background: currentColor;
+      animation: response-equalizer 700ms ease-in-out infinite alternate;
+    }
+
+    i:nth-child(2) {
+      animation-delay: 180ms;
+    }
+
+    i:nth-child(3) {
+      animation-delay: 360ms;
+    }
   }
 }
 
 @keyframes response-card-glow-pulse {
-  50% { box-shadow: 0 12px 34px -6px color-mix(in srgb, var(--base) 68%, transparent); }
+  50% {
+    box-shadow: 0 12px 34px -6px color-mix(in srgb, var(--base) 68%, transparent);
+  }
 }
 
 @keyframes response-equalizer {
-  to { block-size: 14px; }
+  to {
+    block-size: 14px;
+  }
 }
 
-.empty-state { grid-column: 1 / -1; display: grid; justify-items: center; gap: tokens.$space-3; padding: tokens.$space-8 tokens.$space-4; text-align: center; }
-.empty-state .button { inline-size: min(100%, tokens.$empty-button-max-width); }
+.empty-state {
+  grid-column: 1 / -1;
+  display: grid;
+  justify-items: center;
+  gap: tokens.$space-3;
+  padding: tokens.$space-8 tokens.$space-4;
+  text-align: center;
+}
+
+.empty-state .button {
+  inline-size: min(100%, tokens.$empty-button-max-width);
+}
 
 @media (min-width: tokens.$breakpoint-tablet) {
   .response-page {
     block-size: calc(tokens.$viewport-height-dynamic - tokens.$header-height - tokens.$audio-player-height - env(safe-area-inset-top, tokens.$safe-area-fallback) - env(safe-area-inset-bottom, tokens.$safe-area-fallback));
     padding: tokens.$space-6 tokens.$app-content-horizontal-wide tokens.$space-5;
   }
-  .response-page__header { flex-direction: row; align-items: center; justify-content: space-between; gap: tokens.$space-4; }
-  .response-page__actions { display: flex; justify-content: flex-end; }
-  .response-page__actions .button { inline-size: auto; min-inline-size: tokens.$control-min-inline; padding-inline: tokens.$space-4; }
-  .response-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: tokens.$space-4; }
+
+  .response-page__header {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: tokens.$space-4;
+  }
+
+  .response-page__actions {
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .response-page__actions .button {
+    inline-size: auto;
+    min-inline-size: tokens.$control-min-inline;
+    padding-inline: tokens.$space-4;
+  }
+
+  .response-page__actions .response-list__new-button {
+    inline-size: auto;
+  }
+
+  .response-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: tokens.$space-4;
+  }
 }
 
 @media (min-width: tokens.$breakpoint-desktop) {
-  .response-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .response-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .response-card { transition: none; animation: none !important; }
-  .response-card__equalizer i { animation: none; }
+  .response-card {
+    transition: none;
+    animation: none !important;
+  }
+
+  .response-card__equalizer i {
+    animation: none;
+  }
 }
