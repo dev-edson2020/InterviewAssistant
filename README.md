@@ -18,11 +18,11 @@ restaurada abre Minhas Preparações. Use **Sair** no cabeçalho para voltar ao 
 Se uma aba antiga continuar mostrando Minhas Preparações sem **Sair**, feche-a e
 reabra o endereço exibido no terminal do servidor atual.
 
-Em uma futura publicação na Vercel, gere `public/auth-config.local.json` no ambiente de
-build, antes do build Angular, a partir de `SUPABASE_URL` e `SUPABASE_PUBLISHABLE_KEY`.
-Verifique que o arquivo foi copiado para a saída estática e que o host serve o arquivo
-JSON e encaminha rotas Angular como `/auth/callback` para o aplicativo. Autorize no
-Supabase o callback HTTPS exato para cada domínio aprovado.
+Na Vercel, o comando definido em `vercel.json` gera `public/auth-config.local.json`
+antes do build Angular. Configure `SUPABASE_URL` e `SUPABASE_PUBLISHABLE_KEY` no
+ambiente de produção. O arquivo gerado faz parte da saída estática e fica fora do
+Git. A Vercel encaminha rotas Angular como `/auth/callback` ao aplicativo. Autorize
+no Supabase o callback HTTPS exato para cada domínio aprovado.
 
 Para validar a etapa de autenticação, use duas contas de teste com acesso aos e-mails.
 Verifique confirmação, login, recarga, renovação, expiração, recuperação, redefinição,
