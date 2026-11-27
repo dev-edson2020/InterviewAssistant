@@ -317,3 +317,26 @@
     animation: none;
   }
 }
+
+/* Corrige a largura dos botões no mobile */
+@media (max-width: 767px) {
+  .response-page .response-page__header .response-page__actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+    inline-size: 100%;
+    min-width: 0;
+    min-inline-size: 0;
+  }
+
+  .response-page .response-page__header .response-page__actions > a.button {
+    display: flex;
+    width: 100%;
+    inline-size: 100%;
+    min-width: 0;
+    min-inline-size: 0;
+    max-width: none;
+    box-sizing: border-box;
+    justify-content: center;
+  }
+}
