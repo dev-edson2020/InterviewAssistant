@@ -1,10 +1,12 @@
 @if (preparation) {
 <main id="main-content" class="response-page" aria-labelledby="response-page-title">
+
   <header class="response-page__header">
     <div>
       <h1 id="response-page-title">{{ preparation.title }}</h1>
     </div>
-    <div class="response-page__actions" [class.response-page__actions--paired]="selectedResponse()">
+
+    <div class="response-page__actions">
       @if (selectedResponse(); as selected) {
       <a class="button button--secondary"
         [routerLink]="['/preparations', preparationId, 'responses', selected.id, 'edit']">
@@ -13,13 +15,14 @@
         </svg>
         Editar resposta
       </a>
-      }
-      <a class="button button--primary response-list__new-button"
-        [routerLink]="['/preparations', preparationId, 'responses', 'new']">
+      } @else {
+      <a class="button button--primary" [routerLink]="['/preparations', preparationId, 'responses', 'new']">
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <path d="M12 5v14M5 12h14" />
-        </svg> Nova resposta
+        </svg>
+        Nova resposta
       </a>
+      }
     </div>
   </header>
 

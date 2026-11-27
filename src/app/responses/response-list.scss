@@ -41,36 +41,34 @@
     line-height: tokens.$line-height-normal;
   }
 
+  // Ações: uma coluna e largura total no mobile
   &__actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: stretch;
-    justify-content: flex-start;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+    inline-size: 100%;
+    min-inline-size: 0;
     gap: tokens.$space-2;
   }
 
+  // Mantém uma única coluna mesmo quando a classe paired estiver presente
   &__actions--paired {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  &__actions--paired {
-    display: grid;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   &__actions .button {
-    inline-size: auto;
-    min-inline-size: tokens.$control-min-inline;
+    display: flex;
+    width: 100%;
+    inline-size: 100%;
+    min-width: 0;
+    min-inline-size: 0;
+    max-inline-size: none;
     min-block-size: tokens.$control-height-md;
+    box-sizing: border-box;
     justify-content: center;
     gap: tokens.$space-2;
     padding-inline: tokens.$space-2;
     font-size: tokens.$font-size-sm;
-  }
-
-  // Nova resposta: largura total no mobile
-  &__actions .response-list__new-button {
-    inline-size: 100%;
-    box-sizing: border-box;
   }
 
   &__actions svg {
@@ -277,16 +275,16 @@
   .response-page__actions {
     display: flex;
     justify-content: flex-end;
+    width: auto;
+    inline-size: auto;
   }
 
   .response-page__actions .button {
+    width: auto;
     inline-size: auto;
+    min-width: tokens.$control-min-inline;
     min-inline-size: tokens.$control-min-inline;
     padding-inline: tokens.$space-4;
-  }
-
-  .response-page__actions .response-list__new-button {
-    inline-size: auto;
   }
 
   .response-grid {
@@ -309,45 +307,5 @@
 
   .response-card__equalizer i {
     animation: none;
-  }
-}
-
-/* Ajuste exclusivo do botão Nova resposta no mobile */
-@media (max-width: 767px) {
-  .response-page .response-page__header .response-page__actions>a.response-list__new-button {
-    display: flex;
-    width: 100%;
-    inline-size: 100%;
-    max-inline-size: none;
-    flex: 1 1 100%;
-    box-sizing: border-box;
-    justify-content: center;
-  }
-}
-
-/* Ajuste exclusivo do botão Nova resposta no mobile */
-@media (max-width: 767px) {
-  .response-page .response-page__header .response-page__actions>a.button--primary {
-    width: 100%;
-    inline-size: 100%;
-    min-inline-size: 0;
-    max-inline-size: none;
-    flex: 1 1 100%;
-    box-sizing: border-box;
-  }
-}
-
-@media (max-width: 767px) {
-  .response-page__actions:not(.response-page__actions--paired) {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    width: 100%;
-  }
-
-  .response-page__actions:not(.response-page__actions--paired)>a.button--primary {
-    width: 100%;
-    inline-size: 100%;
-    min-width: 0;
-    box-sizing: border-box;
   }
 }
