@@ -41,7 +41,7 @@
     line-height: tokens.$line-height-normal;
   }
 
-  // Ações: uma coluna e largura total no mobile
+  // Ações: largura total no mobile
   &__actions {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -51,32 +51,41 @@
     gap: tokens.$space-2;
   }
 
-  // Mantém uma única coluna mesmo quando a classe paired estiver presente
   &__actions--paired {
     grid-template-columns: minmax(0, 1fr);
   }
 
+  // Mesmo padrão visual do botão Nova preparação
   &__actions .button {
-    display: flex;
+    display: inline-flex;
     width: 100%;
     inline-size: 100%;
-    min-width: 0;
     min-inline-size: 0;
-    max-inline-size: none;
-    min-block-size: tokens.$control-height-md;
+    min-block-size: tokens.$control-height-lg;
     box-sizing: border-box;
+    align-items: center;
     justify-content: center;
     gap: tokens.$space-2;
     padding-inline: tokens.$space-2;
-    font-size: tokens.$font-size-sm;
-  }
+    border-radius: tokens.$radius-md;
+    box-shadow: tokens.$button-shadow;
+    font-size: tokens.$font-size-md;
+    font-weight: 700;
+    text-decoration: none;
 
-  &__actions svg {
-    inline-size: tokens.$icon-size-md;
-    flex: none;
-    stroke: currentColor;
-    stroke-linecap: round;
-    stroke-width: tokens.$icon-stroke;
+    svg {
+      inline-size: tokens.$icon-size-md;
+      flex: none;
+      stroke: currentColor;
+      stroke-linecap: round;
+      stroke-width: tokens.$icon-stroke;
+    }
+
+    span {
+      font-size: tokens.$font-size-md;
+      font-weight: 700;
+      white-space: nowrap;
+    }
   }
 
   &__demo-note {
@@ -282,7 +291,6 @@
   .response-page__actions .button {
     width: auto;
     inline-size: auto;
-    min-width: tokens.$control-min-inline;
     min-inline-size: tokens.$control-min-inline;
     padding-inline: tokens.$space-4;
   }
