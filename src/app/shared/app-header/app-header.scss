@@ -15,7 +15,7 @@
 .app-header {
   block-size: tokens.$header-height;
   background: tokens.$color-elevated;
-  box-shadow: 0 8px 24px rgba(tokens.$color-background, 0.46);
+  border-block-end: tokens.$border-width solid tokens.$color-border;
 
   &__inner {
     @include mixins.content-container;
@@ -39,6 +39,22 @@
 
   &__error {
     margin: 0;
+  }
+
+  &__account { position: relative; }
+  &__avatar {
+    display: grid; place-items: center; inline-size: 48px; block-size: 48px;
+    border: tokens.$border-width solid tokens.$color-border; border-radius: tokens.$radius-pill;
+    background: tokens.$color-surface; color: tokens.$color-text;
+    &:focus-visible { @include mixins.focus-ring; }
+    svg { inline-size: tokens.$icon-size-md; stroke: currentColor; stroke-width: tokens.$icon-stroke; stroke-linecap: round; }
+  }
+  &__menu {
+    position: absolute; inset-block-start: calc(100% + tokens.$space-2); inset-inline-end: 0;
+    min-inline-size: 12rem; padding: tokens.$space-2; border: tokens.$border-width solid tokens.$color-border;
+    border-radius: tokens.$radius-md; background: tokens.$color-surface; box-shadow: tokens.$shadow-raised;
+    button, a { display: flex; align-items: center; inline-size: 100%; min-block-size: 48px; padding: tokens.$space-3; border: 0; border-radius: tokens.$radius-sm; background: transparent; color: tokens.$color-text; text-align: start; font: inherit; text-decoration: none; }
+    button:focus-visible, a:focus-visible { @include mixins.focus-ring; }
   }
 }
 

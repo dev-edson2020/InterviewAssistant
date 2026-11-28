@@ -149,4 +149,19 @@ describe('InterviewDataService with a simulated Supabase transport', () => {
     expect(service.getResponse(collection.id, original.id)?.title).toBe(original.title);
     expect(service.demoPreparations.length).toBeGreaterThan(0);
   });
+
+  it('sends the order in a single authenticated RPC and reloads saved cards', async () => {
+    transport.mockResolvedValueOnce(new Response(null, { status: 204 }))
+      .mockResolvedValueOnce(json([{ ...preparation, sort_order: 0, color: '#123456', responses: [] }]));
+    await service.reorder(null, [preparationId]);
+    expect(request(0)).toMatchObject({ method: 'POST', bearer: 'Bearer token-a', body: { p_preparation: null, p_ids: [preparationId] } });
+    expect(request(0).url.pathname).toContain('/rpc/interview_reorder_cards');
+    expect(service.preparations()[0]).toMatchObject({ sort_order: 0, color: '#123456' });
+  });
+
+  it('updates preparation customization through the authenticated scope', async () => {
+    transport.mockResolvedValueOnce(json({ ...preparation, title: 'Angular', icon: 'angular', color: '#123456' }));
+    await service.updatePreparation(preparationId, ' Angular ', '#123456', 'angular');
+    expect(request(0)).toMatchObject({ method: 'PATCH', bearer: 'Bearer token-a', body: { title: 'Angular', icon: 'angular', color: '#123456' } });
+  });
 });

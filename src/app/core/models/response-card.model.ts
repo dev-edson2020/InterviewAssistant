@@ -8,7 +8,7 @@ export type ResponseIcon =
   | 'docker'
   | 'layers'
   | 'team'
-  | 'sparkles';
+  | 'sparkles' | 'angular' | 'spring-boot' | 'dotnet' | 'postgresql' | 'react' | 'typescript' | 'javascript' | 'git';
 
 export interface ResponseCard {
   id: string;
@@ -17,4 +17,6 @@ export interface ResponseCard {
   answer: string;
   icon: ResponseIcon;
   audioAvailable: boolean;
+  color?: string | null;
+  sort_order?: number | null;
 }

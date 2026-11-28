@@ -1,6 +1,6 @@
 import { DOCUMENT, inject, Injectable, InjectionToken, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { AuthChangeEvent, AuthError, createClient, Session, SupabaseClient } from '@supabase/supabase-js';
+import type { AuthChangeEvent, createClient, Session, SupabaseClient } from '@supabase/supabase-js';
 import { InterviewDataService } from '../services/interview-data.service';
 import { LOAD_AUTH_CONFIG } from './auth-config';
 
@@ -8,9 +8,10 @@ type AuthStatus = 'starting' | 'unavailable' | 'signed-out' | 'signed-in' | 'rec
 const storageKey = 'interview-assistant-auth';
 const recoveryKey = 'interview-assistant-recovery';
 
-export const CREATE_SUPABASE_CLIENT = new InjectionToken<typeof createClient>('CREATE_SUPABASE_CLIENT', {
+type ClientFactory = (...args: Parameters<typeof createClient>) => SupabaseClient | Promise<SupabaseClient>;
+export const CREATE_SUPABASE_CLIENT = new InjectionToken<ClientFactory>('CREATE_SUPABASE_CLIENT', {
   providedIn: 'root',
-  factory: () => createClient,
+  factory: () => async (...args) => (await import('@supabase/supabase-js')).createClient(...args),
 });
 
 @Injectable({ providedIn: 'root' })
@@ -89,7 +90,7 @@ export class AuthService {
   }
 
   private isPrivatePath(path: string): boolean {
-    return path === '/' || /^\/preparations\/[^/]+\/responses(?:\/new|\/[^/]+\/edit)?$/.test(path);
+    return path === '/' || path === '/configuracoes' || /^\/preparations\/[^/]+\/responses(?:\/new|\/[^/]+\/edit)?$/.test(path);
   }
 
   private get configuredClient(): SupabaseClient {
@@ -110,7 +111,7 @@ export class AuthService {
   private async connect(): Promise<void> {
     try {
       const config = await this.loadConfig();
-      const client = this.createClient(config.supabaseUrl, config.publishableKey, {
+      const client = await this.createClient(config.supabaseUrl, config.publishableKey, {
         auth: {
           flowType: 'pkce',
           detectSessionInUrl: false,
@@ -232,7 +233,8 @@ export class AuthService {
 }
 
 export function authErrorMessage(error: unknown, fallback: string): string {
-  if (error instanceof AuthError && error.status === 429) {
+  if (typeof error === 'object' && error !== null && '__isAuthError' in error &&
+      error.__isAuthError === true && 'status' in error && error.status === 429) {
     return 'Limite de tentativas atingido. Aguarde antes de tentar novamente.';
   }
   return fallback;

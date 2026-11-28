@@ -2,28 +2,28 @@
 @use 'sass:map';
 
 // The single source of truth for the Interview Assistant visual system.
-$color-background: #0b0f1a;
-$color-elevated: #121829;
-$color-surface: #171e33;
+$color-background: #080d19;
+$color-elevated: #151e2e;
+$color-surface: #151e2e;
 $color-card: $color-surface;
 $color-white: #ffffff;
 $color-black: #000000;
 $color-transparent: transparent;
-$color-primary: #3d8bff;
-$color-brand-violet: #7c5cff;
-$brand-gradient: linear-gradient(135deg, $color-brand-violet 0%, $color-primary 100%);
+$color-primary: #643bff;
+$color-brand-violet: #7c3aed;
+$brand-gradient: $color-primary;
 $color-text: #ffffff;
 $color-text-secondary: #a9b4cc;
-$color-text-muted: #6f7b96;
+$color-text-muted: #a9b4cc;
 $color-success: #22c55e;
-$color-error: #ef4444;
+$color-error: #f43f5e;
 $color-on-primary: #ffffff;
 $color-border: rgba($color-white, 0.1);
 $color-primary-border: rgba($color-primary, 0.42);
 $color-primary-subtle: rgba($color-primary, 0.1);
 $color-primary-border-subtle: rgba($color-primary, 0.2);
 $color-overlay: rgba($color-background, 0.78);
-$color-atmosphere: radial-gradient(ellipse at 0% 0%, rgba($color-brand-violet, 0.18) 0%, transparent 42%), radial-gradient(ellipse at 100% 100%, rgba($color-primary, 0.14) 0%, transparent 44%), $color-background;
+$color-atmosphere: $color-background;
 
 $response-category-colors: (
   'about-me': #8b5cf6,
@@ -186,7 +186,7 @@ $response-card-selected-offset: 2px;
 $response-card-press-scale: 0.96;
 $response-card-press-duration: 120ms;
 $audio-badge-size: 24px;
-$audio-player-height: 84px;
+$audio-player-height: 148px;
 $audio-timeline-height: 3px;
 $audio-cover-size: 44px;
 $audio-play-size: 52px;

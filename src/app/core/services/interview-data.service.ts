@@ -1,22 +1,23 @@
 import { DOCUMENT, inject, Injectable, signal } from '@angular/core';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { DEMO_PREPARATIONS, DEMO_RESPONSES } from '../data/demo-data';
-import { Preparation } from '../models/preparation.model';
+import { Preparation, PreparationIcon } from '../models/preparation.model';
 import { ResponseCard } from '../models/response-card.model';
 
 type PreparationRow = Preparation & { responses?: { count: number }[] };
-type ResponseDraft = Pick<ResponseCard, 'title' | 'category' | 'answer' | 'icon'>;
+type ResponseDraft = Pick<ResponseCard, 'title' | 'category' | 'answer' | 'icon'> & Pick<ResponseCard, 'color'>;
 type ResponseRow = Omit<ResponseDraft, 'answer'> & {
   id: string;
   content: string;
   updated_at: string;
+  sort_order?: number | null;
 };
 type Result<T> = { data: T | null; error: unknown; status: number };
 type Scope = { client: SupabaseClient; userId: string; accessToken: string };
 type EditableResponse = { response: ResponseCard; updatedAt: string | null };
 
-const preparationColumns = 'id,title,summary,icon,topics';
-const responseColumns = 'id,title,content,category,icon,updated_at';
+const preparationColumns = 'id,title,summary,icon,topics,color,sort_order';
+const responseColumns = 'id,title,content,category,icon,updated_at,color,sort_order';
 const uuid = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
 const pageSize = 100;
 
@@ -99,7 +100,7 @@ export class InterviewDataService {
     const rows = await this.pages<PreparationRow>(scope, (from, to) =>
       scope.client.from('preparations').select(`${preparationColumns},responses(count)`)
         .setHeader('Authorization', this.authorization(scope))
-        .order('created_at').order('id').range(from, to),
+        .order('sort_order', { ascending: true, nullsFirst: false }).order('created_at').order('id').range(from, to),
     );
 
     this.ensureScope(scope);
@@ -127,7 +128,7 @@ export class InterviewDataService {
     const rows = await this.pages<ResponseRow>(scope, (from, to) =>
       scope.client.from('responses').select(responseColumns).eq('preparation_id', preparationId)
         .setHeader('Authorization', this.authorization(scope))
-        .order('created_at').order('id').range(from, to),
+        .order('sort_order', { ascending: true, nullsFirst: false }).order('created_at').order('id').range(from, to),
     );
     this.ensureScope(scope);
     this.responsesState.update((current) => ({ ...current, [preparationId]: rows.map(this.toResponse) }));
@@ -151,9 +152,9 @@ export class InterviewDataService {
     return { response: this.toResponse(row), updatedAt: row.updated_at };
   }
 
-  async createPreparation(title: string): Promise<Preparation> {
+  async createPreparation(title: string, color?: string, icon?: PreparationIcon): Promise<Preparation> {
     const scope = this.requireScope();
-    const payload = { title: title.trim() };
+    const payload = { title: title.trim(), ...(color ? { color } : {}), ...(icon ? { icon } : {}) };
     const { row } = await this.insertOnce(
       scope, ['preparations', payload],
       () => this.pages<PreparationRow>(scope, (from, to) =>
@@ -171,26 +172,51 @@ export class InterviewDataService {
     return preparation;
   }
 
+  async updatePreparation(id: string, title: string, color: string, icon: PreparationIcon): Promise<void> {
+    this.requireUuid(id);
+    const scope = this.requireScope();
+    const result = await scope.client.from('preparations').update({ title: title.trim(), color, icon }).retry(false)
+      .setHeader('Authorization', this.authorization(scope)).eq('id', id).select(preparationColumns).maybeSingle<PreparationRow>();
+    this.ensureScope(scope);
+    const item = this.toPreparation(this.requireRow(result));
+    this.preparationsState.update((items) => items.map((current) => current.id === id ? item : current));
+  }
+
+  async reorder(preparationId: string | null, ids: string[]): Promise<void> {
+    if (preparationId) this.requireUuid(preparationId);
+    ids.forEach((id) => this.requireUuid(id));
+    const scope = this.requireScope();
+    const result = await scope.client.rpc('interview_reorder_cards', { p_preparation: preparationId, p_ids: ids })
+      .setHeader('Authorization', this.authorization(scope));
+    this.ensureScope(scope);
+    if (result.error) throw dataError(result.status);
+    if (preparationId) await this.loadResponses(preparationId);
+    else await this.loadPreparations();
+  }
+
   async saveResponse(
     preparationId: string, draft: ResponseDraft, existing: EditableResponse | null = null,
-  ): Promise<void> {
+  ): Promise<string> {
     const payload = {
       title: draft.title.trim(),
       category: draft.category.trim() || 'Geral',
       content: draft.answer.trim(),
       icon: draft.icon,
+      ...(draft.color !== undefined ? { color: draft.color } : {}),
     };
 
     if (this.isDemo(preparationId)) {
+      const id = existing?.response.id ?? `response-${Date.now()}`;
       this.cacheResponse(preparationId, {
-        id: existing?.response.id ?? `response-${Date.now()}`,
+        id,
         title: payload.title,
         category: payload.category,
         answer: payload.content,
         icon: payload.icon,
         audioAvailable: existing?.response.audioAvailable ?? false,
+        ...(payload.color !== undefined ? { color: payload.color } : {}),
       });
-      return;
+      return id;
     }
 
     this.requireUuid(preparationId);
@@ -203,7 +229,7 @@ export class InterviewDataService {
         .eq('updated_at', existing.updatedAt).select(responseColumns).maybeSingle<ResponseRow>();
       this.ensureScope(scope);
       this.cacheResponse(preparationId, this.toResponse(this.requireRow(result, messages.conflict)));
-      return;
+      return existing.response.id;
     }
 
     const { row, recovered } = await this.insertOnce(
@@ -231,6 +257,7 @@ export class InterviewDataService {
         this.counts.update((counts) => ({ ...counts, [preparationId]: count + 1 }));
       }
     }
+    return row.id;
   }
 
   private async insertOnce<T extends { id: string }>(
@@ -326,12 +353,12 @@ export class InterviewDataService {
     return `Bearer ${scope.accessToken}`;
   }
 
-  private toPreparation({ id, title, summary, icon, topics }: PreparationRow): Preparation {
-    return { id, title, summary, icon, topics };
+  private toPreparation({ id, title, summary, icon, topics, color, sort_order }: PreparationRow): Preparation {
+    return { id, title, summary, icon, topics, ...(color !== undefined ? { color } : {}), ...(sort_order !== undefined ? { sort_order } : {}) };
   }
 
-  private toResponse({ id, title, content, category, icon }: ResponseRow): ResponseCard {
-    return { id, title, category, answer: content, icon, audioAvailable: false };
+  private toResponse({ id, title, content, category, icon, color, sort_order }: ResponseRow): ResponseCard {
+    return { id, title, category, answer: content, icon, audioAvailable: false, ...(color !== undefined ? { color } : {}), ...(sort_order !== undefined ? { sort_order } : {}) };
   }
 
   private cacheResponse(preparationId: string, response: ResponseCard): void {

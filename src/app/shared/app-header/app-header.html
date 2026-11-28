@@ -2,9 +2,17 @@
   <div class="app-header__inner">
     <img class="app-header__logo" src="assets/brand/interview-assistant-logo.svg" alt="Interview Assistant" />
     @if (auth.status() === 'signed-in') {
-      <button class="button button--secondary" type="button" (click)="leave()" [disabled]="leaving()">
-        {{ leaving() ? 'Saindo…' : 'Sair' }}
-      </button>
+      <div class="app-header__account" (keydown.escape)="accountOpen.set(false)">
+        <button class="app-header__avatar" type="button" aria-label="Conta" [attr.aria-expanded]="accountOpen()" (click)="accountOpen.set(!accountOpen())">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 21a8 8 0 0 0-16 0m8-10a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z" /></svg>
+        </button>
+        @if (accountOpen()) {
+          <div class="app-header__menu">
+            <a routerLink="/configuracoes" (click)="accountOpen.set(false)">Configurações</a>
+            <button type="button" (click)="accountOpen.set(false); confirmLeave.set(true)" [disabled]="leaving()">{{ leaving() ? 'Saindo…' : 'Sair da conta' }}</button>
+          </div>
+        }
+      </div>
     }
   </div>
   @if (logoutError()) {
@@ -13,3 +21,11 @@
     </p>
   }
 </header>
+@if (confirmLeave()) {
+  <div class="modal-backdrop" (click)="$event.target === $event.currentTarget && confirmLeave.set(false)">
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="logout-title" (keydown.escape)="confirmLeave.set(false)">
+      <h2 id="logout-title">Sair da conta?</h2><p>Você precisará entrar novamente para acessar suas respostas.</p>
+      <div class="dialog-actions"><button class="button button--secondary" type="button" (click)="confirmLeave.set(false)">Cancelar</button><button class="button button--primary" type="button" (click)="leave()">Sair da conta</button></div>
+    </section>
+  </div>
+}

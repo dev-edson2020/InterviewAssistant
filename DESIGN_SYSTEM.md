@@ -2,20 +2,22 @@
 
 ## Direção visual
 
-Interface mobile-first com aparência de aplicativo Android: base azul-marinho escura, superfícies azul-acinzentadas, ciano para ações e foco, textos claros, cantos arredondados e sombras discretas. A implementação de ícones deve seguir uma linguagem linear e consistente inspirada no Lucide, sem misturar estilos ou instalar uma biblioteca nesta etapa.
+Interface mobile-first com aparência de aplicativo nativo: fundo escuro, superfícies azul-acinzentadas, violeta para ações e foco, textos claros, cantos arredondados e sombras discretas. Ícones de tecnologia mantêm suas marcas oficiais; os demais seguem uma linguagem vetorial linear.
 
 ## Paleta oficial
 
 | Token SCSS / CSS                           | Valor     | Uso                                |
 | ------------------------------------------ | --------- | ---------------------------------- |
-| `$color-background` / `--color-background` | `#020C16` | Fundo global                       |
-| `$color-surface` / `--color-surface`       | `#071827` | Superfícies, formulários e painéis |
-| `$color-card` / `--color-card`             | `#10283A` | Cards e controles secundários      |
-| `$color-primary` / `--color-primary`       | `#13C6D8` | Ação principal, seleção e foco     |
-| `$color-text` / `--color-text`             | `#EAF4FA` | Texto principal e títulos          |
-| `$color-text-muted` / `--color-text-muted` | `#8CA4B5` | Texto auxiliar, dicas e legendas   |
+| `$color-background` / `--color-background` | `#080D19` | Fundo global                       |
+| `$color-surface` / `--color-surface`       | `#151E2E` | Superfícies, formulários e painéis |
+| `$color-card` / `--color-card`             | `#151E2E` | Cards e controles secundários      |
+| `$color-primary` / `--color-primary`       | `#643BFF` | Ação principal, seleção e foco     |
+| `$color-text` / `--color-text`             | `#FFFFFF` | Texto principal e títulos          |
+| `$color-text-muted` / `--color-text-muted` | `#A9B4CC` | Texto auxiliar, dicas e legendas   |
 | `$color-success` / `--color-success`       | `#22C55E` | Confirmações e estado bem-sucedido |
-| `$color-error` / `--color-error`           | `#EF4444` | Erros e validações inválidas       |
+| `$color-error` / `--color-error`           | `#F43F5E` | Erros e validações inválidas       |
+
+As cores de personalização são azul `#2979FF`, violeta `#7C3AED`, magenta `#E91E63`, laranja `#FF5722`, âmbar `#FFB300`, verde `#22C55E`, turquesa `#00C9A7`, ciano `#00B8F0`, vermelho `#F43F5E` e roxo `#D946EF`. Cards usam essas cores em bordas e ícones sobre superfícies escuras tonalizadas.
 
 Os tokens estão em `src/styles/_tokens.scss` e são expostos como propriedades CSS em `:root`. Em novos estilos, use os tokens SCSS com `@use 'styles/tokens' as tokens` ou as propriedades CSS `var(--...)`; não repita valores de cor diretamente.
 

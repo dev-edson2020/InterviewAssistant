@@ -63,6 +63,8 @@
     color: tokens.$color-text;
   }
 
+  &--danger { background: tokens.$color-error; color: tokens.$color-white; }
+
   &--icon {
     inline-size: tokens.$control-height-md;
     padding: tokens.$space-2;
@@ -204,6 +206,20 @@
   background: tokens.$color-surface;
   box-shadow: tokens.$shadow-raised;
 }
+
+.sheet-backdrop { position: fixed; z-index: tokens.$layer-overlay; inset: 0; display: flex; align-items: flex-end; justify-content: center; background: tokens.$color-overlay; }
+.bottom-sheet { display: grid; width: min(100%, 512px); gap: tokens.$space-1; padding: tokens.$space-6 tokens.$space-4 calc(tokens.$space-4 + env(safe-area-inset-bottom, 0px)); border-radius: tokens.$radius-xl tokens.$radius-xl 0 0; background: tokens.$color-surface; }
+.bottom-sheet::before { content: ''; justify-self: center; width: 36px; height: 4px; margin-block: 0 tokens.$space-3; border-radius: tokens.$radius-pill; background: tokens.$color-text-muted; }
+.bottom-sheet h2 { padding: 0 tokens.$space-3 tokens.$space-3; font-size: tokens.$font-size-lg; overflow-wrap: anywhere; }
+.bottom-sheet button, .bottom-sheet a { display: flex; align-items: center; min-height: 48px; padding: tokens.$space-3; border: 0; border-radius: tokens.$radius-sm; background: transparent; color: tokens.$color-text; font: inherit; text-decoration: none; text-align: start; }
+.bottom-sheet :is(button, a) svg { flex: none; width: 20px; height: 20px; margin-inline-end: tokens.$space-3; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 2; }
+.bottom-sheet .destructive { color: tokens.$color-error; }
+.bottom-sheet :is(button, a):focus-visible { @include mixins.focus-ring; }
+.card-menu-trigger { position: absolute; z-index: 2; inset-block-start: 0; inset-inline-end: 0; inline-size: 48px; block-size: 48px; border: 0; background: transparent; color: tokens.$color-text; font-size: tokens.$font-size-2xl; cursor: pointer; }
+.card-menu-trigger:focus-visible { @include mixins.focus-ring; }
+.technology-logo { display: block; inline-size: 28px; block-size: 28px; background: currentColor; mask-repeat: no-repeat; mask-position: center; mask-size: contain; }
+.dialog-actions { display: flex; flex-wrap: wrap; gap: tokens.$space-2; margin-block-start: tokens.$space-4; }
+.dialog-actions .button { flex: 1; }
 
 .menu {
   padding: tokens.$space-2;

@@ -1,11 +1,12 @@
 import { Component, computed, DestroyRef, effect, ElementRef, inject, input, signal, untracked, viewChild } from '@angular/core';
 import { ResponseCard } from '../../core/models/response-card.model';
 import { AudioLibrary } from '../../core/services/audio-library.service';
+import { PlaybackSettings } from '../../core/services/playback-settings.service';
 
 const messages = {
-  waiting: 'Aguardando computador',
+  waiting: 'Pendente — Aguardando computador',
   pending: 'Pendente',
-  processing: 'Em processamento',
+  processing: 'Processando',
   ready: 'Áudio disponível',
   failed: 'Falha na geração',
 };
@@ -17,6 +18,7 @@ const messages = {
 })
 export class AudioPlayer {
   private readonly library = inject(AudioLibrary);
+  private readonly settings = inject(PlaybackSettings);
   private readonly destroy = inject(DestroyRef);
   private readonly media = viewChild.required<ElementRef<HTMLAudioElement>>('media');
   private request = 0;
@@ -93,6 +95,7 @@ export class AudioPlayer {
 
   protected async toggle(): Promise<void> {
     const audio = this.media().nativeElement;
+    audio.playbackRate = this.settings.speed();
     if (!audio.paused) {
       audio.pause();
       return;

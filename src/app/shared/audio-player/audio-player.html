@@ -11,9 +11,9 @@
     <div class="audio-player__details" aria-live="polite">
       <span class="audio-player__title" [title]="response()?.title ?? ''">{{ response()?.title ?? 'Toque em um card para ouvir' }}</span>
       <span class="audio-player__state" [title]="state()">{{ state() }}</span>
-      @if (response() && !demo() && !active() && !generating()) {
+      @if (response() && !demo() && !active() && !generating() && (!path() || entry()?.state === 'failed')) {
         <button class="audio-player__queue" type="button" [disabled]="generationDisabled()" (click)="queue()">
-          {{ path() ? 'Gerar novo áudio' : entry()?.state === 'failed' ? 'Tentar novamente' : 'Gerar áudio' }}
+          {{ entry()?.state === 'failed' ? 'Tentar novamente' : 'Gerar áudio' }}
         </button>
       }
     </div>

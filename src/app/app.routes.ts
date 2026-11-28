@@ -18,6 +18,11 @@ export const routes: Routes = [
     loadComponent: () => import('./auth/auth-callback').then((module) => module.AuthCallback),
   },
   {
+    path: 'configuracoes',
+    canActivate: [requireAuth],
+    loadComponent: () => import('./settings/settings').then((module) => module.Settings),
+  },
+  {
     path: '',
     pathMatch: 'full',
     canActivate: [requireAuth],

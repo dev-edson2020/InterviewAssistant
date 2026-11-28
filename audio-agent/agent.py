@@ -1,7 +1,7 @@
 """Process the signed-in user's audio queue using the loopback Kokoro API."""
 
 import argparse
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from getpass import getpass
 from pathlib import Path
 from urllib.error import HTTPError, URLError
@@ -41,13 +41,13 @@ class NoRedirect(HTTPRedirectHandler):
 HTTP = build_opener(ProxyHandler({}), NoRedirect())
 
 
-def request(base, path, *, body=None, headers=None, timeout=10, limit=262_144):
+def request(base, path, *, body=None, headers=None, timeout=10, limit=262_144, method=None):
     headers = dict(headers or {})
     if body is not None and not isinstance(body, bytes):
         headers["Content-Type"] = "application/json"
         body = json.dumps(body, ensure_ascii=False).encode()
     try:
-        with HTTP.open(Request(base + path, body, headers), timeout=timeout) as response:
+        with HTTP.open(Request(base + path, body, headers, method=method), timeout=timeout) as response:
             data = response.read(limit + 1)
             if len(data) > limit:
                 raise RequestError(413)
@@ -130,10 +130,10 @@ class Supabase:
             self._warned = True
             print("O cofre do Windows não está disponível. O token fica só na memória.")
 
-    def call(self, path, body, headers=None):
+    def call(self, path, body=None, headers=None, method=None):
         self.authorize()
         try:
-            return request(PROJECT, path, body=body,
+            return request(PROJECT, path, body=body, method=method,
                            headers={"apikey": self.key, "Authorization": f"Bearer {self.token}", **(headers or {})})
         except RequestError as error:
             if error.status == 401:
@@ -142,6 +142,33 @@ class Supabase:
 
     def rpc(self, name, body):
         return decode(self.call(f"/rest/v1/rpc/interview_audio_{name}", body))
+
+    def preferred_voice(self, fallback):
+        try:
+            rows = decode(self.call('/rest/v1/interview_user_preferences?select=voice&limit=1'))
+            voice = rows[0].get('voice') if rows else None
+            return voice if voice in VOICES else fallback
+        except (RequestError, ValueError, TypeError, KeyError, IndexError):
+            return fallback
+
+    def resume_deletion(self):
+        try:
+            pending = decode(self.call('/rest/v1/interview_deletions?select=user_id&limit=1'))
+        except RequestError as error:
+            if error.status == 404:
+                return False  # Compatibility until the deletion migration is installed.
+            raise
+        if not pending:
+            return False
+        while True:
+            paths = [item['path'] for item in decode(self.call('/rest/v1/rpc/interview_deletion_paths', {}))]
+            if not paths:
+                if decode(self.call('/rest/v1/rpc/interview_deletion_finish', {})):
+                    return True
+                continue
+            result = decode(self.call('/storage/v1/object/interview-audios', {'prefixes': paths}, method='DELETE'))
+            if not isinstance(result, list) or len(result) != len(paths):
+                raise RequestError(503)
 
     def upload(self, job, data):
         path = job["object_path"]
@@ -259,19 +286,24 @@ def process(cloud, job, settings):
 
 def work(cloud, settings):
     cloud.authorize()
-    voice_checked = False
+    checked_voices = set()
     delay = settings.poll_seconds
     print("Agente iniciado. Deixe esta janela aberta.", flush=True)
     while True:
         try:
+            cloud.resume_deletion()
             request(KOKORO, "/health/ready")
-            if not voice_checked:
-                if not voice_available(settings.voice):
-                    raise ValueError(f"Voz {settings.voice} indisponível no Kokoro instalado.")
-                voice_checked = True
-            jobs = cloud.rpc("claim", {"p_voice": settings.voice, "p_speed": settings.speed})
+            voice = cloud.preferred_voice(settings.voice)
+            if voice not in checked_voices:
+                if not voice_available(voice):
+                    voice = settings.voice
+                    if voice not in checked_voices and not voice_available(voice):
+                        raise ValueError(f"Voz {voice} indisponível no Kokoro instalado.")
+                checked_voices.add(voice)
+            current_settings = replace(settings, voice=voice)
+            jobs = cloud.rpc("claim", {"p_voice": voice, "p_speed": settings.speed})
             if jobs:
-                process(cloud, jobs[0], settings)
+                process(cloud, jobs[0], current_settings)
             delay = settings.poll_seconds
         except RequestError as error:
             if error.status in (400, 401, 403, 404):

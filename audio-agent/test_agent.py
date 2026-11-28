@@ -13,6 +13,27 @@ FRAME = bytes.fromhex("fffb9000") + bytes(413)
 
 
 class AgentTest(unittest.TestCase):
+    def test_resume_deletion_uses_storage_before_finishing(self):
+        cloud = object.__new__(Supabase)
+        cloud.call = Mock(side_effect=[b'[{"user_id":"owner"}]', b'[{"path":"owner/p/r/j/c/audio.mp3"}]',
+                                       b'[{"name":"audio.mp3"}]', b'[]', b'true'])
+        self.assertTrue(cloud.resume_deletion())
+        self.assertEqual(cloud.call.call_args_list[2].kwargs['method'], 'DELETE')
+        self.assertEqual(cloud.call.call_args_list[-1].args[0], '/rest/v1/rpc/interview_deletion_finish')
+
+    def test_resume_deletion_does_not_finish_after_storage_failure(self):
+        cloud = object.__new__(Supabase)
+        cloud.call = Mock(side_effect=[b'[{"user_id":"owner"}]', b'[{"path":"owner/p/r/j/c/audio.mp3"}]', RequestError(503)])
+        with self.assertRaises(RequestError):
+            cloud.resume_deletion()
+        self.assertEqual(cloud.call.call_count, 3)
+
+    def test_preferred_voice_and_fallback(self):
+        cloud = object.__new__(Supabase)
+        cloud.call = Mock(return_value=b'[{"voice":"pf_dora"}]')
+        self.assertEqual(cloud.preferred_voice('pm_alex'), 'pf_dora')
+        cloud.call.side_effect = RequestError(503)
+        self.assertEqual(cloud.preferred_voice('pm_alex'), 'pm_alex')
     def test_sentence_and_paragraph_pauses_escape_input(self):
         markup = ssml("A & B. Versão 2.0.\n\n<texto> com .NET.", SETTINGS)
         self.assertEqual(markup, '<speak>A &amp; B.<break time="280ms"/>Versão 2.0.'

@@ -88,9 +88,22 @@ export class AudioLibrary {
     }
     if (error) throw new Error(responseErrors[error.message] ??
       'Não foi possível confirmar o pedido. Tente novamente.');
-    await this.inFlight?.promise;
-    await this.refresh();
-    if (!this.entries()[responseId] && this.error()) throw new Error(this.error());
+    // Confirmation is the enqueue RPC; a slow library refresh must not hold
+    // the save or generation action open indefinitely.
+    const preparation = this.preparation();
+    const owner = this.owner();
+    if (preparation && owner === scope.userId) {
+      this.library.update((current) => {
+        const items = current?.preparation === preparation && current.owner === owner ? current.items : [];
+        const previous = items.find((item) => item.response_id === responseId);
+        const pending: AudioEntry = { response_id: responseId, state: 'pending', storage_path: previous?.storage_path ?? null,
+          duration_seconds: previous?.duration_seconds ?? null, error_message: null };
+        return { preparation, owner, items: [...items.filter((item) => item.response_id !== responseId), pending] };
+      });
+    }
+    const previousRefresh = this.inFlight?.promise;
+    if (previousRefresh) void previousRefresh.finally(() => void this.refresh());
+    else void this.refresh();
   }
 
   async url(path: string): Promise<string> {

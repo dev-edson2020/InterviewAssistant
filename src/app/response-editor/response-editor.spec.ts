@@ -59,4 +59,24 @@ describe('ResponseEditor', () => {
     expect(harness.routeNativeElement?.querySelector('form')).toBeNull();
     expect(saveResponse).not.toHaveBeenCalled();
   });
+
+  it('sugere um ícone e salva a escolha manual', async () => {
+    saveResponse.mockResolvedValue(undefined);
+    const harness = await RouterTestingHarness.create('/preparations/angular/responses/new');
+    await harness.fixture.whenStable();
+    harness.detectChanges();
+    const root = harness.routeNativeElement!;
+    const title = root.querySelector<HTMLInputElement>('input[name=title]')!;
+    title.value = 'Banco de dados';
+    title.dispatchEvent(new Event('input'));
+    harness.detectChanges();
+    expect(root.querySelector('[aria-label="Banco de dados"]')?.getAttribute('aria-pressed')).toBe('true');
+    (root.querySelector('[aria-label="Equipe"]') as HTMLButtonElement).click();
+    const answer = root.querySelector<HTMLTextAreaElement>('textarea[name=answer]')!;
+    answer.value = 'Resposta preparada';
+    answer.dispatchEvent(new Event('input'));
+    root.querySelector('form')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    await harness.fixture.whenStable();
+    expect(saveResponse).toHaveBeenCalledWith('angular', expect.objectContaining({ icon: 'team' }), null);
+  });
 });

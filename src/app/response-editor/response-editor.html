@@ -9,9 +9,32 @@
     <form class="editor-form" (ngSubmit)="save()">
       <label class="field">
         <span class="field__label">Título do assunto</span>
-        <input class="field__control" name="title" maxlength="100" required placeholder="Ex.: Minha experiência profissional" [readOnly]="saving()" [ngModel]="title()" (ngModelChange)="title.set($event)" />
+        <input class="field__control" name="title" maxlength="100" required placeholder="Ex.: Minha experiência profissional" [readOnly]="saving()" [ngModel]="title()" (ngModelChange)="updateTitle($event)" />
         <span class="field__hint">Use um título curto que ajude a identificar a resposta.</span>
       </label>
+
+      <fieldset class="icon-picker" [disabled]="saving()">
+        <legend>Ícone da resposta</legend>
+        <p>Escolha um ícone ou use a sugestão pelo título.</p>
+        <details><summary>Escolher ícone</summary><div class="icon-picker__grid">
+          @for (option of iconOptions; track option.id) {
+            <button type="button" [attr.aria-label]="option.label" [attr.aria-pressed]="icon() === option.id" (click)="chooseIcon(option.id)">
+              @if (technologyIcon(option.id); as logo) { <img [src]="logo" alt="" /> } @else { <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path [attr.d]="option.path" /></svg> }
+              <span>{{ option.label }}</span>
+            </button>
+          }
+        </div></details>
+        <details><summary>Escolher cor</summary><div class="icon-picker__colors" aria-label="Cor do card">
+          @for (choice of colors; track choice; let index = $index) {
+            <button type="button" [style.--swatch]="choice" [attr.aria-label]="'Cor ' + (index + 1)" [attr.aria-pressed]="color() === choice" (click)="color.set(choice)"><span></span></button>
+          }
+        </div></details>
+        <div class="icon-picker__preview" aria-label="Prévia do card" [style.--preview-color]="color()">
+          @if (technologyIcon(icon()); as logo) { <img [src]="logo" alt="" /> } @else { <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path [attr.d]="selectedIcon()?.path" /></svg> }
+          <strong>{{ title().trim() || 'Título da resposta' }}</strong>
+          <span>Prévia do card</span>
+        </div>
+      </fieldset>
 
       <label class="field">
         <span class="field__label">Descrição ou categoria</span>

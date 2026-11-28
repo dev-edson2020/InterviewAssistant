@@ -98,9 +98,16 @@ describe('authentication through the application routes', () => {
     expect(fixture.nativeElement.querySelectorAll('.preparation-grid')).toHaveLength(1);
     expect(fixture.nativeElement.querySelector('.preparation-grid [data-preparation="angular"]')).not.toBeNull();
 
-    const logout = fixture.nativeElement.querySelector('app-header button') as HTMLButtonElement;
-    expect(logout.textContent?.trim()).toBe('Sair');
+    const avatar = fixture.nativeElement.querySelector('app-header button[aria-label="Conta"]') as HTMLButtonElement;
+    avatar.click();
+    fixture.detectChanges();
+    const logout = fixture.nativeElement.querySelector('.app-header__menu button') as HTMLButtonElement;
+    expect(logout.textContent?.trim()).toBe('Sair da conta');
     logout.click();
+    fixture.detectChanges();
+    expect(signOut).not.toHaveBeenCalled();
+    const confirmLogout = fixture.nativeElement.querySelector('[aria-labelledby="logout-title"] .button--primary') as HTMLButtonElement;
+    confirmLogout.click();
     await fixture.whenStable();
     fixture.detectChanges();
     expect(signOut).toHaveBeenCalledOnce();

@@ -1,0 +1,16 @@
+@use '../../styles/mixins' as mixins;
+@use '../../styles/tokens' as tokens;
+
+.settings {
+  @include mixins.content-container;
+  max-inline-size: tokens.$content-reading-width;
+  display: grid;
+  gap: tokens.$space-5;
+  padding: tokens.$space-6 tokens.$app-content-horizontal-mobile calc(tokens.$space-12 + env(safe-area-inset-bottom, 0px));
+  &__back { display: flex; align-items: center; min-block-size: 48px; color: tokens.$color-text; }
+  &__back:focus-visible { @include mixins.focus-ring; }
+  h1 { font-size: tokens.$font-size-2xl; }
+  &__section { display: grid; gap: tokens.$space-4; padding: tokens.$space-5; border: tokens.$border-width solid tokens.$color-border; border-radius: tokens.$radius-lg; background: tokens.$color-surface; }
+  h2 { font-size: tokens.$font-size-lg; }
+  p { color: tokens.$color-text-secondary; line-height: tokens.$line-height-normal; }
+}
