@@ -19,7 +19,7 @@
 .response-card {
   --accent: #{tokens.$color-primary};
   position: relative; display: flex; min-inline-size: 0; block-size: 9rem; flex-direction: column; user-select: none; -webkit-user-select: none;
-  border: tokens.$border-width solid color-mix(in srgb, var(--accent) 60%, white); border-radius: tokens.$radius-md; background: color-mix(in srgb, var(--accent) 13%, #{tokens.$color-background}); color: tokens.$color-text;
+  border: tokens.$border-width solid color-mix(in srgb, var(--accent) 60%, white); border-radius: tokens.$radius-md; background: tokens.$color-card; color: tokens.$color-text;
   &.is-active { outline: 2px solid var(--accent); outline-offset: -3px; }
   &.is-organizing { outline: 2px dashed tokens.$color-primary; outline-offset: -4px; }
   &:has(&__menu[open]) { z-index: 3; }
