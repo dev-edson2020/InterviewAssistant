@@ -1,18 +1,18 @@
-import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
+import { CardAppearance } from '../shared/card-appearance/card-appearance';
+import { Component, computed, DestroyRef, ElementRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { FormsModule } from '@angular/forms';
+import { FormsModule, NgForm } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { InterviewDataService, interviewDataMessage } from '../core/services/interview-data.service';
 import { Preparation } from '../core/models/preparation.model';
 import { AudioLibrary } from '../core/services/audio-library.service';
-import { AudioPlayer } from '../shared/audio-player/audio-player';
 import { ResponseIcon } from '../core/models/response-card.model';
 import { CARD_COLORS } from '../core/models/card-colors';
-import { TECHNOLOGY_OPTIONS, technologyIcon } from '../core/models/technology-icons';
+import { TECHNOLOGY_OPTIONS } from '../core/models/technology-icons';
 
 @Component({
   selector: 'app-response-editor',
-  imports: [FormsModule, RouterLink, AudioPlayer],
+  imports: [FormsModule, RouterLink, CardAppearance],
   providers: [AudioLibrary],
   templateUrl: './response-editor.html',
   styleUrl: './response-editor.scss',
@@ -21,6 +21,7 @@ export class ResponseEditor {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly data = inject(InterviewDataService);
+  private readonly element = inject(ElementRef<HTMLElement>);
   protected readonly audio = inject(AudioLibrary);
   private readonly destroyRef = inject(DestroyRef);
   private request = 0;
@@ -34,8 +35,6 @@ export class ResponseEditor {
   protected readonly category = signal('');
   protected readonly answer = signal('');
   protected readonly icon = signal<ResponseIcon>('sparkles');
-  protected readonly colors = CARD_COLORS;
-  protected readonly technologyIcon = technologyIcon;
   protected readonly color = signal<string>(CARD_COLORS[0]);
   private iconChosen = false;
   protected readonly iconOptions: { id: ResponseIcon; label: string; path: string }[] = [
@@ -50,11 +49,11 @@ export class ResponseEditor {
     { id: 'team', label: 'Equipe', path: 'M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2m6-9a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm6-7a4 4 0 0 1 0 8m6 8v-2a4 4 0 0 0-3-3.87' },
     { id: 'sparkles', label: 'Geral', path: 'm12 3 1.9 5.8L20 11l-6.1 2.2L12 19l-2-5.8L4 11l6-2.2L12 3Z' },
   ];
-  protected readonly selectedIcon = computed(() => this.iconOptions.find((item) => item.id === this.icon())!);
   protected readonly loading = signal(true);
   protected readonly loadError = signal('');
   protected readonly saveError = signal('');
   protected readonly saving = signal(false);
+  protected readonly submitted = signal(false);
   protected readonly canSave = computed(() =>
     !!this.preparation() && !this.loading() && !this.loadError() &&
     !!this.title().trim() && !!this.answer().trim());
@@ -76,6 +75,7 @@ export class ResponseEditor {
     this.saving.set(false);
     this.loadError.set('');
     this.saveError.set('');
+    this.submitted.set(false);
     this.preparation.set(null);
     this.existing.set(null);
     this.iconChosen = false;
@@ -99,8 +99,16 @@ export class ResponseEditor {
     }
   }
 
-  protected async save(): Promise<void> {
-    if (!this.canSave() || this.saving()) return;
+  protected async save(form: NgForm): Promise<void> {
+    if (this.saving()) return;
+    this.submitted.set(true);
+    form.control.markAllAsTouched();
+    if (!this.canSave()) {
+      const field = !this.title().trim() ? '[name="title"]' : '[name="answer"]';
+      const input = (this.element.nativeElement as HTMLElement).querySelector<HTMLElement>(field);
+      input?.focus(); input?.scrollIntoView?.({ block: 'center' });
+      return;
+    }
     const request = this.request;
     const existing = this.existing();
     this.saving.set(true);
@@ -140,6 +148,7 @@ export class ResponseEditor {
       /código|codigo|programa|frontend/.test(text) ? 'code' : 'sparkles');
   }
 
+  protected chooseAppearanceIcon(value: string): void { const option = this.iconOptions.find(item => item.id === value); if (option) this.chooseIcon(option.id); }
   protected chooseIcon(icon: ResponseIcon): void { this.iconChosen = true; this.icon.set(icon); }
 
   protected cancel(): void {

@@ -3,82 +3,31 @@
     <header class="editor-page__header">
       <p class="editor-page__eyebrow">{{ current.title }}</p>
       <h1>{{ isEditing() ? 'Editar resposta' : 'Nova resposta' }}</h1>
-      <p>Organize uma resposta preparada para suas entrevistas.</p>
     </header>
 
-    <form class="editor-form" (ngSubmit)="save()">
+    <form #form="ngForm" class="editor-form" (ngSubmit)="save(form)">
       <label class="field">
-        <span class="field__label">Título do assunto</span>
-        <input class="field__control" name="title" maxlength="100" required placeholder="Ex.: Minha experiência profissional" [readOnly]="saving()" [ngModel]="title()" (ngModelChange)="updateTitle($event)" />
-        <span class="field__hint">Use um título curto que ajude a identificar a resposta.</span>
+        <span class="field__label">Título do assunto <span aria-hidden="true">*</span></span>
+        <input class="field__control" name="title" maxlength="100" required placeholder="Ex.: Experiência profissional" [readOnly]="saving()" [ngModel]="title()" (ngModelChange)="updateTitle($event)" [attr.aria-invalid]="submitted() && !title().trim() ? 'true' : null" [attr.aria-describedby]="submitted() && !title().trim() ? 'title-error' : null" />
+        @if (submitted() && !title().trim()) { <span id="title-error" class="field__error">Informe o título do assunto.</span> }
       </label>
 
-      <fieldset class="icon-picker" [disabled]="saving()">
-        <legend>Ícone da resposta</legend>
-        <p>Escolha um ícone ou use a sugestão pelo título.</p>
-        <details><summary>Escolher ícone</summary><div class="icon-picker__grid">
-          @for (option of iconOptions; track option.id) {
-            <button type="button" [attr.aria-label]="option.label" [attr.aria-pressed]="icon() === option.id" (click)="chooseIcon(option.id)">
-              @if (technologyIcon(option.id); as logo) { <img [src]="logo" alt="" /> } @else { <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path [attr.d]="option.path" /></svg> }
-              <span>{{ option.label }}</span>
-            </button>
-          }
-        </div></details>
-        <details><summary>Escolher cor</summary><div class="icon-picker__colors" aria-label="Cor do card">
-          @for (choice of colors; track choice; let index = $index) {
-            <button type="button" [style.--swatch]="choice" [attr.aria-label]="'Cor ' + (index + 1)" [attr.aria-pressed]="color() === choice" (click)="color.set(choice)"><span></span></button>
-          }
-        </div></details>
-        <div class="icon-picker__preview" aria-label="Prévia do card" [style.--preview-color]="color()">
-          @if (technologyIcon(icon()); as logo) { <img [src]="logo" alt="" /> } @else { <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path [attr.d]="selectedIcon()?.path" /></svg> }
-          <strong>{{ title().trim() || 'Título da resposta' }}</strong>
-          <span>Prévia do card</span>
-        </div>
-      </fieldset>
+      <app-card-appearance [icon]="icon()" [color]="color()" [options]="iconOptions" [disabled]="saving()" (iconChange)="chooseAppearanceIcon($event)" (colorChange)="color.set($event)" />
 
       <label class="field">
-        <span class="field__label">Descrição ou categoria</span>
-        <input class="field__control" name="category" maxlength="60" placeholder="Ex.: Trajetória" [readOnly]="saving()" [ngModel]="category()" (ngModelChange)="category.set($event)" />
-      </label>
-
-      <label class="field">
-        <span class="field__label">Sua resposta</span>
-        <textarea class="field__control editor-form__answer" name="answer" required maxlength="10000" placeholder="Escreva sua resposta aqui…" [readOnly]="saving()" [ngModel]="answer()" (ngModelChange)="answer.set($event)"></textarea>
+        <span class="field__label">Sua resposta <span aria-hidden="true">*</span></span>
+        <textarea class="field__control editor-form__answer" name="answer" required maxlength="10000" placeholder="Escreva sua resposta…" [readOnly]="saving()" [ngModel]="answer()" (ngModelChange)="answer.set($event)" [attr.aria-invalid]="submitted() && !answer().trim() ? 'true' : null" [attr.aria-describedby]="submitted() && !answer().trim() ? 'answer-error' : null"></textarea>
+        @if (submitted() && !answer().trim()) { <span id="answer-error" class="field__error">Escreva o conteúdo da resposta.</span> }
         <span class="field__hint">{{ answer().length }} caracteres</span>
       </label>
 
-      <section class="audio-manager" aria-labelledby="audio-manager-title">
-        <div class="audio-manager__heading">
-          <span class="audio-manager__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 10v4m4-7v10m4-14v18m4-13v8m4-5v2" /></svg></span>
-          <div><h2 id="audio-manager-title">Áudio da resposta</h2></div>
-        </div>
-        @if (existing(); as saved) {
-          @if (isDemo()) {
-            <p class="audio-manager__note">A geração de áudio está disponível nas respostas da sua conta.</p>
-          } @else {
-            <app-audio-player class="audio-player-inline" [response]="saved.response"
-              [generationDisabled]="saving() || answer() !== saved.response.answer" />
-            @if (answer() !== saved.response.answer) {
-              <p class="audio-manager__note">Salve o texto atualizado antes de solicitar o áudio.</p>
-            }
-            @if (audio.error()) {
-              <p class="status-message status-message--error" role="status">{{ audio.error() }}</p>
-            }
-          }
-        } @else {
-          <p class="audio-manager__note">Salve a resposta para solicitar o áudio.</p>
-        }
-      </section>
-
-      <p class="editor-page__session-note">
-        {{ isDemo() ? 'Alterações nos exemplos ficam disponíveis apenas nesta sessão.' : 'As alterações são salvas na sua conta.' }}
-      </p>
+      @if (!isDemo() && (!existing() || answer().trim() !== existing()?.response?.answer?.trim())) { <p class="field__hint">O áudio será solicitado ao salvar.</p> }
       @if (saveError()) {
         <p class="status-message status-message--error" role="alert">{{ saveError() }}</p>
       }
       <div class="editor-form__actions">
         <button class="button button--secondary" type="button" [disabled]="saving()" (click)="cancel()">Cancelar</button>
-        <button class="button button--primary" type="submit" [disabled]="saving() || !canSave()">{{ saving() ? 'Salvando…' : 'Salvar resposta' }}</button>
+        <button class="button button--primary" type="submit" [disabled]="saving()">{{ saving() ? 'Salvando…' : 'Salvar resposta' }}</button>
       </div>
     </form>
   } @else {

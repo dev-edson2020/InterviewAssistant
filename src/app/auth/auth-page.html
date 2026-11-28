@@ -9,29 +9,29 @@
         A autenticação está indisponível. Confira a configuração pública e recarregue a página.
       </p>
     } @else {
-      @if (notice()) {
-        <p class="status-message status-message--success" role="status">{{ notice() }}</p>
-      }
+      <app-notice [message]="notice()" kind="info" />
       @if (error()) {
         <p id="auth-error" class="status-message status-message--error" role="alert">{{ error() }}</p>
       }
 
-      <form #form="ngForm" (ngSubmit)="submit()" class="auth-form" [attr.aria-busy]="busy()">
+      <form #form="ngForm" (ngSubmit)="submit(form)" class="auth-form" [attr.aria-busy]="busy()">
         @if (mode !== 'reset') {
           <label class="field">
-            <span class="field__label">E-mail</span>
+            <span class="field__label">E-mail <span aria-hidden="true">*</span></span>
             <input class="field__control" type="email" name="email" autocomplete="email"
-              required email [(ngModel)]="email" [attr.aria-describedby]="error() ? 'auth-error' : null" />
+              required email [(ngModel)]="email" #emailField="ngModel" [attr.aria-invalid]="emailField.touched && (!email.trim() || emailField.invalid) ? 'true' : null" />
+            @if (emailField.touched && (!email.trim() || emailField.invalid)) { <span class="field__error">Informe um e-mail válido.</span> }
           </label>
         }
 
         @if (mode !== 'request') {
           <label class="field">
-            <span class="field__label">{{ mode === 'reset' ? 'Nova senha' : 'Senha' }}</span>
+            <span class="field__label">{{ mode === 'reset' ? 'Nova senha' : 'Senha' }} <span aria-hidden="true">*</span></span>
             <input class="field__control" type="password" name="password" required
               [minlength]="mode === 'login' ? 1 : 8"
               [autocomplete]="mode === 'login' ? 'current-password' : 'new-password'"
-              [(ngModel)]="password" [attr.aria-describedby]="error() ? 'auth-error' : null" />
+              [(ngModel)]="password" #passwordField="ngModel" [attr.aria-invalid]="passwordField.touched && (!password.trim() || passwordField.invalid) ? 'true' : null" />
+            @if (passwordField.touched && (!password.trim() || passwordField.invalid)) { <span class="field__error">{{ mode === 'login' ? 'Informe sua senha.' : 'Informe uma senha com pelo menos 8 caracteres.' }}</span> }
             @if (mode !== 'login') {
               <span class="field__hint">Use pelo menos 8 caracteres.</span>
             }
@@ -40,15 +40,16 @@
 
         @if (mode === 'reset') {
           <label class="field">
-            <span class="field__label">Confirme a nova senha</span>
+            <span class="field__label">Confirme a nova senha <span aria-hidden="true">*</span></span>
             <input class="field__control" type="password" name="confirmation" autocomplete="new-password"
-              required [(ngModel)]="confirmation"
-              [attr.aria-invalid]="confirmation && password !== confirmation ? 'true' : null"
+              required [(ngModel)]="confirmation" #confirmationField="ngModel"
+              [attr.aria-invalid]="confirmationField.touched && (!confirmation.trim() || password !== confirmation) ? 'true' : null"
               [attr.aria-describedby]="error() ? 'auth-error' : null" />
+            @if (confirmationField.touched && (!confirmation.trim() || password !== confirmation)) { <span class="field__error">Confirme a nova senha.</span> }
           </label>
         }
 
-        <button class="button button--primary" type="submit" [disabled]="busy() || form.invalid">
+        <button class="button button--primary" type="submit" [disabled]="busy()">
           {{ busy() ? 'Aguarde…' : page.action }}
         </button>
       </form>

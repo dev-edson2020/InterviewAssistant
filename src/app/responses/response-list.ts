@@ -10,15 +10,24 @@ import { CARD_COLORS } from '../core/models/card-colors';
 import { DeletionService } from '../core/services/deletion.service';
 import { technologyIcon } from '../core/models/technology-icons';
 import { LongPressOrderDirective } from '../shared/long-press-order.directive';
+import { DialogFocusDirective } from '../shared/dialog-focus.directive';
+import { NoticeComponent } from '../shared/notice.component';
+import { OverlayHistory } from '../shared/overlay-history.directive';
 
 @Component({
   selector: 'app-response-list',
-  imports: [RouterLink, LongPressOrderDirective],
+  imports: [RouterLink, LongPressOrderDirective, DialogFocusDirective, NoticeComponent],
   providers: [AudioLibrary],
   templateUrl: './response-list.html',
   styleUrl: './response-list.scss',
 })
 export class ResponseList {
+  private readonly overlayHistory = inject(OverlayHistory);
+  protected editResponse(event: MouseEvent, id: string): void {
+    event.preventDefault();
+    this.overlayHistory.afterClose(() => void this.router.navigate(['/preparations', this.preparationId(), 'responses', id, 'edit']));
+    this.menu.set(null);
+  }
   private readonly route = inject(ActivatedRoute);
   protected readonly data = inject(InterviewDataService);
   protected readonly audio = inject(AudioLibrary);
@@ -28,10 +37,10 @@ export class ResponseList {
   private readonly destroyRef = inject(DestroyRef);
   private readonly router = inject(Router);
   private request = 0;
-  private noticeTimer: ReturnType<typeof setTimeout> | undefined;
   protected readonly preparationId = signal('');
   protected readonly preparation = signal<Preparation | null>(null);
   protected readonly organizing = signal(false);
+  protected readonly draggingId = signal<string | null>(null);
   protected readonly order = signal<string[]>([]);
   protected readonly orderSaving = signal(false);
   protected readonly technologyIcon = technologyIcon;
@@ -56,6 +65,7 @@ export class ResponseList {
   protected readonly loading = signal(true);
   protected readonly error = signal('');
   protected readonly notice = signal('');
+  protected readonly noticeKind = signal<'success' | 'error'>('success');
   protected readonly selectedId = signal<string | null>(null);
   protected readonly selectedResponse = computed<ResponseCard | null>(
     () => this.responses().find((response) => response.id === this.selectedId()) ?? null,
@@ -87,15 +97,13 @@ export class ResponseList {
   };
 
   constructor() {
-    this.destroyRef.onDestroy(() => clearTimeout(this.noticeTimer));
     this.destroyRef.onDestroy(() => this.stopPlayback());
     this.route.paramMap.pipe(takeUntilDestroyed()).subscribe((params) => {
       const info = this.router.currentNavigation()?.extras.info;
-      clearTimeout(this.noticeTimer);
+      this.noticeKind.set(info === 'response-saved-audio-failed' ? 'error' : 'success');
       this.notice.set(info === 'response-saved' ? 'Resposta salva com sucesso!' :
         info === 'response-saved-audio-failed' ? 'Resposta salva. Não foi possível solicitar o áudio; tente novamente no card.' :
         info === 'demo-response-saved' ? 'Resposta de demonstração atualizada nesta sessão.' : '');
-      if (this.notice()) this.noticeTimer = setTimeout(() => this.notice.set(''), 3000);
       this.preparationId.set(params.get('preparationId') ?? '');
       this.organizing.set(false);
       this.audio.open(this.preparationId());
@@ -161,12 +169,20 @@ export class ResponseList {
     }
   }
 
-  protected holdStart(): void { this.startOrder(); }
+  protected holdStart(id: string): void { this.draggingId.set(id); this.startOrder(); }
+  protected hoverOrder(drop: { from: string; to: string }): void {
+    const ids = [...this.order()]; const from = ids.indexOf(drop.from); const to = ids.indexOf(drop.to);
+    if (from < 0 || to < 0 || from === to) return;
+    ids.splice(to, 0, ids.splice(from, 1)[0]); this.order.set(ids);
+  }
   protected async dropOrder(drop: { from: string; to: string }): Promise<void> {
+    this.draggingId.set(null);
     this.suppressPlaybackUntil = Date.now() + 500;
     const ids = [...this.order()]; const from = ids.indexOf(drop.from); const to = ids.indexOf(drop.to);
-    if (from < 0 || to < 0 || from === to) { this.organizing.set(false); return; }
-    ids.splice(to, 0, ids.splice(from, 1)[0]); this.order.set(ids); await this.saveOrder();
+    if (from < 0 || to < 0) { this.organizing.set(false); return; }
+    if (from !== to) { ids.splice(to, 0, ids.splice(from, 1)[0]); this.order.set(ids); }
+    if (this.order().every((id, index) => id === this.data.getResponses(this.preparationId())[index]?.id)) { this.organizing.set(false); return; }
+    await this.saveOrder();
     if (this.organizing()) this.organizing.set(false);
   }
   protected async keyboardMove(item: ResponseCard, offset: number): Promise<void> {

@@ -86,7 +86,7 @@ describe('authentication through the application routes', () => {
     await pending;
     fixture.detectChanges();
     expect(router.url).toBe('/');
-    expect(heading()).toBe('Minhas Preparações');
+    expect(heading()).toBe('Preparações');
   });
 
   it('opens Minhas Preparações after login and exposes the logout action', async () => {
@@ -94,7 +94,7 @@ describe('authentication through the application routes', () => {
     await submitLogin();
     expect(signIn).toHaveBeenCalledWith('conta@example.test', 'senha-teste');
     expect(router.url).toBe('/');
-    expect(heading()).toBe('Minhas Preparações');
+    expect(heading()).toBe('Preparações');
     expect(fixture.nativeElement.querySelectorAll('.preparation-grid')).toHaveLength(1);
     expect(fixture.nativeElement.querySelector('.preparation-grid [data-preparation="angular"]')).not.toBeNull();
 

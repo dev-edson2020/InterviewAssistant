@@ -5,6 +5,29 @@ from ctypes import wintypes
 import os
 
 
+def prompt_password(email):
+    """Ask Windows for a password without saving it to disk."""
+    if os.name != "nt":
+        raise ValueError("A autenticação gráfica requer Windows.")
+    class Info(ctypes.Structure):
+        _fields_ = [("cbSize", wintypes.DWORD), ("hwndParent", wintypes.HWND),
+                    ("pszMessageText", wintypes.LPCWSTR), ("pszCaptionText", wintypes.LPCWSTR),
+                    ("hbmBanner", wintypes.HANDLE)]
+    info = Info(ctypes.sizeof(Info), None, f"Informe a senha de {email}.", "InterviewAssistant", None)
+    user = ctypes.create_unicode_buffer(email, 513)
+    password = ctypes.create_unicode_buffer(257)
+    save = wintypes.BOOL(False)
+    try:
+        result = ctypes.WinDLL("credui").CredUIPromptForCredentialsW(
+            ctypes.byref(info), "InterviewAssistant", None, 0, user, len(user),
+            password, len(password), ctypes.byref(save), 0x40000 | 0x2 | 0x80)
+        if result != 0 or user.value.casefold() != email.casefold():
+            raise ValueError("Autenticação cancelada ou conta diferente.")
+        return password.value
+    finally:
+        ctypes.memset(ctypes.addressof(password), 0, ctypes.sizeof(password))
+
+
 class Entry(ctypes.Structure):
     _fields_ = [
         ("Flags", wintypes.DWORD), ("Type", wintypes.DWORD), ("TargetName", wintypes.LPWSTR),

@@ -18,19 +18,20 @@
 }
 .response-card {
   --accent: #{tokens.$color-primary};
-  position: relative; display: flex; min-inline-size: 0; block-size: 9rem; flex-direction: column;
-  border: tokens.$border-width solid var(--accent); border-radius: tokens.$radius-md; background: color-mix(in srgb, var(--accent) 13%, #{tokens.$color-background}); color: tokens.$color-text;
+  position: relative; display: flex; min-inline-size: 0; block-size: 9rem; flex-direction: column; user-select: none; -webkit-user-select: none;
+  border: tokens.$border-width solid color-mix(in srgb, var(--accent) 60%, white); border-radius: tokens.$radius-md; background: color-mix(in srgb, var(--accent) 13%, #{tokens.$color-background}); color: tokens.$color-text;
   &.is-active { outline: 2px solid var(--accent); outline-offset: -3px; }
   &.is-organizing { outline: 2px dashed tokens.$color-primary; outline-offset: -4px; }
   &:has(&__menu[open]) { z-index: 3; }
   &__body { display: flex; inline-size: 100%; min-block-size: 0; flex: 1; flex-direction: column; align-items: center; justify-content: center; gap: tokens.$space-1; padding: tokens.$space-1 tokens.$space-2; border: 0; border-radius: inherit; background: transparent; color: inherit; font: inherit; cursor: pointer; }
   &__body:disabled { opacity: 1; cursor: default; }
   &__body:focus-visible, &__menu summary:focus-visible, &__menu a:focus-visible, &__menu button:focus-visible, &__actions button:focus-visible { @include mixins.focus-ring; }
-  &__icon { display: grid; inline-size: 24px; block-size: 24px; flex: none; place-items: center; color: var(--accent); }
+  &__icon { display: grid; inline-size: 24px; block-size: 24px; flex: none; place-items: center; color: color-mix(in srgb, var(--accent) 60%, white); }
   &__icon svg { inline-size: 100%; block-size: 100%; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: tokens.$icon-stroke; }
   &__title { display: -webkit-box; flex: none; overflow: hidden; max-inline-size: 100%; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; font-size: tokens.$font-size-sm; font-weight: 700; line-height: tokens.$line-height-tight; text-align: center; }
   &__status, &__time { flex: none; font-size: tokens.$font-size-xs; line-height: 1.15; color: tokens.$color-text; }
   &__progress { inline-size: 100%; block-size: tokens.$space-1; flex: none; accent-color: var(--accent); }
+  &__spinner { inline-size: 12px; block-size: 12px; flex: none; border: 2px solid currentColor; border-inline-end-color: transparent; border-radius: 50%; animation: spinner 900ms linear infinite; }
   &__audio, &__equalizer { display: none; }
   &__equalizer { display: flex; align-items: center; gap: 2px; block-size: 10px; flex: none; color: var(--accent); }
   &__equalizer i { inline-size: 3px; block-size: 7px; background: currentColor; animation: equalizer 700ms ease-in-out infinite alternate; }
@@ -46,6 +47,7 @@
   &__menu-content a, &__menu-content button { display: flex; inline-size: 100%; min-block-size: 48px; align-items: center; padding: tokens.$space-2; border: 0; background: transparent; color: tokens.$color-text; font: inherit; text-align: start; text-decoration: none; }
 }
 @keyframes equalizer { to { block-size: 14px; } }
+@keyframes spinner { to { transform: rotate(1turn); } }
 .empty-state { grid-column: 1 / -1; display: grid; justify-items: center; gap: tokens.$space-3; padding: tokens.$space-8 tokens.$space-4; text-align: center; }
 .response-dialog { max-block-size: 80dvh; overflow-y: auto; }
 .response-dialog p { white-space: pre-wrap; overflow-wrap: anywhere; }
@@ -54,7 +56,7 @@
   .response-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: tokens.$space-4; }
 }
 @media (min-width: tokens.$breakpoint-desktop) { .response-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-@media (prefers-reduced-motion: reduce) { .response-card__equalizer i { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .response-card__equalizer i, .response-card__spinner { animation: none; } }
  .order-toolbar, .order-controls { display: flex; flex-wrap: wrap; gap: .5rem; margin-block: .5rem; }
  .order-controls { justify-content: center; gap: 0; }
  .order-controls button { min-width: 48px; min-height: 48px; border-radius: .5rem; }

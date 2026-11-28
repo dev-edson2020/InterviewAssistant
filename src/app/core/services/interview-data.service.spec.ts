@@ -150,6 +150,25 @@ describe('InterviewDataService with a simulated Supabase transport', () => {
     expect(service.demoPreparations.length).toBeGreaterThan(0);
   });
 
+  it('imports the current examples once and authenticates the request', async () => {
+    transport.mockResolvedValueOnce(new Response(null, { status: 204 }));
+    await service.importExamples();
+    await service.importExamples();
+    expect(transport).toHaveBeenCalledTimes(1);
+    expect(request(0).bearer).toBe('Bearer token-a');
+    expect(request(0).url.pathname).toContain('/rpc/interview_import_examples');
+    expect(request(0).body.p_examples).toHaveLength(5);
+    expect(service.importedExamples()).toBe(true);
+    service.resetSessionData();
+    expect(service.importedExamples()).toBe(false);
+  });
+
+  it('keeps temporary examples on installations without the import migration', async () => {
+    transport.mockResolvedValueOnce(json({ code: 'PGRST202', message: 'function not found' }, 404));
+    await service.importExamples();
+    expect(service.importedExamples()).toBe(false);
+  });
+
   it('sends the order in a single authenticated RPC and reloads saved cards', async () => {
     transport.mockResolvedValueOnce(new Response(null, { status: 204 }))
       .mockResolvedValueOnce(json([{ ...preparation, sort_order: 0, color: '#123456', responses: [] }]));

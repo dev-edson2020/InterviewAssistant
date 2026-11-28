@@ -44,9 +44,9 @@
 
 .icon-picker {
   img { inline-size: 28px; block-size: 28px; filter: invert(1); }
-  display: grid; gap: tokens.$space-3; min-inline-size: 0; padding: tokens.$space-4;
-  border: tokens.$border-width solid tokens.$color-border; border-radius: tokens.$radius-lg; background: tokens.$color-surface;
-  legend { padding-inline: tokens.$space-2; font-weight: 700; }
+  display: grid; gap: tokens.$space-2; min-inline-size: 0; padding: 0;
+  border: 0;
+  legend { margin-block-end: tokens.$space-2; font-weight: 700; }
   p { color: tokens.$color-text-secondary; font-size: tokens.$font-size-sm; }
   &__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(76px, 1fr)); gap: tokens.$space-2; }
   &__grid button { display: grid; justify-items: center; align-content: center; gap: tokens.$space-1; min-block-size: 76px; padding: tokens.$space-2; border: tokens.$border-width solid tokens.$color-border; border-radius: tokens.$radius-md; background: tokens.$color-card; color: tokens.$color-text; font: inherit; font-size: tokens.$font-size-xs; }
@@ -82,7 +82,9 @@
 }
 
 .editor-form .editor-form__answer {
-  min-block-size: clamp(tokens.$editor-answer-min-height, tokens.$editor-answer-fluid-height, tokens.$editor-answer-max-height);
+  min-block-size: 112px;
+  max-block-size: 448px;
+  field-sizing: content;
   resize: vertical;
   line-height: tokens.$line-height-relaxed;
 }

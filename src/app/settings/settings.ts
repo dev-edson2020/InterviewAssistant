@@ -1,10 +1,11 @@
 import { Component, effect, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { PlaybackSettings } from '../core/services/playback-settings.service';
+import { NoticeComponent } from '../shared/notice.component';
 
 @Component({
   selector: 'app-settings',
-  imports: [RouterLink],
+  imports: [RouterLink, NoticeComponent],
   templateUrl: './settings.html',
   styleUrl: './settings.scss',
 })

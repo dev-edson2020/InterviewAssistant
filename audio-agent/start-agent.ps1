@@ -1,5 +1,5 @@
 [CmdletBinding()]
-param([switch]$Samples, [switch]$ForgetSession, [switch]$Offline)
+param([switch]$Samples, [switch]$ForgetSession, [switch]$Offline, [string]$Email, [switch]$GuiAuth)
 
 $ErrorActionPreference = 'Stop'
 $runtime = Join-Path $PSScriptRoot '.venv\Scripts\python.exe'
@@ -37,5 +37,7 @@ if (-not $ForgetSession -and -not (Test-KokoroReady)) {
 $options = @()
 if ($Samples) { $options += '--samples' }
 if ($ForgetSession) { $options += '--forget-session' }
+if ($Email) { $options += @('--email', $Email) }
+if ($GuiAuth) { $options += '--gui-auth' }
 & $runtime (Join-Path $PSScriptRoot 'agent.py') @options
 exit $LASTEXITCODE

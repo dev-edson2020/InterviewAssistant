@@ -6,6 +6,7 @@ export class LongPressOrderDirective implements OnDestroy {
   @Input() orderDisabled = false;
   @Output() orderStart = new EventEmitter<string>();
   @Output() orderDrop = new EventEmitter<{ from: string; to: string }>();
+  @Output() orderHover = new EventEmitter<{ from: string; to: string }>();
   @Output() orderCancel = new EventEmitter<void>();
   private readonly element = inject(ElementRef<HTMLElement>);
   private timer?: ReturnType<typeof setTimeout>;
@@ -20,7 +21,7 @@ export class LongPressOrderDirective implements OnDestroy {
     const touch = event.touches[0];
     if (!touch) return;
     if (!this.active && Math.hypot(touch.clientX - this.x, touch.clientY - this.y) > 10) this.clear();
-    if (this.active) event.preventDefault();
+    if (this.active) { event.preventDefault(); this.hover(touch.clientX, touch.clientY); }
   };
 
   constructor() {
@@ -53,12 +54,12 @@ export class LongPressOrderDirective implements OnDestroy {
       this.orderStart.emit(this.appLongPressOrder);
     }, 500);
   }
-  @HostListener('pointermove', ['$event']) move(event: PointerEvent): void {
+  @HostListener('document:pointermove', ['$event']) move(event: PointerEvent): void {
     if (event.pointerType === 'touch') return;
     if (!this.active && Math.hypot(event.clientX - this.x, event.clientY - this.y) > 10) this.clear();
-    if (this.active) event.preventDefault();
+    if (this.active) { event.preventDefault(); this.hover(event.clientX, event.clientY); }
   }
-  @HostListener('pointerup', ['$event']) up(event: PointerEvent): void {
+  @HostListener('document:pointerup', ['$event']) up(event: PointerEvent): void {
     if (event.pointerType === 'touch') return;
     this.clear();
     if (!this.active) return;
@@ -67,7 +68,7 @@ export class LongPressOrderDirective implements OnDestroy {
     if (to) this.orderDrop.emit({ from: this.appLongPressOrder, to }); else this.orderCancel.emit();
     setTimeout(() => this.suppress = false, 300);
   }
-  @HostListener('pointercancel', ['$event']) cancel(event?: PointerEvent): void {
+  @HostListener('document:pointercancel', ['$event']) cancel(event?: PointerEvent): void {
     if (event?.pointerType === 'touch') return;
     this.clear(); if (this.active) this.orderCancel.emit();
     this.active = false; this.element.nativeElement.style.touchAction = '';
@@ -75,6 +76,12 @@ export class LongPressOrderDirective implements OnDestroy {
   @HostListener('click', ['$event']) click(event: MouseEvent): void {
     if (this.suppress) { event.preventDefault(); event.stopPropagation(); }
   }
+  @HostListener('dragstart', ['$event']) nativeDrag(event: DragEvent): void { event.preventDefault(); }
+  @HostListener('contextmenu', ['$event']) contextMenu(event: MouseEvent): void { if (this.active || this.suppress) event.preventDefault(); }
   ngOnDestroy(): void { this.clear(); this.element.nativeElement.removeEventListener('click', this.captureClick, true); this.element.nativeElement.removeEventListener('touchmove', this.touchMove); }
+  private hover(x: number, y: number): void {
+    const to = document.elementFromPoint(x, y)?.closest<HTMLElement>('[data-order-id]')?.dataset['orderId'];
+    if (to && to !== this.appLongPressOrder) this.orderHover.emit({ from: this.appLongPressOrder, to });
+  }
   private clear(): void { clearTimeout(this.timer); this.timer = undefined; }
 }

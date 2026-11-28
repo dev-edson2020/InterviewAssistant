@@ -15,17 +15,15 @@
     </div>
   </header>
 
-  @if (notice()) {
-    <p class="status-message status-message--success" role="status">{{ notice() }}</p>
-  }
+  <app-notice [message]="notice()" [kind]="noticeKind()" (dismissed)="notice.set('')" />
 
   <section aria-label="Respostas desta preparação">
     <audio #media preload="none" (play)="playing.set(true)" (pause)="playing.set(false)" (timeupdate)="updatePlayback()" (loadedmetadata)="updatePlayback()" (ended)="stopPlayback()" (error)="playbackError.set('Falha ao carregar o áudio. Toque para tentar novamente.')"></audio>
     @if (playbackError()) { <p class="status-message status-message--error" role="alert">{{ playbackError() }}</p> }
     <div class="response-grid">
       @for (response of responses(); track response.id; let index = $index) {
-      <article class="card response-card" [attr.data-order-id]="response.id" [attr.data-category]="response.id" [style.--accent]="response.color || colors[index % colors.length]" [class.is-active]="selectedId() === response.id" [appLongPressOrder]="response.id" [orderDisabled]="data.isDemo(preparationId()) || orderSaving()" [class.is-organizing]="organizing()" (orderStart)="holdStart()" (orderDrop)="dropOrder($event)" (orderCancel)="organizing.set(false)">
-      <button class="response-card__body" type="button" (click)="playCard(response)" [disabled]="organizing()" [attr.aria-keyshortcuts]="data.isDemo(preparationId()) ? null : 'Alt+ArrowLeft Alt+ArrowRight'" (keydown.alt.arrowleft)="$event.preventDefault(); !data.isDemo(preparationId()) && keyboardMove(response, -1)" (keydown.alt.arrowright)="$event.preventDefault(); !data.isDemo(preparationId()) && keyboardMove(response, 1)" [attr.aria-label]="(data.isDemo(preparationId()) || !audio.entries()[response.id]?.storage_path ? 'Visualizar ' : selectedId() === response.id && playing() ? 'Pausar ' : 'Reproduzir ') + response.title">
+      <article class="card response-card" [attr.data-order-id]="response.id" [attr.data-category]="response.id" [style.--accent]="response.color || colors[index % colors.length]" [class.is-active]="selectedId() === response.id" [appLongPressOrder]="response.id" [orderDisabled]="data.isDemo(preparationId()) || orderSaving()" [class.is-organizing]="draggingId() === response.id" (orderStart)="holdStart($event)" (orderHover)="hoverOrder($event)" (orderDrop)="dropOrder($event)" (orderCancel)="draggingId.set(null); organizing.set(false)">
+      <button class="response-card__body" type="button" (click)="playCard(response)" [attr.aria-disabled]="organizing() ? 'true' : null" [attr.aria-keyshortcuts]="data.isDemo(preparationId()) ? null : 'Alt+ArrowLeft Alt+ArrowRight'" (keydown.alt.arrowleft)="$event.preventDefault(); !data.isDemo(preparationId()) && keyboardMove(response, -1)" (keydown.alt.arrowright)="$event.preventDefault(); !data.isDemo(preparationId()) && keyboardMove(response, 1)" [attr.aria-label]="(data.isDemo(preparationId()) || !audio.entries()[response.id]?.storage_path ? 'Visualizar ' : selectedId() === response.id && playing() ? 'Pausar ' : 'Reproduzir ') + response.title">
         <span class="response-card__icon" aria-hidden="true">@if (technologyIcon(data.isDemo(preparationId()) ? response.id : response.icon); as logo) { <span class="technology-logo" [style.mask-image]="'url(' + logo + ')'"></span> } @else {<svg viewBox="0 0 24 24" fill="none">
             <path [attr.d]="responseIcons[response.id] ?? responseIcons[response.icon]" />
           </svg>}</span>
@@ -53,16 +51,18 @@
           </svg>
         </span>
         }
-        <span class="response-card__status">{{ selectedId() === response.id ? (connecting() ? 'Carregando…' : playing() ? 'Reproduzindo' : 'Pausado') : audio.entries()[response.id]?.state === 'waiting' ? 'Aguardando agente' : audio.entries()[response.id]?.state === 'pending' ? 'Pendente' : audio.entries()[response.id]?.state === 'processing' ? 'Processando' : audio.entries()[response.id]?.state === 'failed' ? 'Falha na atualização' : 'Disponível' }}</span>
-        <span class="response-card__time">{{ formatTime(selectedId() === response.id ? elapsed() : 0) }} / {{ formatTime(selectedId() === response.id ? duration() || audio.entries()[response.id].duration_seconds || 0 : audio.entries()[response.id].duration_seconds || 0) }}</span>
+        @if (selectedId() === response.id) { <span class="response-card__status">{{ connecting() ? 'Carregando…' : playing() ? 'Reproduzindo' : 'Pausado' }}</span> }
+        @else if (audio.entries()[response.id]?.state === 'processing' || audio.entries()[response.id]?.state === 'pending') { <span class="response-card__status">Gerando áudio</span> }
+        <span class="response-card__time">@if (selectedId() === response.id) { {{ formatTime(elapsed()) }} / }{{ formatTime(selectedId() === response.id ? duration() || audio.entries()[response.id].duration_seconds || 0 : audio.entries()[response.id].duration_seconds || 0) }}</span>
         @if (selectedId() === response.id) { <progress class="response-card__progress" [value]="elapsed()" [max]="duration() || 1" aria-label="Progresso do áudio"></progress> }
       } @else {
-        <span class="response-card__status">{{ data.isDemo(preparationId()) ? 'Ver resposta' : audio.entries()[response.id]?.state === 'processing' ? 'Processando' : audio.entries()[response.id]?.state === 'waiting' ? 'Aguardando agente' : audio.entries()[response.id]?.state === 'pending' ? 'Pendente' : audio.entries()[response.id]?.state === 'failed' ? 'Falha' : 'Sem áudio' }}</span>
+        @if (audio.entries()[response.id]?.state === 'processing') { <span class="response-card__spinner" aria-hidden="true"></span> }
+        <span class="response-card__status">{{ data.isDemo(preparationId()) ? 'Ver resposta' : audio.loading() ? 'Consultando áudio…' : audio.error() ? 'Áudio indisponível' : audio.entries()[response.id]?.state === 'processing' || audio.entries()[response.id]?.state === 'pending' ? 'Gerando áudio' : audio.entries()[response.id]?.state === 'failed' ? 'Falha' : 'Sem áudio' }}</span>
       }
       </button>
       @if (!organizing()) { <div class="response-card__actions">
-        @if (!data.isDemo(preparationId()) && (!audio.entries()[response.id]?.storage_path || audio.entries()[response.id]?.state === 'failed')) {
-          <button type="button" data-no-drag [disabled]="generatingId() !== null || audio.entries()[response.id]?.state === 'processing' || audio.entries()[response.id]?.state === 'pending' || audio.entries()[response.id]?.state === 'waiting'" (click)="generate(response)">{{ audio.entries()[response.id]?.state === 'failed' ? 'Tentar novamente' : 'Gerar áudio' }}</button>
+        @if (!data.isDemo(preparationId()) && !audio.loading() && !audio.error() && (!audio.entries()[response.id] || audio.entries()[response.id]?.state === 'failed')) {
+          <button type="button" data-no-drag [disabled]="generatingId() !== null" (click)="generate(response)">{{ generatingId() === response.id ? 'Solicitando…' : audio.entries()[response.id]?.state === 'failed' ? 'Tentar novamente' : 'Gerar áudio' }}</button>
         }
       </div>
       <button class="card-menu-trigger" data-no-drag type="button" [attr.aria-label]="'Opções de ' + response.title" (click)="menu.set(response)">⋮</button>
@@ -85,7 +85,7 @@
 </main>
 @if (viewing(); as response) {
   <div class="modal-backdrop" (click)="$event.target === $event.currentTarget && viewing.set(null)">
-    <section class="modal response-dialog" role="dialog" aria-modal="true" aria-labelledby="response-dialog-title" (keydown.escape)="viewing.set(null)">
+    <section appDialogFocus class="modal response-dialog" role="dialog" aria-modal="true" aria-labelledby="response-dialog-title" (keydown.escape)="viewing.set(null)">
       <h2 id="response-dialog-title">{{ response.title }}</h2>
       <p>{{ response.answer }}</p>
       @if (data.isDemo(preparationId())) { <p>Este exemplo é demonstrativo e não possui áudio.</p> }
@@ -95,9 +95,9 @@
 }
 @if (menu(); as response) {
   <div class="sheet-backdrop" (click)="$event.target === $event.currentTarget && menu.set(null)">
-    <section class="bottom-sheet" role="dialog" aria-modal="true" aria-labelledby="response-menu-title" (keydown.escape)="menu.set(null)">
+    <section appDialogFocus class="bottom-sheet" role="dialog" aria-modal="true" aria-labelledby="response-menu-title" (keydown.escape)="menu.set(null)">
       <h2 id="response-menu-title">{{ response.title }}</h2>
-      <a [routerLink]="['/preparations', preparationId(), 'responses', response.id, 'edit']" (click)="menu.set(null)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 20 4-1 11-11-3-3L5 16l-1 4Zm10-13 3 3" /></svg> Editar resposta</a>
+      <a [href]="'/preparations/' + preparationId() + '/responses/' + response.id + '/edit'" (click)="editResponse($event, response.id)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 20 4-1 11-11-3-3L5 16l-1 4Zm10-13 3 3" /></svg> Editar resposta</a>
       <button type="button" (click)="menu.set(null); viewing.set(response)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12s3-6 9-6 9 6 9 6-3 6-9 6-9-6-9-6Zm9 3a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z" /></svg> Visualizar resposta</button>
       @if (!data.isDemo(preparationId())) { <button class="destructive" type="button" (click)="menu.set(null); deleteError.set(''); deleting.set(response)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m-9 0 1 13h10l1-13M10 10v7m4-7v7" /></svg> Excluir resposta</button> }
       <button type="button" (click)="menu.set(null)">Cancelar</button>
@@ -105,7 +105,7 @@
   </div>
 }
 @if (deleting(); as response) {
-  <div class="modal-backdrop"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="response-delete-title" (keydown.escape)="!deletion.busy() && deleting.set(null)">
+  <div class="modal-backdrop"><section appDialogFocus class="modal" role="dialog" aria-modal="true" aria-labelledby="response-delete-title" (keydown.escape)="!deletion.busy() && deleting.set(null)">
     <h2 id="response-delete-title">Excluir resposta?</h2><p>“{{ response.title }}” e seus áudios serão excluídos.</p>
     @if (deleteError()) { <p class="status-message status-message--error" role="alert">{{ deleteError() }}</p> }
     <div class="dialog-actions"><button class="button button--secondary" type="button" [disabled]="deletion.busy()" (click)="deleting.set(null)">Cancelar</button><button class="button button--danger" type="button" [disabled]="deletion.busy()" (click)="deleteResponse(response)">{{ deletion.busy() ? 'Excluindo…' : 'Excluir' }}</button></div>

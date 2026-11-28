@@ -1,9 +1,10 @@
 import unittest
+import tempfile
 from pathlib import Path
 from unittest.mock import Mock, patch
 from uuid import uuid4
 
-from agent import RequestError, Settings, Supabase, mp3_duration, process, ssml
+from agent import RequestError, Settings, Supabase, mp3_duration, process, ssml, work
 
 
 SETTINGS = Settings("pm_alex", 0.82, 280, 560, 10, Path("unused"))
@@ -13,6 +14,40 @@ FRAME = bytes.fromhex("fffb9000") + bytes(413)
 
 
 class AgentTest(unittest.TestCase):
+    @patch('agent.voice_available', return_value=True)
+    @patch('agent.request', return_value=b'{}')
+    @patch('agent.time.sleep', side_effect=KeyboardInterrupt)
+    def test_health_is_connected_only_after_successful_claim(self, _sleep, _request, _voice):
+        with tempfile.TemporaryDirectory() as directory, patch('agent.ROOT', Path(directory)):
+            cloud = Mock()
+            cloud.rpc.return_value = []
+            cloud.preferred_voice.return_value = 'pm_alex'
+            with self.assertRaises(KeyboardInterrupt):
+                work(cloud, SETTINGS)
+            import json
+            files = list((Path(directory) / '.cache').glob('agent-health-*.json'))
+            self.assertEqual(len(files), 1)
+            self.assertEqual(json.loads(files[0].read_text())['state'], 'connected')
+            cloud.rpc.assert_called_with('claim', {'p_voice': 'pm_alex', 'p_speed': SETTINGS.speed})
+
+    @patch('agent.prompt_password', return_value='secret')
+    @patch('agent.request', return_value=b'{}')
+    def test_gui_auth_prompts_only_without_saved_refresh_token(self, request, prompt):
+        cloud = object.__new__(Supabase)
+        cloud.email = 'person@example.test'
+        cloud.gui_auth = True
+        cloud.key = 'test'
+        cloud.expires = 0
+        cloud.refresh = 'stored-token'
+        cloud.accept = Mock()
+        cloud.authorize()
+        prompt.assert_not_called()
+        self.assertEqual(request.call_args.kwargs['body'], {'refresh_token': 'stored-token'})
+        cloud.refresh = None
+        cloud.authorize()
+        prompt.assert_called_once_with(cloud.email)
+        self.assertEqual(request.call_args.kwargs['body']['password'], 'secret')
+
     def test_resume_deletion_uses_storage_before_finishing(self):
         cloud = object.__new__(Supabase)
         cloud.call = Mock(side_effect=[b'[{"user_id":"owner"}]', b'[{"path":"owner/p/r/j/c/audio.mp3"}]',
@@ -34,6 +69,31 @@ class AgentTest(unittest.TestCase):
         self.assertEqual(cloud.preferred_voice('pm_alex'), 'pf_dora')
         cloud.call.side_effect = RequestError(503)
         self.assertEqual(cloud.preferred_voice('pm_alex'), 'pm_alex')
+
+    def test_changed_content_requeues_latest_failed_job_only_once(self):
+        cloud = object.__new__(Supabase)
+        cloud._checked_changed = set()
+        job, response_id = str(uuid4()), str(uuid4())
+        failed = ('[{"id":"%s","response_id":"%s"}]' % (job, response_id)).encode()
+        latest = ('[{"id":"%s"}]' % job).encode()
+        cloud.call = Mock(side_effect=[failed, latest, failed])
+        cloud.rpc = Mock()
+        cloud.recover_changed()
+        cloud.recover_changed()
+        cloud.rpc.assert_called_once()
+        self.assertEqual(cloud.rpc.call_args.args[0], 'enqueue')
+        self.assertEqual(cloud.rpc.call_args.args[1]['p_response'], response_id)
+        self.assertFalse(cloud.rpc.call_args.args[1]['p_replace'])
+
+    def test_changed_content_does_not_requeue_superseded_job(self):
+        cloud = object.__new__(Supabase)
+        cloud._checked_changed = set()
+        job, response_id = str(uuid4()), str(uuid4())
+        cloud.call = Mock(side_effect=[('[{"id":"%s","response_id":"%s"}]' % (job, response_id)).encode(),
+                                       ('[{"id":"%s"}]' % str(uuid4())).encode()])
+        cloud.rpc = Mock()
+        cloud.recover_changed()
+        cloud.rpc.assert_not_called()
     def test_sentence_and_paragraph_pauses_escape_input(self):
         markup = ssml("A & B. Versão 2.0.\n\n<texto> com .NET.", SETTINGS)
         self.assertEqual(markup, '<speak>A &amp; B.<break time="280ms"/>Versão 2.0.'

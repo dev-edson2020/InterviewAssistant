@@ -1,8 +1,9 @@
 import { Location } from '@angular/common';
-import { Component, inject, OnInit, signal } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { Component, ElementRef, inject, OnInit, signal } from '@angular/core';
+import { FormsModule, NgForm } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService, authErrorMessage } from '../core/auth/auth.service';
+import { NoticeComponent } from '../shared/notice.component';
 
 const pages = {
   login: { title: 'Entrar', action: 'Entrar', error: 'Não foi possível entrar. Confira o e-mail, a senha e a confirmação da conta.' },
@@ -13,7 +14,7 @@ const pages = {
 
 @Component({
   selector: 'app-auth-page',
-  imports: [FormsModule, RouterLink],
+  imports: [FormsModule, RouterLink, NoticeComponent],
   templateUrl: './auth-page.html',
   styleUrl: './auth-page.scss',
 })
@@ -21,6 +22,7 @@ export class AuthPage implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly location = inject(Location);
+  private readonly element = inject(ElementRef<HTMLElement>);
   protected readonly auth = inject(AuthService);
   protected readonly mode = this.route.snapshot.data['authMode'] as keyof typeof pages;
   protected readonly page = pages[this.mode];
@@ -47,10 +49,20 @@ export class AuthPage implements OnInit {
     });
   }
 
-  protected async submit(): Promise<void> {
+  protected async submit(form: NgForm): Promise<void> {
     if (this.busy()) return;
     this.error.set('');
     this.notice.set('');
+    form.control.markAllAsTouched();
+    const invalidEmail = this.mode !== 'reset' && (!this.email.trim() || !!form.controls['email']?.invalid);
+    const invalidPassword = this.mode !== 'request' && (!this.password.trim() || !!form.controls['password']?.invalid);
+    const invalidConfirmation = this.mode === 'reset' && (!this.confirmation.trim() || this.password !== this.confirmation);
+    if (invalidEmail || invalidPassword || invalidConfirmation) {
+      const name = invalidEmail ? 'email' : invalidPassword ? 'password' : 'confirmation';
+      const input = (this.element.nativeElement as HTMLElement).querySelector<HTMLElement>(`[name="${name}"]`);
+      input?.focus(); input?.scrollIntoView?.({ block: 'center' });
+      return;
+    }
     if (this.mode === 'reset' && this.password !== this.confirmation) {
       this.error.set('As senhas precisam ser iguais.');
       return;
@@ -87,8 +99,6 @@ export class AuthPage implements OnInit {
     } catch (error) {
       this.error.set(authErrorMessage(error, this.page.error));
     } finally {
-      this.password = '';
-      this.confirmation = '';
       this.busy.set(false);
     }
   }

@@ -24,8 +24,13 @@ export class AudioLibrary {
   private readonly owner = this.data.audioOwner ?? (() => null);
   private readonly library = signal<{ preparation: string; owner: string; items: AudioEntry[] } | null>(null);
   private readonly pending = new Map<string, string>();
+  private readonly requests = new Map<string, Promise<void>>();
   private inFlight: { preparation: string; owner: string; promise: Promise<void> } | null = null;
   readonly error = signal('');
+  readonly loading = computed(() => {
+    const current = this.library();
+    return !!this.preparation() && !!this.owner() && (!current || current.preparation !== this.preparation() || current.owner !== this.owner()) && !this.error();
+  });
   readonly entries = computed(() => {
     const library = this.library();
     if (!library || library.owner !== this.owner() || library.preparation !== this.preparation()) return {};
@@ -76,6 +81,15 @@ export class AudioLibrary {
   }
 
   async enqueue(responseId: string, replace: boolean): Promise<void> {
+    const ongoing = this.requests.get(responseId);
+    if (ongoing) return ongoing;
+    const request = this.send(responseId, replace);
+    this.requests.set(responseId, request);
+    try { await request; }
+    finally { if (this.requests.get(responseId) === request) this.requests.delete(responseId); }
+  }
+
+  private async send(responseId: string, replace: boolean): Promise<void> {
     const scope = this.data.audioSession();
     const id = this.pending.get(responseId) ?? crypto.randomUUID();
     this.pending.set(responseId, id);

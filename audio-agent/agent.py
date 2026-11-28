@@ -9,12 +9,13 @@ from urllib.parse import quote
 from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
 from xml.sax.saxutils import escape
 import json
+import os
 import re
 import sys
 import time
 import uuid
 
-from windows_credentials import Credential
+from windows_credentials import Credential, prompt_password
 
 
 ROOT = Path(__file__).resolve().parent
@@ -86,16 +87,18 @@ class Settings:
 
 
 class Supabase:
-    def __init__(self, settings, email):
+    def __init__(self, settings, email, gui_auth=False):
         config = json.loads(settings.auth_config.read_text(encoding="utf-8-sig"))
         self.key = config["publishableKey"]
         if config["supabaseUrl"].rstrip("/") != PROJECT or not re.fullmatch(r"sb_publishable_[\w-]+", self.key):
             raise ValueError("Use a URL do InterviewAssistant e uma Publishable Key.")
         self.email = email
+        self.gui_auth = gui_auth
         self.credential = Credential(f"InterviewAssistant/audio/{email}")
         self.token = ""
         self.refresh = self.credential.read()
         self.expires = 0
+        self._checked_changed = set()
 
     def authorize(self):
         if time.monotonic() < self.expires:
@@ -112,9 +115,12 @@ class Supabase:
                     raise
                 self.credential.delete()
                 self.refresh = None
-        if not sys.stdin.isatty():
+        if self.gui_auth:
+            password = prompt_password(self.email)
+        elif not sys.stdin.isatty():
             raise ValueError("Abra um terminal interativo para autenticar.")
-        password = getpass("Senha da sua conta (não será armazenada): ")
+        else:
+            password = getpass("Senha da sua conta (não será armazenada): ")
         session = decode(request(PROJECT, "/auth/v1/token?grant_type=password",
                                  headers=headers, body={"email": self.email, "password": password}))
         self.accept(session)
@@ -150,6 +156,30 @@ class Supabase:
             return voice if voice in VOICES else fallback
         except (RequestError, ValueError, TypeError, KeyError, IndexError):
             return fallback
+
+    def recover_changed(self):
+        """Replace the latest obsolete job once, without reserving audio twice."""
+        rows = decode(self.call('/rest/v1/interview_audio_jobs?select=id,response_id&status=eq.failed'
+                                '&error_message=eq.response_changed&order=created_at.desc,id.desc&limit=100')) or []
+        for item in rows:
+            job_id = str(uuid.UUID(item['id']))
+            response_id = str(uuid.UUID(item['response_id']))
+            if job_id in self._checked_changed:
+                continue
+            latest = decode(self.call('/rest/v1/interview_audio_jobs?select=id&response_id=eq.' + response_id +
+                                      '&order=created_at.desc,id.desc&limit=1')) or []
+            if not latest or latest[0]['id'] != job_id:
+                self._checked_changed.add(job_id)
+                continue
+            try:
+                self.rpc('enqueue', {'p_response': response_id,
+                                     'p_job': str(uuid.uuid5(uuid.UUID(job_id), 'latest-response')),
+                                     'p_replace': False})
+            except RequestError as error:
+                if error.status not in (400, 403, 404, 409, 422):
+                    raise
+                print('Não foi possível solicitar o áudio atualizado; tente novamente no aplicativo.', flush=True)
+            self._checked_changed.add(job_id)
 
     def resume_deletion(self):
         try:
@@ -285,6 +315,16 @@ def process(cloud, job, settings):
 
 
 def work(cloud, settings):
+    health_path = ROOT / '.cache' / f'agent-health-{os.getpid()}.json'
+    def health(state):
+        try:
+            health_path.parent.mkdir(exist_ok=True)
+            temporary = health_path.with_suffix('.tmp')
+            temporary.write_text(json.dumps({'pid': os.getpid(), 'state': state, 'time': time.time()}), encoding='utf-8')
+            os.replace(temporary, health_path)
+        except OSError:
+            pass
+    health('connecting')
     cloud.authorize()
     checked_voices = set()
     delay = settings.poll_seconds
@@ -302,10 +342,15 @@ def work(cloud, settings):
                 checked_voices.add(voice)
             current_settings = replace(settings, voice=voice)
             jobs = cloud.rpc("claim", {"p_voice": voice, "p_speed": settings.speed})
+            cloud.recover_changed()
+            health('connected')
             if jobs:
+                health('processing')
                 process(cloud, jobs[0], current_settings)
+                health('connected')
             delay = settings.poll_seconds
         except RequestError as error:
+            health('offline')
             if error.status in (400, 401, 403, 404):
                 raise
             if delay == settings.poll_seconds:
@@ -319,6 +364,8 @@ def main():
     parser.add_argument("--config", type=Path, default=ROOT / "config.local.json")
     parser.add_argument("--samples", action="store_true")
     parser.add_argument("--forget-session", action="store_true")
+    parser.add_argument("--email")
+    parser.add_argument("--gui-auth", action="store_true")
     args = parser.parse_args()
     if args.forget_session:
         email = input("E-mail: ").strip().casefold()
@@ -339,10 +386,10 @@ def main():
             path.write_bytes(audio)
             print(f"{path.name}: {duration:.2f}s")
         return
-    email = input("E-mail da conta InterviewAssistant: ").strip().casefold()
+    email = (args.email or input("E-mail da conta InterviewAssistant: ")).strip().casefold()
     if not email or "@" not in email:
         raise ValueError("Informe o e-mail da sua conta.")
-    work(Supabase(settings, email), settings)
+    work(Supabase(settings, email, gui_auth=args.gui_auth), settings)
 
 
 if __name__ == "__main__":

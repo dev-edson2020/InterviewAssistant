@@ -51,11 +51,13 @@ export class InterviewDataService {
   private readonly responsesState = signal<Record<string, ResponseCard[]>>(this.demoResponses());
   private readonly counts = signal<Record<string, number>>({});
   private readonly audioOwnerState = signal<string | null>(null);
+  private readonly importedExamplesState = signal(false);
   private scope?: Scope;
 
   readonly preparations = this.preparationsState.asReadonly();
   readonly demoPreparations = DEMO_PREPARATIONS;
   readonly audioOwner = this.audioOwnerState.asReadonly();
+  readonly importedExamples = this.importedExamplesState.asReadonly();
 
   audioSession(): Readonly<Scope> {
     return this.requireScope();
@@ -74,6 +76,7 @@ export class InterviewDataService {
   resetSessionData(): void {
     this.scope = undefined;
     this.audioOwnerState.set(null);
+    this.importedExamplesState.set(false);
     this.preparationsState.set([]);
     this.counts.set({});
     this.responsesState.set(this.demoResponses());
@@ -93,6 +96,21 @@ export class InterviewDataService {
 
   responseCount(preparationId: string): number {
     return this.counts()[preparationId] ?? this.getResponses(preparationId).length;
+  }
+
+  async importExamples(): Promise<void> {
+    if (this.importedExamplesState()) return;
+    const scope = this.requireScope();
+    const examples = this.demoPreparations.map(({ id, ...preparation }) => ({
+      ...preparation, responses: this.getResponses(id).map(({ id: _id, audioAvailable: _audio, ...response }) => response),
+    }));
+    const result = await scope.client.rpc('interview_import_examples', { p_examples: examples })
+      .setHeader('Authorization', this.authorization(scope));
+    this.ensureScope(scope);
+    // Older installations continue using the temporary examples until the migration is applied.
+    if (result.error && result.status === 404 && result.error.code === 'PGRST202') return;
+    if (result.error) throw dataError(result.status);
+    this.importedExamplesState.set(true);
   }
 
   async loadPreparations(): Promise<void> {
@@ -266,6 +284,9 @@ export class InterviewDataService {
     findMatches: () => Promise<T[]>,
     insert: () => PromiseLike<Result<T>>,
   ): Promise<{ row: T; recovered: boolean }> {
+    if (!globalThis.crypto?.subtle) {
+      throw new InterviewDataError('Para salvar com segurança, abra o aplicativo em uma conexão HTTPS.');
+    }
     const digest = await globalThis.crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify(fingerprint)));
     const hash = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('');
     const key = `interview-assistant:pending:${scope.userId}:${hash}`;

@@ -21,12 +21,14 @@ describe('reprodução nos cards', () => {
       provide: InterviewDataService, useValue: { isDemo: () => false, getResponses: () => responses,
         loadPreparation: async () => ({ id: 'p', title: 'Preparação' }), loadResponses: async () => {} },
     }] });
-    TestBed.overrideComponent(ResponseList, { set: { providers: [{ provide: AudioLibrary, useValue: { entries, url, open: () => {}, error: signal('') } }] } });
+    TestBed.overrideComponent(ResponseList, { set: { providers: [{ provide: AudioLibrary, useValue: { entries, url, open: () => {}, error: signal(''), loading: signal(false) } }] } });
     const harness = await RouterTestingHarness.create('/preparations/p/responses');
     await harness.fixture.whenStable();
     harness.detectChanges();
     const root = harness.routeNativeElement!;
     const cards = root.querySelectorAll<HTMLButtonElement>('.response-card__body');
+    expect(cards[0].querySelector('.response-card__title')?.textContent?.trim()).toBe('Primeira');
+    expect(cards[1].querySelector('.response-card__title')?.textContent?.trim()).toBe('Segunda');
     expect(root.querySelectorAll('audio')).toHaveLength(1);
     cards[0].click();
     await harness.fixture.whenStable();
@@ -39,6 +41,23 @@ describe('reprodução nos cards', () => {
     await harness.fixture.whenStable();
     expect(url).toHaveBeenCalledWith('two.mp3');
     expect(play).toHaveBeenCalledTimes(2);
+    expect(cards[0].querySelector('.response-card__title')?.textContent?.trim()).toBe('Primeira');
     vi.restoreAllMocks();
+  }, 15000);
+
+  it('não oferece geração repetida enquanto aguarda o agente', async () => {
+    const entries = signal({ one: { storage_path: null, state: 'waiting', duration_seconds: null } });
+    const responses = [{ id: 'one', title: 'Teste final', answer: 'Texto', category: 'Geral', icon: 'code', audioAvailable: false }];
+    TestBed.configureTestingModule({ providers: [provideRouter([{ path: 'preparations/:preparationId/responses', component: ResponseList }]), {
+      provide: InterviewDataService, useValue: { isDemo: () => false, getResponses: () => responses,
+        loadPreparation: async () => ({ id: 'p', title: 'Preparação' }), loadResponses: async () => {} },
+    }] });
+    TestBed.overrideComponent(ResponseList, { set: { providers: [{ provide: AudioLibrary, useValue: { entries, open: () => {}, error: signal(''), loading: signal(false) } }] } });
+    const harness = await RouterTestingHarness.create('/preparations/p/responses');
+    await harness.fixture.whenStable(); harness.detectChanges();
+    const root = harness.routeNativeElement!;
+    expect(root.querySelector('.response-card__title')?.textContent?.trim()).toBe('Teste final');
+    expect(root.querySelector('.response-card__status')?.textContent?.trim()).toBe('Sem áudio');
+    expect(root.querySelector('.response-card__actions button')).toBeNull();
   });
 });

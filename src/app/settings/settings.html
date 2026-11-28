@@ -25,6 +25,6 @@
     </label>
   </section>
   @if (playback.error()) { <p class="status-message status-message--error" role="alert">{{ playback.error() }}</p> }
-  @if (saved()) { <p class="status-message status-message--success" role="status">Preferências salvas.</p> }
+  <app-notice [message]="saved() ? 'Preferências salvas.' : ''" (dismissed)="saved.set(false)" />
   <button class="button button--primary" type="button" [disabled]="playback.saving()" (click)="save()">{{ playback.saving() ? 'Salvando…' : 'Salvar preferências' }}</button>
 </main>

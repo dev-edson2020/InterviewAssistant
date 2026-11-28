@@ -46,7 +46,7 @@
   grid-auto-rows: 1fr;
   gap: tokens.$space-3;
 }
-.preparation-item { position: relative; display: flex; min-inline-size: 0; flex-direction: column; }
+.preparation-item { position: relative; display: flex; min-inline-size: 0; flex-direction: column; user-select: none; -webkit-user-select: none; }
 .preparation-item.is-organizing .preparation-card { outline: 2px dashed tokens.$color-primary; outline-offset: -4px; }
 .preparation-item__menu { position: absolute; inset-block-start: 0; inset-inline-end: 0; z-index: 2; }
 .preparation-item__menu summary { display: grid; place-items: center; inline-size: 48px; block-size: 48px; list-style: none; cursor: pointer; font-size: tokens.$font-size-2xl; }
@@ -69,6 +69,10 @@
   gap: tokens.$space-3;
   .button { inline-size: 100%; min-inline-size: 0; }
 }
+.create-dialog { display: grid; gap: tokens.$space-4; }
+.create-dialog > p { color: tokens.$color-text-secondary; line-height: tokens.$line-height-normal; }
+.create-dialog__actions .button { font-size: tokens.$font-size-sm; }
+.create-dialog__icons img { filter: invert(1); }
 
 .create-dialog__colors {
   display: flex; flex-wrap: wrap; border: 0; padding: 0;
@@ -107,7 +111,7 @@
   gap: tokens.$space-3;
   padding: tokens.$space-5 tokens.$space-4;
   overflow: hidden;
-  border: tokens.$border-width solid color-mix(in srgb, var(--preparation-accent) 70%, transparent);
+  border: tokens.$border-width solid color-mix(in srgb, var(--preparation-accent) 60%, white);
   border-radius: tokens.$radius-lg;
   background: color-mix(in srgb, var(--preparation-accent) 13%, #{tokens.$color-background});
   box-shadow: none;
@@ -132,15 +136,14 @@
     place-items: center;
     border: 0;
     background: transparent;
-    color: var(--preparation-accent);
+    color: color-mix(in srgb, var(--preparation-accent) 60%, white);
 
     > svg { inline-size: tokens.$icon-size-lg + tokens.$space-2; max-block-size: tokens.$icon-size-lg + tokens.$space-2; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: tokens.$icon-stroke; }
   }
 
   &__brand-pair { display: flex; align-items: center; gap: tokens.$space-1; }
   &__brand-pair svg { inline-size: tokens.$icon-size-lg; block-size: tokens.$icon-size-lg; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: tokens.$icon-stroke; }
-  &[data-preparation='java-spring-angular'] &__brand-pair svg:last-child { color: #{map.get(tokens.$preparation-category-colors, 'angular')}; }
-  &[data-preparation='dotnet-angular'] &__brand-pair svg:last-child { color: #{map.get(tokens.$preparation-category-colors, 'angular')}; }
+  &__brand-pair svg:last-child { color: #{map.get(tokens.$preparation-category-colors, 'angular')}; }
 
   &__title { display: block; min-inline-size: 0; color: tokens.$color-white; font-size: tokens.$font-size-md; font-weight: 700; line-height: tokens.$line-height-tight; overflow-wrap: anywhere; text-wrap: balance; }
 

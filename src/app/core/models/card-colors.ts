@@ -1,1 +1,1 @@
-export const CARD_COLORS = ['#2979FF', '#7C3AED', '#E91E63', '#FF5722', '#FFB300', '#22C55E', '#00C9A7', '#00B8F0', '#F43F5E', '#D946EF'] as const;
+export const CARD_COLORS = ['#2979FF', '#7C3AED', '#E91E63', '#FF5722', '#FFB300', '#22C55E', '#00C9A7', '#00B8F0', '#F43F5E', '#D946EF', '#D00000', '#FFDD00', '#0000CD', '#4169E1', '#009B3A', '#FF6600', '#8000FF', '#FF0080', '#00D9FF', '#76FF03', '#FF00FF', '#FF0000'] as const;
