@@ -12,11 +12,17 @@
 .appearance__tabs button { flex: 1; min-height: 48px; color: t.$color-text-muted; border: 0; border-radius: 7px; background: transparent; font: inherit; cursor: pointer; }
 .appearance__tabs button[aria-selected='true'] { color: t.$color-white; background: t.$color-primary-subtle; }
 .appearance__panel { margin-top: 12px; max-height: 16rem; overflow-y: auto; }
+.appearance__search { display: block; margin-top: 12px; }
+.appearance__search input { width: 100%; min-height: 48px; padding: 0 12px; border: 1px solid t.$color-border; border-radius: 8px; background: t.$color-background; color: t.$color-text; font: inherit; }
+.appearance__search input:focus-visible { outline: 2px solid t.$color-primary; outline-offset: 2px; }
+.appearance__category { margin: 12px 0 6px; color: t.$color-text-muted; font-size: .75rem; font-weight: 600; }
+.appearance__category:first-child { margin-top: 0; }
+.appearance__empty { color: t.$color-text-muted; font-size: .875rem; }
 .appearance__icons, .appearance__colors { display: grid; gap: 6px; }
 .appearance__icons { grid-template-columns: repeat(auto-fit, minmax(64px, 1fr)); }
 .appearance__colors { grid-template-columns: repeat(auto-fit, minmax(48px, 1fr)); }
 .appearance__icons button, .appearance__colors button { display: flex; align-items: center; justify-content: center; color: t.$color-text; background: transparent; border: 1px solid transparent; border-radius: 9px; cursor: pointer; }
-.appearance__icons button { min-width: 0; min-height: 68px; flex-direction: column; gap: 5px; padding: 6px 2px; font-size: .7rem; line-height: 1.2; overflow-wrap: anywhere; }
+.appearance__icons button { min-width: 0; min-height: 68px; flex-direction: column; gap: 5px; padding: 6px 2px; font-size: .75rem; line-height: 1.2; overflow-wrap: anywhere; }
 .appearance__colors button { min-width: 48px; min-height: 48px; }
 .appearance__colors button span { width: 28px; height: 28px; border-radius: 50%; }
 .appearance__icons button[aria-pressed='true'], .appearance__colors button[aria-pressed='true'] { border-color: t.$color-primary; background: t.$color-primary-subtle; color: t.$color-white; }

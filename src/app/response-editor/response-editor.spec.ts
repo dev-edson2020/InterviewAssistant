@@ -135,4 +135,24 @@ describe('ResponseEditor', () => {
     expect(saveResponse).toHaveBeenCalledWith('angular', expect.objectContaining({ category: 'Trajetória' }), expect.anything());
     expect(enqueue).not.toHaveBeenCalled();
   });
+  it.each([false, true])('solicita novo ?udio somente quando o texto muda: %s', async (changeAnswer) => {
+    const enqueue = vi.fn().mockResolvedValue(undefined);
+    TestBed.overrideComponent(ResponseEditor, { set: { providers: [{ provide: AudioLibrary, useValue: { open: () => {}, enqueue } }] } });
+    loadResponse.mockResolvedValue({ response: { id: 'r', title: 'Antigo', answer: 'Conte?do', category: 'Geral', icon: 'code', color: '#2979FF', audioAvailable: true }, updatedAt: 'v1' });
+    saveResponse.mockResolvedValue('r');
+    const harness = await RouterTestingHarness.create('/preparations/angular/responses/r/edit');
+    await harness.fixture.whenStable(); harness.detectChanges();
+    const root = harness.routeNativeElement!;
+    (root.querySelector('[aria-label="Equipe"]') as HTMLButtonElement).click();
+    (root.querySelector('[data-tab="colors"]') as HTMLButtonElement).click(); harness.detectChanges();
+    (root.querySelectorAll<HTMLButtonElement>('.appearance__colors button')[1]).click();
+    const answer = root.querySelector<HTMLTextAreaElement>('textarea[name=answer]')!;
+    if (changeAnswer) { answer.value = 'Texto alterado'; answer.dispatchEvent(new Event('input')); }
+    root.querySelector('form')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    await harness.fixture.whenStable();
+    expect(saveResponse).toHaveBeenCalledWith('angular', expect.objectContaining({ icon: 'team', color: '#7C3AED', answer: changeAnswer ? 'Texto alterado' : 'Conte?do' }), expect.anything());
+    if (changeAnswer) expect(enqueue).toHaveBeenCalledWith('r', true);
+    else expect(enqueue).not.toHaveBeenCalled();
+  });
+
 });

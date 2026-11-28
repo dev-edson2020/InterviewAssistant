@@ -24,27 +24,8 @@
     <div class="preparation-grid">
       @for (preparation of cards(); track preparation.id; let index = $index) {
         <div class="preparation-item" [attr.data-order-id]="preparation.id" [appLongPressOrder]="preparation.id" [orderDisabled]="data.isDemo(preparation.id) || saving()" [class.is-organizing]="draggingId() === preparation.id" (orderStart)="holdStart($event)" (orderHover)="hoverOrder($event)" (orderDrop)="dropOrder($event)" (orderCancel)="draggingId.set(null); organizing.set(false)">
-        <a class="card card--interactive preparation-card" [attr.data-technology]="preparation.icon" [attr.data-preparation]="preparation.id" [style.--preparation-accent]="preparation.color || colors[index % colors.length]" [attr.aria-describedby]="data.isDemo(preparation.id) ? 'demo-note' : null" [attr.aria-keyshortcuts]="data.isDemo(preparation.id) ? null : 'Alt+ArrowLeft Alt+ArrowRight'" [routerLink]="['/preparations', preparation.id, 'responses']" (click)="preventDragClick($event)" (keydown.alt.arrowleft)="$event.preventDefault(); !data.isDemo(preparation.id) && keyboardMove(preparation, -1)" (keydown.alt.arrowright)="$event.preventDefault(); !data.isDemo(preparation.id) && keyboardMove(preparation, 1)">
-          <span class="preparation-card__icon" aria-hidden="true">
-              @if (technologyIcon(preparation.icon); as logo) { <span class="technology-logo" [style.mask-image]="'url(' + logo + ')'"></span> } @else {
-              @switch (preparation.icon) {
-                @case ('java') { <svg viewBox="0 0 32 32" fill="none"><path d="M12 7c-2 2 5 2 1 5-2 2 3 2 1 4M18 6c-2 2 5 3 1 6-2 2 3 2 1 4M8 20h16l-2 5H10l-2-5Zm2 8h12m-10-3v3m8-3v3" /></svg> }
-                @case ('dotnet') { <svg viewBox="0 0 32 32" fill="none"><path d="m13 9-7 7 7 7m6-14 7 7-7 7m-1-10h4m-4 6h4" /></svg> }
-                @case ('angular') { <svg viewBox="0 0 32 32" fill="none"><path d="m16 4 12 4-2 15-10 5L6 23 4 8l12-4Z" /><path d="m10 21 6-13 6 13m-9-4h6" /></svg> }
-                @case ('combined') {
-                  <span class="preparation-card__brand-pair">
-                    @if (preparation.topics.includes('java')) {
-                      <svg viewBox="0 0 32 32" fill="none"><path d="M12 7c-2 2 5 2 1 5-2 2 3 2 1 4M18 6c-2 2 5 3 1 6-2 2 3 2 1 4M8 20h16l-2 5H10l-2-5Z" /></svg>
-                    } @else {
-                      <svg viewBox="0 0 32 32" fill="none"><path d="m13 9-7 7 7 7m6-14 7 7-7 7m-1-10h4m-4 6h4" /></svg>
-                    }
-                    <svg viewBox="0 0 32 32" fill="none"><path d="m16 4 12 4-2 15-10 5L6 23 4 8l12-4Z" /><path d="m10 21 6-13 6 13m-9-4h6" /></svg>
-                  </span>
-                }
-                @default { <svg viewBox="0 0 32 32" fill="none"><rect x="5" y="6" width="15" height="15" rx="3" /><rect x="12" y="12" width="15" height="15" rx="3" /></svg> }
-              }
-              }
-          </span>
+        <a class="card card--interactive preparation-card" [attr.data-technology]="preparation.icon" [attr.data-preparation]="preparation.id" [style.--preparation-accent]="cardColor(preparation.id, preparation.color)" [attr.aria-describedby]="data.isDemo(preparation.id) ? 'demo-note' : null" [attr.aria-keyshortcuts]="data.isDemo(preparation.id) ? null : 'Alt+ArrowLeft Alt+ArrowRight'" [routerLink]="['/preparations', preparation.id, 'responses']" (click)="preventDragClick($event)" (keydown.alt.arrowleft)="$event.preventDefault(); !data.isDemo(preparation.id) && keyboardMove(preparation, -1)" (keydown.alt.arrowright)="$event.preventDefault(); !data.isDemo(preparation.id) && keyboardMove(preparation, 1)">
+          <span class="preparation-card__icon" aria-hidden="true"><app-card-icon [icon]="preparation.icon" /></span>
           <span class="preparation-card__title">{{ preparation.title }}</span>
           <span class="preparation-card__count">{{ data.responseCount(preparation.id) }} respostas</span>
         </a>
@@ -93,7 +74,7 @@
         <input class="field__control" name="preparationTitle" required maxlength="70" placeholder="Ex.: React + Node.js" [readOnly]="saving()" [ngModel]="newTitle()" #prepTitle="ngModel" (ngModelChange)="updateTitle($event)" (keydown.enter)="prepTitle.control.markAsTouched(); createPreparation()" [attr.aria-invalid]="submitted() && !newTitle().trim() ? 'true' : null" [attr.aria-describedby]="submitted() && !newTitle().trim() ? 'prep-title-error' : null" />
         @if (submitted() && !newTitle().trim()) { <span id="prep-title-error" class="field__error">Informe o nome da preparação.</span> }
       </label>
-      <app-card-appearance [icon]="newIcon()" [color]="newColor()" [options]="iconOptions" [disabled]="saving()" (iconChange)="chooseAppearanceIcon($event)" (colorChange)="newColor.set($event)" />
+      <app-card-appearance [icon]="newIcon()" [color]="newColor()" [disabled]="saving()" (iconChange)="chooseAppearanceIcon($event)" (colorChange)="newColor.set($event)" />
       <div class="create-dialog__actions">
         <button class="button button--secondary" type="button" [disabled]="saving()" (click)="closeCreate()">Cancelar</button>
         <button class="button button--primary" type="button" [disabled]="saving()" (click)="prepTitle.control.markAsTouched(); createPreparation()">{{ saving() ? 'Salvando…' : editing() ? 'Salvar' : 'Criar preparação' }}</button>

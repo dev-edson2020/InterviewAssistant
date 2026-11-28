@@ -12,7 +12,7 @@
         @if (submitted() && !title().trim()) { <span id="title-error" class="field__error">Informe o título do assunto.</span> }
       </label>
 
-      <app-card-appearance [icon]="icon()" [color]="color()" [options]="iconOptions" [disabled]="saving()" (iconChange)="chooseAppearanceIcon($event)" (colorChange)="color.set($event)" />
+      <app-card-appearance [icon]="icon()" [color]="color()" [disabled]="saving()" (iconChange)="chooseAppearanceIcon($event)" (colorChange)="color.set($event)" />
 
       <label class="field">
         <span class="field__label">Sua resposta <span aria-hidden="true">*</span></span>

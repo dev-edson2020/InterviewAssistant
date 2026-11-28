@@ -1,30 +1,29 @@
-<section class="appearance" aria-label="Apar?ncia do card">
-  <h2 class="appearance__title">Apar?ncia do card</h2>
+<section class="appearance" aria-label="Aparência do card">
+  <h2 class="appearance__title">Aparência do card</h2>
   <div class="appearance__selection">
-    <span class="appearance__selected-icon" aria-hidden="true">
-      @if (technologyIcon(icon); as logo) { <span class="appearance__logo" [style.mask-image]="'url(' + logo + ')'"></span> }
-      @else { <svg viewBox="0 0 24 24" fill="none"><path [attr.d]="selected?.path" /></svg> }
-    </span>
+    <app-card-icon [icon]="icon" />
     <span>{{ selected?.label || icon }}</span>
     <span class="appearance__separator" aria-hidden="true"></span>
     <span class="appearance__swatch" [style.background]="color" aria-hidden="true"></span>
     <span>{{ color }}</span>
   </div>
-  <div class="appearance__tabs" role="tablist" aria-label="Personaliza??o do card">
-    <button type="button" role="tab" data-tab="icons" [id]="id + '-icons'" [attr.aria-controls]="id + '-panel'" [attr.aria-selected]="tab === 'icons'" [attr.tabindex]="tab === 'icons' ? 0 : -1" [disabled]="disabled" (click)="switchTab('icons')" (keydown.arrowright)="$event.preventDefault(); switchTab('colors', true)" (keydown.arrowleft)="$event.preventDefault(); switchTab('colors', true)">?cones</button>
+  <div class="appearance__tabs" role="tablist" aria-label="Personalização do card">
+    <button type="button" role="tab" data-tab="icons" [id]="id + '-icons'" [attr.aria-controls]="id + '-panel'" [attr.aria-selected]="tab === 'icons'" [attr.tabindex]="tab === 'icons' ? 0 : -1" [disabled]="disabled" (click)="switchTab('icons')" (keydown.arrowright)="$event.preventDefault(); switchTab('colors', true)" (keydown.arrowleft)="$event.preventDefault(); switchTab('colors', true)">Ícones</button>
     <button type="button" role="tab" data-tab="colors" [id]="id + '-colors'" [attr.aria-controls]="id + '-panel'" [attr.aria-selected]="tab === 'colors'" [attr.tabindex]="tab === 'colors' ? 0 : -1" [disabled]="disabled" (click)="switchTab('colors')" (keydown.arrowright)="$event.preventDefault(); switchTab('icons', true)" (keydown.arrowleft)="$event.preventDefault(); switchTab('icons', true)">Cores</button>
   </div>
+  @if (tab === 'icons') {
+    <label class="appearance__search"><input type="search" aria-label="Pesquisar ícones" placeholder="Pesquisar ícones" [value]="query" [disabled]="disabled" (input)="search($event)" /></label>
+  }
   <div class="appearance__panel" role="tabpanel" [id]="id + '-panel'" [attr.aria-labelledby]="id + '-' + tab">
     @if (tab === 'icons') {
-      <div class="appearance__icons">
-        @for (option of options; track option.id) {
-          <button type="button" [attr.aria-label]="option.label" [attr.aria-pressed]="icon === option.id" [disabled]="disabled" (click)="iconChange.emit(option.id)">
-            @if (technologyIcon(option.id); as logo) { <span class="appearance__logo" [style.mask-image]="'url(' + logo + ')'" aria-hidden="true"></span> }
-            @else { <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path [attr.d]="option.path" /></svg> }
-            <span>{{ option.label }}</span>
-          </button>
-        }
-      </div>
+      @for (category of categories; track category.label) {
+        <h3 class="appearance__category">{{ category.label }}</h3>
+        <div class="appearance__icons">
+          @for (option of category.icons; track option.id) {
+            <button type="button" [attr.aria-label]="option.label" [attr.aria-pressed]="icon === option.id" [disabled]="disabled" (click)="iconChange.emit(option.id)"><app-card-icon [icon]="option.id" /><span>{{ option.label }}</span></button>
+          }
+        </div>
+      } @empty { <p class="appearance__empty" role="status">Nenhum ícone encontrado.</p> }
     } @else {
       <div class="appearance__colors">
         @for (choice of colors; track choice; let index = $index) {

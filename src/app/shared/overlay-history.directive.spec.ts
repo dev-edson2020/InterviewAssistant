@@ -33,4 +33,18 @@ describe('histórico de painéis', () => {
     expect(navigate).toHaveBeenCalledOnce();
     back.mockRestore();
   });
+  it('usa a entrada tempor?ria para navegar sem voltar antes', async () => {
+    const history = TestBed.inject(OverlayHistory);
+    const panel = document.createElement('div');
+    const back = vi.spyOn(window.history, 'back').mockImplementation(() => {});
+    const navigate = vi.fn();
+    history.open(panel);
+    history.afterClose(navigate, true);
+    history.close(panel);
+    await Promise.resolve();
+    expect(back).not.toHaveBeenCalled();
+    expect(navigate).toHaveBeenCalledOnce();
+    back.mockRestore();
+  });
+
 });

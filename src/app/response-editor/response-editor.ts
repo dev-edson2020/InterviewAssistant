@@ -7,8 +7,8 @@ import { InterviewDataService, interviewDataMessage } from '../core/services/int
 import { Preparation } from '../core/models/preparation.model';
 import { AudioLibrary } from '../core/services/audio-library.service';
 import { ResponseIcon } from '../core/models/response-card.model';
-import { CARD_COLORS } from '../core/models/card-colors';
-import { TECHNOLOGY_OPTIONS } from '../core/models/technology-icons';
+import { CARD_COLORS, cardColor } from '../core/models/card-colors';
+import { cardIcon } from '../core/models/card-icons';
 
 @Component({
   selector: 'app-response-editor',
@@ -37,18 +37,6 @@ export class ResponseEditor {
   protected readonly icon = signal<ResponseIcon>('sparkles');
   protected readonly color = signal<string>(CARD_COLORS[0]);
   private iconChosen = false;
-  protected readonly iconOptions: { id: ResponseIcon; label: string; path: string }[] = [
-    { id: 'profile', label: 'Perfil', path: 'M20 21a8 8 0 0 0-16 0m8-10a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z' },
-    { id: 'briefcase', label: 'Experiência', path: 'M3 7h18v13H3zM8 7V4h8v3m-13 5h18m-11 0v2h4v-2' },
-    { id: 'projects', label: 'Projetos', path: 'M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v11H3V7Zm4 4h10M7 14h2m3 0h2m3 0h1' },
-    { id: 'code', label: 'Código', path: 'm8 8-4 4 4 4m8-8 4 4-4 4m-3-11-2 14' },
-    { id: 'api', label: 'API', path: 'M7 7h10v10H7zM2 12h5m10 0h5M12 2v5m0 10v5' },
-    { id: 'database', label: 'Banco de dados', path: 'M4 5c0-3 16-3 16 0v14c0 3-16 3-16 0V5Zm0 0c0 3 16 3 16 0m-16 7c0 3 16 3 16 0' },
-    ...TECHNOLOGY_OPTIONS.map(option => ({ ...option, path: '' })),
-    { id: 'layers', label: 'Arquitetura', path: 'm12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5m-18 5 9 5 9-5' },
-    { id: 'team', label: 'Equipe', path: 'M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2m6-9a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm6-7a4 4 0 0 1 0 8m6 8v-2a4 4 0 0 0-3-3.87' },
-    { id: 'sparkles', label: 'Geral', path: 'm12 3 1.9 5.8L20 11l-6.1 2.2L12 19l-2-5.8L4 11l6-2.2L12 3Z' },
-  ];
   protected readonly loading = signal(true);
   protected readonly loadError = signal('');
   protected readonly saveError = signal('');
@@ -90,7 +78,7 @@ export class ResponseEditor {
       this.category.set(existing?.response.category ?? '');
       this.answer.set(existing?.response.answer ?? '');
       this.icon.set(existing?.response.icon ?? 'sparkles');
-      this.color.set(existing?.response.color ?? CARD_COLORS[(this.data.getResponses?.(preparationId).length ?? 0) % CARD_COLORS.length]);
+      this.color.set(existing ? cardColor(existing.response.id, existing.response.color) : CARD_COLORS[(this.data.getResponses?.(preparationId).length ?? 0) % CARD_COLORS.length]);
       this.iconChosen = !!existing;
     } catch (error) {
       if (this.isCurrent(request)) this.loadError.set(interviewDataMessage(error));
@@ -148,7 +136,7 @@ export class ResponseEditor {
       /código|codigo|programa|frontend/.test(text) ? 'code' : 'sparkles');
   }
 
-  protected chooseAppearanceIcon(value: string): void { const option = this.iconOptions.find(item => item.id === value); if (option) this.chooseIcon(option.id); }
+  protected chooseAppearanceIcon(value: string): void { const option = cardIcon(value); if (option) this.chooseIcon(option.id); }
   protected chooseIcon(icon: ResponseIcon): void { this.iconChosen = true; this.icon.set(icon); }
 
   protected cancel(): void {

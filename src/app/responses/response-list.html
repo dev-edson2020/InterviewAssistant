@@ -22,11 +22,9 @@
     @if (playbackError()) { <p class="status-message status-message--error" role="alert">{{ playbackError() }}</p> }
     <div class="response-grid">
       @for (response of responses(); track response.id; let index = $index) {
-      <article class="card response-card" [attr.data-order-id]="response.id" [attr.data-category]="response.id" [style.--accent]="response.color || colors[index % colors.length]" [class.is-active]="selectedId() === response.id" [appLongPressOrder]="response.id" [orderDisabled]="data.isDemo(preparationId()) || orderSaving()" [class.is-organizing]="draggingId() === response.id" (orderStart)="holdStart($event)" (orderHover)="hoverOrder($event)" (orderDrop)="dropOrder($event)" (orderCancel)="draggingId.set(null); organizing.set(false)">
+      <article class="card response-card" [attr.data-order-id]="response.id" [attr.data-category]="response.id" [style.--accent]="cardColor(response.id, response.color)" [class.is-active]="selectedId() === response.id" [appLongPressOrder]="response.id" [orderDisabled]="data.isDemo(preparationId()) || orderSaving()" [class.is-organizing]="draggingId() === response.id" (orderStart)="holdStart($event)" (orderHover)="hoverOrder($event)" (orderDrop)="dropOrder($event)" (orderCancel)="draggingId.set(null); organizing.set(false)">
       <button class="response-card__body" type="button" (click)="playCard(response)" [attr.aria-disabled]="organizing() ? 'true' : null" [attr.aria-keyshortcuts]="data.isDemo(preparationId()) ? null : 'Alt+ArrowLeft Alt+ArrowRight'" (keydown.alt.arrowleft)="$event.preventDefault(); !data.isDemo(preparationId()) && keyboardMove(response, -1)" (keydown.alt.arrowright)="$event.preventDefault(); !data.isDemo(preparationId()) && keyboardMove(response, 1)" [attr.aria-label]="(data.isDemo(preparationId()) || !audio.entries()[response.id]?.storage_path ? 'Visualizar ' : selectedId() === response.id && playing() ? 'Pausar ' : 'Reproduzir ') + response.title">
-        <span class="response-card__icon" aria-hidden="true">@if (technologyIcon(data.isDemo(preparationId()) ? response.id : response.icon); as logo) { <span class="technology-logo" [style.mask-image]="'url(' + logo + ')'"></span> } @else {<svg viewBox="0 0 24 24" fill="none">
-            <path [attr.d]="responseIcons[response.id] ?? responseIcons[response.icon]" />
-          </svg>}</span>
+        <span class="response-card__icon" aria-hidden="true"><app-card-icon [icon]="response.icon" /></span>
         <span class="response-card__title">
           @if (!data.isDemo(preparationId())) { {{ response.title }} } @else { @switch (response.id) {
           @case ('about-me') { Sobre mim }

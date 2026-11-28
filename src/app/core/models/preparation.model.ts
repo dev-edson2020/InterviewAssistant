@@ -1,4 +1,4 @@
-export type PreparationIcon = 'java' | 'dotnet' | 'angular' | 'combined' | 'spring-boot' | 'docker' | 'postgresql' | 'react' | 'typescript' | 'javascript' | 'git' | 'projects';
+export type PreparationIcon = string;
 
 export interface Preparation {
   id: string;

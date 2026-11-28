@@ -2,9 +2,9 @@ import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { LongPressOrderDirective } from './long-press-order.directive';
 
-@Component({ imports: [LongPressOrderDirective], template: '<div appLongPressOrder="first" (orderStart)="started = $event" (orderHover)="hovered = $event.to" (orderDrop)="dropped = $event.to"><a href="/">Card</a></div><div data-order-id="second">Outro</div>' })
+@Component({ imports: [LongPressOrderDirective], template: '<div appLongPressOrder="first" (orderStart)="started = $event" (orderHover)="hovered = $event.to; hoverCount = hoverCount + 1" (orderDrop)="dropped = $event.to"><a href="/">Card</a></div><div data-order-id="second">Outro</div>' })
 class Host {
-  started = ''; hovered = ''; dropped = '';
+  started = ''; hovered = ''; dropped = ''; hoverCount = 0;
 }
 
 describe('LongPressOrderDirective', () => {
@@ -17,12 +17,13 @@ describe('LongPressOrderDirective', () => {
     const target = fixture.nativeElement.querySelector('[data-order-id]') as HTMLElement;
     Object.defineProperty(host, 'setPointerCapture', { value: vi.fn(), configurable: true });
     Object.defineProperty(document, 'elementFromPoint', { value: vi.fn(() => target), configurable: true });
-    const pointer = (type: string) => { const event = new MouseEvent(type, { bubbles: true, cancelable: true, button: 0 }); Object.defineProperty(event, 'pointerType', { value: 'mouse' }); Object.defineProperty(event, 'pointerId', { value: 1 }); return event; };
-    host.dispatchEvent(pointer('pointerdown')); vi.advanceTimersByTime(500);
-    document.dispatchEvent(pointer('pointermove')); document.dispatchEvent(pointer('pointerup'));
+    const pointer = (type: string, x = 0) => { const event = new MouseEvent(type, { bubbles: true, cancelable: true, button: 0, clientX: x }); Object.defineProperty(event, 'pointerType', { value: 'mouse' }); Object.defineProperty(event, 'pointerId', { value: 1 }); return event; };
+    host.dispatchEvent(pointer('pointerdown'));
+    document.dispatchEvent(pointer('pointermove', 20)); document.dispatchEvent(pointer('pointerup', 20));
     expect(fixture.componentInstance.started).toBe('first');
     expect(fixture.componentInstance.hovered).toBe('second');
-    expect(fixture.componentInstance.dropped).toBe('second');
+    expect(fixture.componentInstance.hoverCount).toBe(1);
+    expect(fixture.componentInstance.dropped).toBe('first');
     const click = new MouseEvent('click', { bubbles: true, cancelable: true });
     host.querySelector('a')!.dispatchEvent(click);
     expect(click.defaultPrevented).toBe(true);
@@ -58,10 +59,35 @@ describe('LongPressOrderDirective', () => {
     expect(move.defaultPrevented).toBe(true);
     expect(fixture.componentInstance.started).toBe('first');
     expect(fixture.componentInstance.hovered).toBe('second');
-    expect(fixture.componentInstance.dropped).toBe('second');
+    expect(fixture.componentInstance.hoverCount).toBe(1);
+    expect(fixture.componentInstance.dropped).toBe('first');
     const click = new MouseEvent('click', { bubbles: true, cancelable: true });
     host.querySelector('a')!.dispatchEvent(click);
     expect(click.defaultPrevented).toBe(true);
+    fixture.destroy();
+  });
+
+  it('rola automaticamente em ambas as bordas durante o arraste e para ao soltar', () => {
+    vi.useFakeTimers();
+    const fixture = TestBed.createComponent(Host); fixture.detectChanges();
+    const host = fixture.nativeElement.querySelector('[appLongPressOrder]') as HTMLElement;
+    Object.defineProperty(host, 'setPointerCapture', { value: vi.fn(), configurable: true });
+    Object.defineProperty(document, 'elementFromPoint', { value: vi.fn(() => host), configurable: true });
+    let frame: FrameRequestCallback | undefined;
+    vi.spyOn(window, 'requestAnimationFrame').mockImplementation(callback => { frame = callback; return 1; });
+    const cancel = vi.spyOn(window, 'cancelAnimationFrame').mockImplementation(() => {});
+    const scroll = vi.spyOn(window, 'scrollBy').mockImplementation(() => {});
+    const pointer = (type: string, y: number) => {
+      const event = new MouseEvent(type, { bubbles: true, cancelable: true, button: 0, clientY: y });
+      Object.defineProperty(event, 'pointerType', { value: 'mouse' }); Object.defineProperty(event, 'pointerId', { value: 1 }); return event;
+    };
+    host.dispatchEvent(pointer('pointerdown', 200));
+    document.dispatchEvent(pointer('pointermove', 1)); frame!(0);
+    expect((scroll.mock.calls[0][0] as ScrollToOptions).top).toBeLessThan(0);
+    document.dispatchEvent(pointer('pointermove', window.innerHeight - 1)); frame!(0);
+    expect((scroll.mock.calls[1][0] as ScrollToOptions).top).toBeGreaterThan(0);
+    document.dispatchEvent(pointer('pointerup', window.innerHeight - 1));
+    expect(cancel).toHaveBeenCalled();
     fixture.destroy();
   });
 

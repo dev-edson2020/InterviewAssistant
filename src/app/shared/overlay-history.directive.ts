@@ -7,6 +7,7 @@ export class OverlayHistory {
   private readonly stack: HTMLElement[] = [];
   private armed = false;
   private pendingNavigation?: () => void;
+  private replaceEntryOnClose = false;
   private readonly key = '__interviewOverlay';
   constructor() {
     const onPop = () => {
@@ -31,11 +32,13 @@ export class OverlayHistory {
     queueMicrotask(() => {
       if (this.stack.length || !this.armed || !this.window) return;
       this.armed = false;
-      if (this.window.history.state?.[this.key]) this.window.history.back();
+      if (this.pendingNavigation && this.replaceEntryOnClose) {
+        const action = this.pendingNavigation; this.pendingNavigation = undefined; this.replaceEntryOnClose = false; action();
+      } else if (this.window.history.state?.[this.key]) this.window.history.back();
       else if (this.pendingNavigation) { const action = this.pendingNavigation; this.pendingNavigation = undefined; action(); }
     });
   }
-  afterClose(action: () => void): void { this.pendingNavigation = action; }
+  afterClose(action: () => void, replaceEntry = false): void { this.pendingNavigation = action; this.replaceEntryOnClose = replaceEntry; }
   private arm(): void {
     if (!this.window) return;
     this.window.history.pushState({ ...this.window.history.state, [this.key]: true }, '', this.window.location.href);

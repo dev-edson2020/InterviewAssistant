@@ -27,6 +27,7 @@
   &__body:disabled { opacity: 1; cursor: default; }
   &__body:focus-visible, &__menu summary:focus-visible, &__menu a:focus-visible, &__menu button:focus-visible, &__actions button:focus-visible { @include mixins.focus-ring; }
   &__icon { display: grid; inline-size: 24px; block-size: 24px; flex: none; place-items: center; color: color-mix(in srgb, var(--accent) 60%, white); }
+  &__icon app-card-icon { inline-size: 24px; block-size: 24px; }
   &__icon svg { inline-size: 100%; block-size: 100%; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: tokens.$icon-stroke; }
   &__title { display: -webkit-box; flex: none; overflow: hidden; max-inline-size: 100%; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; font-size: tokens.$font-size-sm; font-weight: 700; line-height: tokens.$line-height-tight; text-align: center; }
   &__status, &__time { flex: none; font-size: tokens.$font-size-xs; line-height: 1.15; color: tokens.$color-text; }

@@ -5,6 +5,8 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { InterviewDataService } from '../core/services/interview-data.service';
 import { AudioLibrary } from '../core/services/audio-library.service';
 import { ResponseList } from './response-list';
+import { ResponseEditor } from '../response-editor/response-editor';
+import { Router } from '@angular/router';
 
 describe('reprodução nos cards', () => {
   it('reproduz, pausa e troca de resposta usando um único elemento de mídia', async () => {
@@ -60,4 +62,36 @@ describe('reprodução nos cards', () => {
     expect(root.querySelector('.response-card__status')?.textContent?.trim()).toBe('Sem áudio');
     expect(root.querySelector('.response-card__actions button')).toBeNull();
   });
+  it.each([true, false])('abre o editor pelo menu com ?udio dispon?vel: %s', async (hasAudio) => {
+    const response = { id: 'r', title: 'Resposta existente', answer: 'Texto existente', category: 'Geral', icon: 'team', color: '#123456', audioAvailable: hasAudio };
+    const entries = signal(hasAudio ? { r: { storage_path: 'r.mp3', state: 'ready', duration_seconds: 10 } } : {});
+    const data = { isDemo: () => false, getResponses: () => [response],
+      loadPreparation: async () => ({ id: 'p', title: 'Prepara??o' }), loadResponses: async () => {},
+      loadResponse: vi.fn().mockResolvedValue({ response, updatedAt: 'v1' }) };
+    TestBed.configureTestingModule({ providers: [provideRouter([
+      { path: 'preparations/:preparationId/responses', component: ResponseList },
+      { path: 'preparations/:preparationId/responses/:responseId/edit', component: ResponseEditor },
+    ]), { provide: InterviewDataService, useValue: data }] });
+    const audio = { entries, open: () => {}, error: signal(''), loading: signal(false) };
+    TestBed.overrideComponent(ResponseList, { set: { providers: [{ provide: AudioLibrary, useValue: audio }] } });
+    TestBed.overrideComponent(ResponseEditor, { set: { providers: [{ provide: AudioLibrary, useValue: audio }] } });
+    const harness = await RouterTestingHarness.create('/preparations/p/responses');
+    await harness.fixture.whenStable(); harness.detectChanges();
+    (harness.routeNativeElement!.querySelector('.card-menu-trigger') as HTMLButtonElement).click();
+    harness.detectChanges();
+    const router = TestBed.inject(Router);
+    const navigate = vi.spyOn(router, 'navigate');
+    (harness.routeNativeElement!.querySelector('.bottom-sheet a') as HTMLAnchorElement).click();
+    harness.detectChanges(); await harness.fixture.whenStable(); harness.detectChanges();
+    expect(navigate).toHaveBeenCalledWith(['/preparations', 'p', 'responses', 'r', 'edit'], { replaceUrl: true });
+    await navigate.mock.results[0].value; await harness.fixture.whenStable(); harness.detectChanges();
+    expect(router.url).toBe('/preparations/p/responses/r/edit');
+    expect(data.loadResponse).toHaveBeenCalledWith('p', 'r');
+    const editor = harness.routeNativeElement!;
+    expect(editor.querySelector<HTMLInputElement>('input[name=title]')?.value).toBe(response.title);
+    expect(editor.querySelector<HTMLTextAreaElement>('textarea[name=answer]')?.value).toBe(response.answer);
+    expect(editor.querySelector('[aria-label="Equipe"]')?.getAttribute('aria-pressed')).toBe('true');
+    expect(editor.querySelector('.appearance__selection')?.textContent).toContain('#123456');
+  }, 15000);
+
 });

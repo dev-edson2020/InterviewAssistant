@@ -138,6 +138,8 @@
     background: transparent;
     color: color-mix(in srgb, var(--preparation-accent) 60%, white);
 
+    app-card-icon { inline-size: tokens.$icon-size-lg + tokens.$space-2; block-size: tokens.$icon-size-lg + tokens.$space-2; }
+
     > svg { inline-size: tokens.$icon-size-lg + tokens.$space-2; max-block-size: tokens.$icon-size-lg + tokens.$space-2; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: tokens.$icon-stroke; }
   }
 

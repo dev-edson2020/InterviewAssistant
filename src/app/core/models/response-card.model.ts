@@ -1,14 +1,4 @@
-export type ResponseIcon =
-  | 'profile'
-  | 'briefcase'
-  | 'projects'
-  | 'code'
-  | 'api'
-  | 'database'
-  | 'docker'
-  | 'layers'
-  | 'team'
-  | 'sparkles' | 'angular' | 'spring-boot' | 'dotnet' | 'postgresql' | 'react' | 'typescript' | 'javascript' | 'git';
+export type ResponseIcon = string;
 
 export interface ResponseCard {
   id: string;
