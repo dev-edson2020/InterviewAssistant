@@ -4,7 +4,7 @@ import { CARD_COLORS } from '../../core/models/card-colors';
 import { CARD_ICON_CATEGORIES, CARD_ICONS, cardIconUrl } from '../../core/models/card-icons';
 
 describe('CardAppearance', () => {
-  it('organiza ícones, pesquisa sem acento e mantém as 22 cores', () => {
+  it('organiza ícones por categoria e mantém as 22 cores', () => {
     const fixture = TestBed.createComponent(CardAppearance);
     fixture.componentRef.setInput('icon', 'projects');
     fixture.componentRef.setInput('color', CARD_COLORS[0]);
@@ -17,12 +17,9 @@ describe('CardAppearance', () => {
     const selectedMask = element.querySelector<HTMLElement>('.appearance__selection app-card-icon span')!.style.maskImage;
     expect(selectedMask).toContain('data:image/svg+xml');
     expect(element.querySelector<HTMLElement>('.appearance__icons button[aria-pressed=true] app-card-icon span')!.style.maskImage).toBe(selectedMask);
-    const search = element.querySelector<HTMLInputElement>('input[type=search]')!;
-    search.value = 'experiencia'; search.dispatchEvent(new Event('input')); fixture.detectChanges();
-    const options = element.querySelectorAll<HTMLButtonElement>('.appearance__icons button');
-    expect(options.length).toBe(1);
-    expect(options[0].getAttribute('aria-label')).toBe('Experiência');
-    options[0].click(); expect(iconChange).toHaveBeenCalledWith('briefcase');
+    expect(element.querySelector('input[type=search]')).toBeNull();
+    (element.querySelector('[aria-label="Equipe"]') as HTMLButtonElement).click();
+    expect(iconChange).toHaveBeenCalledWith('team');
     (element.querySelector('[data-tab="colors"]') as HTMLButtonElement).click(); fixture.detectChanges();
     expect(element.querySelector('.appearance__icons')).toBeNull();
     const colors = element.querySelectorAll<HTMLButtonElement>('.appearance__colors button');

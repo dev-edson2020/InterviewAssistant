@@ -115,6 +115,24 @@
   }
 }
 
+
+// Shared appearance for preparation and response cards.
+.card--personalized {
+  --card-accent: #{tokens.$color-primary};
+  border-color: var(--card-accent);
+  background: tokens.$color-card;
+  color: tokens.$color-text;
+
+  &.card--interactive:hover {
+    border-color: var(--card-accent);
+    filter: none;
+  }
+
+  .card__icon { color: var(--card-accent); }
+  .card__title { color: tokens.$color-text; }
+  .card__secondary { color: tokens.$color-text-muted; }
+}
+
 .field {
   display: grid;
   gap: tokens.$space-2;

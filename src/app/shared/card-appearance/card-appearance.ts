@@ -20,16 +20,9 @@ export class CardAppearance {
   protected readonly colors = CARD_COLORS;
   protected readonly id = `appearance-${nextId++}`;
   protected tab: 'icons' | 'colors' = 'icons';
-  protected query = '';
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef);
   protected get selected() { return cardIcon(this.icon); }
-  protected get categories() {
-    const query = this.normalize(this.query.trim());
-    return CARD_ICON_CATEGORIES.map(category => ({ ...category, icons: category.icons.filter(option =>
-      !query || this.normalize(option.label + ' ' + option.id).includes(query)) })).filter(category => category.icons.length);
-  }
-  protected search(event: Event): void { this.query = (event.target as HTMLInputElement).value; }
-  private normalize(value: string): string { return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
+  protected readonly categories = CARD_ICON_CATEGORIES;
   protected switchTab(tab: 'icons' | 'colors', focus = false): void {
     this.tab = tab;
     if (focus) this.element.nativeElement.querySelector<HTMLElement>(`[data-tab="${tab}"]`)?.focus();

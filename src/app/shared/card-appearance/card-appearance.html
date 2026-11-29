@@ -11,9 +11,6 @@
     <button type="button" role="tab" data-tab="icons" [id]="id + '-icons'" [attr.aria-controls]="id + '-panel'" [attr.aria-selected]="tab === 'icons'" [attr.tabindex]="tab === 'icons' ? 0 : -1" [disabled]="disabled" (click)="switchTab('icons')" (keydown.arrowright)="$event.preventDefault(); switchTab('colors', true)" (keydown.arrowleft)="$event.preventDefault(); switchTab('colors', true)">Ícones</button>
     <button type="button" role="tab" data-tab="colors" [id]="id + '-colors'" [attr.aria-controls]="id + '-panel'" [attr.aria-selected]="tab === 'colors'" [attr.tabindex]="tab === 'colors' ? 0 : -1" [disabled]="disabled" (click)="switchTab('colors')" (keydown.arrowright)="$event.preventDefault(); switchTab('icons', true)" (keydown.arrowleft)="$event.preventDefault(); switchTab('icons', true)">Cores</button>
   </div>
-  @if (tab === 'icons') {
-    <label class="appearance__search"><input type="search" aria-label="Pesquisar ícones" placeholder="Pesquisar ícones" [value]="query" [disabled]="disabled" (input)="search($event)" /></label>
-  }
   <div class="appearance__panel" role="tabpanel" [id]="id + '-panel'" [attr.aria-labelledby]="id + '-' + tab">
     @if (tab === 'icons') {
       @for (category of categories; track category.label) {
@@ -23,7 +20,7 @@
             <button type="button" [attr.aria-label]="option.label" [attr.aria-pressed]="icon === option.id" [disabled]="disabled" (click)="iconChange.emit(option.id)"><app-card-icon [icon]="option.id" /><span>{{ option.label }}</span></button>
           }
         </div>
-      } @empty { <p class="appearance__empty" role="status">Nenhum ícone encontrado.</p> }
+      }
     } @else {
       <div class="appearance__colors">
         @for (choice of colors; track choice; let index = $index) {

@@ -85,20 +85,7 @@
 .create-dialog__preview { display: grid; justify-items: center; gap: tokens.$space-2; padding: tokens.$space-4; border: tokens.$border-width solid var(--preview-color); border-radius: tokens.$radius-lg; text-align: center; overflow-wrap: anywhere; }
 .create-dialog__preview span { color: tokens.$color-text-secondary; font-size: tokens.$font-size-xs; }
 
-@each $technology, $accent in tokens.$preparation-category-colors {
-  .preparation-card[data-technology='#{$technology}'] {
-    --preparation-accent: #{$accent};
-    --preparation-start: #{map.get(tokens.$preparation-category-card-colors, $technology)};
-    --preparation-end: #{map.get(tokens.$preparation-category-dark-colors, $technology)};
-  }
-}
-
 .preparation-card {
-  --preparation-accent: #{tokens.$color-primary};
-  --preparation-start: #{tokens.$color-elevated};
-  --preparation-end: #{tokens.$color-background};
-  --category-glow: color-mix(in srgb, var(--preparation-accent) tokens.$category-glow-mix, tokens.$color-transparent);
-
   position: relative;
   isolation: isolate;
   display: flex;
@@ -111,9 +98,7 @@
   gap: tokens.$space-3;
   padding: tokens.$space-5 tokens.$space-4;
   overflow: hidden;
-  border: tokens.$border-width solid color-mix(in srgb, var(--preparation-accent) 60%, white);
   border-radius: tokens.$radius-lg;
-  background: color-mix(in srgb, var(--preparation-accent) 13%, #{tokens.$color-background});
   box-shadow: none;
   color: tokens.$color-white;
   text-align: center;
@@ -123,7 +108,6 @@
     transform tokens.$duration-fast tokens.$ease-standard;
 
   &:hover, &:focus-visible {
-    border-color: tokens.$color-white;
     transform: translateY(tokens.$hover-lift);
   }
   &:active { transform: scale(tokens.$press-scale); }
@@ -136,7 +120,6 @@
     place-items: center;
     border: 0;
     background: transparent;
-    color: color-mix(in srgb, var(--preparation-accent) 60%, white);
 
     app-card-icon { inline-size: tokens.$icon-size-lg + tokens.$space-2; block-size: tokens.$icon-size-lg + tokens.$space-2; }
 
@@ -154,7 +137,6 @@
     border: tokens.$border-width solid rgba(tokens.$color-white, tokens.$opacity-surface);
     border-radius: tokens.$radius-pill;
     background: rgba(tokens.$color-white, tokens.$opacity-subtle);
-    color: tokens.$color-white;
     font-size: tokens.$font-size-xs;
     font-weight: 600;
   }

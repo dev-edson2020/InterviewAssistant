@@ -24,10 +24,10 @@
     <div class="preparation-grid">
       @for (preparation of cards(); track preparation.id; let index = $index) {
         <div class="preparation-item" [attr.data-order-id]="preparation.id" [appLongPressOrder]="preparation.id" [orderDisabled]="data.isDemo(preparation.id) || saving()" [class.is-organizing]="draggingId() === preparation.id" (orderStart)="holdStart($event)" (orderHover)="hoverOrder($event)" (orderDrop)="dropOrder($event)" (orderCancel)="draggingId.set(null); organizing.set(false)">
-        <a class="card card--interactive preparation-card" [attr.data-technology]="preparation.icon" [attr.data-preparation]="preparation.id" [style.--preparation-accent]="cardColor(preparation.id, preparation.color)" [attr.aria-describedby]="data.isDemo(preparation.id) ? 'demo-note' : null" [attr.aria-keyshortcuts]="data.isDemo(preparation.id) ? null : 'Alt+ArrowLeft Alt+ArrowRight'" [routerLink]="['/preparations', preparation.id, 'responses']" (click)="preventDragClick($event)" (keydown.alt.arrowleft)="$event.preventDefault(); !data.isDemo(preparation.id) && keyboardMove(preparation, -1)" (keydown.alt.arrowright)="$event.preventDefault(); !data.isDemo(preparation.id) && keyboardMove(preparation, 1)">
-          <span class="preparation-card__icon" aria-hidden="true"><app-card-icon [icon]="preparation.icon" /></span>
-          <span class="preparation-card__title">{{ preparation.title }}</span>
-          <span class="preparation-card__count">{{ data.responseCount(preparation.id) }} respostas</span>
+        <a class="card card--interactive card--personalized preparation-card" [attr.data-technology]="preparation.icon" [attr.data-preparation]="preparation.id" [style.--card-accent]="cardColor(preparation.id, preparation.color)" [attr.aria-describedby]="data.isDemo(preparation.id) ? 'demo-note' : null" [attr.aria-keyshortcuts]="data.isDemo(preparation.id) ? null : 'Alt+ArrowLeft Alt+ArrowRight'" [routerLink]="['/preparations', preparation.id, 'responses']" (click)="preventDragClick($event)" (keydown.alt.arrowleft)="$event.preventDefault(); !data.isDemo(preparation.id) && keyboardMove(preparation, -1)" (keydown.alt.arrowright)="$event.preventDefault(); !data.isDemo(preparation.id) && keyboardMove(preparation, 1)">
+          <span class="preparation-card__icon card__icon" aria-hidden="true"><app-card-icon [icon]="preparation.icon" /></span>
+          <span class="preparation-card__title card__title">{{ preparation.title }}</span>
+          <span class="preparation-card__count card__secondary">{{ data.responseCount(preparation.id) }} respostas</span>
         </a>
         @if (!data.isDemo(preparation.id) && !organizing()) {
           <button class="card-menu-trigger" data-no-drag type="button" [attr.aria-label]="'Opções de ' + preparation.title" (click)="menu.set(preparation)">⋮</button>
@@ -68,7 +68,6 @@
   <div class="modal-backdrop" (click)="$event.target === $event.currentTarget && closeCreate()">
     <section appDialogFocus class="modal create-dialog" role="dialog" aria-modal="true" aria-labelledby="create-title" (keydown.escape)="closeCreate()">
       <h2 id="create-title">{{ editing() ? 'Editar preparação' : 'Nova preparação' }}</h2>
-      <p>Crie uma coleção para organizar suas respostas por tecnologia.</p>
       <label class="field">
         <span class="field__label">Nome da preparação <span aria-hidden="true">*</span></span>
         <input class="field__control" name="preparationTitle" required maxlength="70" placeholder="Ex.: React + Node.js" [readOnly]="saving()" [ngModel]="newTitle()" #prepTitle="ngModel" (ngModelChange)="updateTitle($event)" (keydown.enter)="prepTitle.control.markAsTouched(); createPreparation()" [attr.aria-invalid]="submitted() && !newTitle().trim() ? 'true' : null" [attr.aria-describedby]="submitted() && !newTitle().trim() ? 'prep-title-error' : null" />
