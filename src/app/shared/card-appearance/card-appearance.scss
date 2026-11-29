@@ -24,3 +24,46 @@
 .appearance__icons button[aria-pressed='true'], .appearance__colors button[aria-pressed='true'] { border-color: t.$color-primary; background: t.$color-primary-subtle; color: t.$color-white; }
 .appearance button:focus-visible { outline: 2px solid t.$color-primary; outline-offset: 2px; }
 .appearance button:disabled { opacity: .55; cursor: default; }
+
+.appearance__toggle {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 8px 12px;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.appearance__toggle-title {
+  color: t.$color-text;
+  font-size: 1rem;
+  font-weight: 600;
+}
+.appearance__toggle-summary {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  color: t.$color-text-muted;
+  font-size: .75rem;
+}
+.appearance__toggle-summary app-card-icon { width: 20px; height: 20px; }
+.appearance__chevron {
+  grid-column: 2;
+  grid-row: 1;
+  color: t.$color-text-muted;
+  font-size: 1.2rem;
+  transition: transform .18s ease;
+}
+.appearance__chevron--open { transform: rotate(180deg); }
+.appearance__toggle:focus-visible { outline: 2px solid t.$color-primary; outline-offset: 4px; border-radius: 6px; }
+.appearance:has(.appearance__toggle[aria-expanded="true"]) .appearance__toggle { margin-bottom: 12px; }
+@media (max-width: 420px) {
+  .appearance__toggle { grid-template-columns: 1fr auto; }
+  .appearance__toggle-summary { grid-column: 1; grid-row: 2; }
+  .appearance__chevron { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
+}
