@@ -20,6 +20,7 @@ export class CardAppearance {
   protected readonly colors = CARD_COLORS;
   protected readonly id = `appearance-${nextId++}`;
   protected tab: 'icons' | 'colors' = 'icons';
+  protected expanded = false;
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef);
   protected get selected() { return cardIcon(this.icon); }
   protected readonly categories = CARD_ICON_CATEGORIES;
