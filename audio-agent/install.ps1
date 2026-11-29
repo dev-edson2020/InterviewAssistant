@@ -31,7 +31,7 @@ if ($Python313) {
         if ($LASTEXITCODE) { throw 'Falha ao extrair o Python portátil.' }
     }
 }
-& $python -c 'import sys, struct; assert sys.version_info[:2] == (3, 13) and struct.calcsize("P") == 8'
+& $python -c 'import sys, struct; assert sys.version_info[:2] == (3, 13) and struct.calcsize(chr(80)) == 8'
 if ($LASTEXITCODE -ne 0) {
     throw 'Python 3.13 de 64 bits é necessário. Use -Python313 com o caminho do executável instalado em paralelo.'
 }
