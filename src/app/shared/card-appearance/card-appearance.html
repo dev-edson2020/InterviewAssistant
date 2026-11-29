@@ -1,5 +1,6 @@
 <section class="appearance" aria-label="Aparência do card">
-  <h2 class="appearance__title">Aparência do card</h2>
+  <details>
+    <summary class="appearance__title" style="cursor: pointer;">Aparência do card</summary>
   <div class="appearance__selection">
     <app-card-icon [icon]="icon" />
     <span>{{ selected?.label || icon }}</span>
@@ -29,4 +30,5 @@
       </div>
     }
   </div>
+  </details>
 </section>
