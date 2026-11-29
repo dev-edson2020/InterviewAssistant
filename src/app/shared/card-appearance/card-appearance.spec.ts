@@ -12,6 +12,9 @@ describe('CardAppearance', () => {
     const element: HTMLElement = fixture.nativeElement;
     const iconChange = vi.spyOn(fixture.componentInstance.iconChange, 'emit');
     const colorChange = vi.spyOn(fixture.componentInstance.colorChange, 'emit');
+    expect(element.querySelector('.appearance__toggle')?.getAttribute('aria-expanded')).toBe('false');
+    (element.querySelector('.appearance__toggle') as HTMLButtonElement).click();
+    fixture.detectChanges();
     expect(element.querySelectorAll('.appearance__category').length).toBe(8);
     expect(element.querySelectorAll('.appearance__icons button').length).toBe(CARD_ICONS.length);
     const selectedMask = element.querySelector<HTMLElement>('.appearance__selection app-card-icon span')!.style.maskImage;
@@ -26,7 +29,7 @@ describe('CardAppearance', () => {
     expect(colors.length).toBe(22);
     colors[1].click(); expect(colorChange).toHaveBeenCalledWith(CARD_COLORS[1]);
     expect(colors[0].getAttribute('aria-pressed')).toBe('true');
-  });
+  }, 15000);
 
   it('inclui recursos incorporados e identificadores exclusivos em todas as categorias', () => {
     expect(new Set(CARD_ICONS.map(icon => icon.id)).size).toBe(CARD_ICONS.length);

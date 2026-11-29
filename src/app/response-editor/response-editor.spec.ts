@@ -93,6 +93,8 @@ describe('ResponseEditor', () => {
     title.value = 'Banco de dados';
     title.dispatchEvent(new Event('input'));
     harness.detectChanges();
+    (root.querySelector('.appearance__toggle') as HTMLButtonElement).click();
+    harness.detectChanges();
     expect(root.querySelector('[aria-label="Banco de dados"]')?.getAttribute('aria-pressed')).toBe('true');
     (root.querySelector('[aria-label="Equipe"]') as HTMLButtonElement).click();
     const answer = root.querySelector<HTMLTextAreaElement>('textarea[name=answer]')!;
@@ -143,6 +145,7 @@ describe('ResponseEditor', () => {
     const harness = await RouterTestingHarness.create('/preparations/angular/responses/r/edit');
     await harness.fixture.whenStable(); harness.detectChanges();
     const root = harness.routeNativeElement!;
+    (root.querySelector('.appearance__toggle') as HTMLButtonElement).click(); harness.detectChanges();
     (root.querySelector('[aria-label="Equipe"]') as HTMLButtonElement).click();
     (root.querySelector('[data-tab="colors"]') as HTMLButtonElement).click(); harness.detectChanges();
     (root.querySelectorAll<HTMLButtonElement>('.appearance__colors button')[1]).click();

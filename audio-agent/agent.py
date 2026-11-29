@@ -1,6 +1,8 @@
-"""Process the signed-in user's audio queue using the loopback Kokoro API."""
+"""Process the signed-in user's audio queue using Microsoft Edge TTS."""
 
 import argparse
+import asyncio
+import base64
 from dataclasses import dataclass, replace
 from getpass import getpass
 from pathlib import Path
@@ -11,17 +13,20 @@ from xml.sax.saxutils import escape
 import json
 import os
 import re
+import socket
 import sys
 import time
 import uuid
+import aiohttp
+import edge_tts
 
 from windows_credentials import Credential, prompt_password
 
 
 ROOT = Path(__file__).resolve().parent
 PROJECT = "https://bvhoxbqroxqvslbibdvr.supabase.co"
-KOKORO = "http://127.0.0.1:7860"
-VOICES = ("pf_dora", "pm_alex", "pm_santa")
+DEFAULT_VOICE = "pt-BR-AntonioNeural"
+VOICES = ("pf_dora", "pm_alex", "pm_santa")  # Used only by the retained legacy server.
 MAX_BYTES = 2 * 1024 * 1024
 SAMPLE = (
     "Minha experiência inclui APIs REST, Java e Angular. Eu acompanho a qualidade com testes automatizados.\n\n"
@@ -77,9 +82,9 @@ class Settings:
     def load(cls, config):
         settings = json.loads(config.read_text(encoding="utf-8-sig"))
         config_file = config.parent / settings["auth_config"]
-        result = cls(settings["voice"], float(settings["speed"]), int(settings["sentence_pause_ms"]),
+        result = cls(DEFAULT_VOICE, 0.90, int(settings["sentence_pause_ms"]),
                      int(settings["paragraph_pause_ms"]), int(settings["poll_seconds"]), config_file)
-        if (result.voice not in VOICES or not 0.65 <= result.speed <= 1
+        if (not 0.65 <= result.speed <= 1
                 or not 0 <= result.sentence_pause_ms <= result.paragraph_pause_ms <= 1000
                 or not 5 <= result.poll_seconds <= 15):
             raise ValueError("Configuração de voz, pausas ou intervalo inválida.")
@@ -96,6 +101,7 @@ class Supabase:
         self.gui_auth = gui_auth
         self.credential = Credential(f"InterviewAssistant/audio/{email}")
         self.token = ""
+        self.user_id = ""
         self.refresh = self.credential.read()
         self.expires = 0
         self._checked_changed = set()
@@ -130,6 +136,7 @@ class Supabase:
             self.credential.delete()
             raise ValueError("A sessão retornada pertence a outra conta.")
         self.token = session["access_token"]
+        self.user_id = str(uuid.UUID(session["user"]["id"]))
         self.refresh = session["refresh_token"]
         self.expires = time.monotonic() + max(1, int(session["expires_in"]) - 60)
         if not self.credential.write(self.refresh) and not getattr(self, "_warned", False):
@@ -149,13 +156,19 @@ class Supabase:
     def rpc(self, name, body):
         return decode(self.call(f"/rest/v1/rpc/interview_audio_{name}", body))
 
-    def preferred_voice(self, fallback):
-        try:
-            rows = decode(self.call('/rest/v1/interview_user_preferences?select=voice&limit=1'))
-            voice = rows[0].get('voice') if rows else None
-            return voice if voice in VOICES else fallback
-        except (RequestError, ValueError, TypeError, KeyError, IndexError):
-            return fallback
+    def preferences(self):
+        rows = decode(self.call('/rest/v1/interview_user_preferences?select=edge_voice,generation_speed&limit=1'))
+        if not rows:
+            return DEFAULT_VOICE, 0.90
+        voice, speed = rows[0]['edge_voice'], float(rows[0]['generation_speed'])
+        if not re.fullmatch(r'pt-BR-[A-Za-z0-9]+Neural', voice) or not 0.65 <= speed <= 1:
+            raise ValueError('Preferência de voz inválida.')
+        return voice, speed
+
+    def publish_catalog(self, voices):
+        self.call('/rest/v1/interview_edge_voice_catalog?on_conflict=user_id',
+                  {'user_id': self.user_id, 'voices': voices},
+                  {'Prefer': 'resolution=merge-duplicates,return=minimal'})
 
     def recover_changed(self):
         """Replace the latest obsolete job once, without reserving audio twice."""
@@ -265,22 +278,71 @@ def mp3_duration(data):
     return round(seconds, 3)
 
 
-def voice_available(voice):
-    speakers = decode(request(KOKORO, "/tts/speakers?language=p"))
-    return voice in speakers["speakers"]
+def prepare_text(content):
+    # Replacements affect only synthesis, never the saved answer.
+    text = re.sub(r'(?<!\w)C#(?!\w)', 'C sharp', content)
+    return re.sub(r'(?<!\w)\.NET\b', 'dot net', text, flags=re.IGNORECASE)
+
+
+async def edge_render(content, voice, speed, *, force_ipv4=False):
+    rate = f'{round((speed - 1) * 100):+d}%'
+    audio = bytearray()
+    connector = aiohttp.TCPConnector(family=socket.AF_INET) if force_ipv4 else None
+    async for part in edge_tts.Communicate(prepare_text(content), voice, rate=rate, pitch='-1Hz', connector=connector).stream():
+        if part['type'] == 'audio':
+            audio.extend(part['data'])
+            if len(audio) > MAX_BYTES:
+                raise ValueError('Áudio excede o limite permitido.')
+    return bytes(audio)
+
+
+def retryable_edge_error(error):
+    if isinstance(error, aiohttp.ClientResponseError):
+        return error.status in (408, 429) or error.status >= 500
+    return isinstance(error, (TimeoutError, OSError, aiohttp.ClientError))
+
+
+async def edge_render_with_retry(content, voice, speed):
+    # Two independent connections fit within the queue's three-minute lease.
+    # Partial audio stays in memory and is discarded when an attempt fails.
+    for attempt in range(2):
+        try:
+            return await asyncio.wait_for(edge_render(content, voice, speed, force_ipv4=attempt > 0), timeout=55)
+        except (TimeoutError, OSError, aiohttp.ClientError) as error:
+            if attempt == 1 or not retryable_edge_error(error):
+                raise
+            print('Conexão Edge TTS interrompida; tentando novamente uma vez.', flush=True)
+            await asyncio.sleep(2)
+
+
+def catalog():
+    async def fetch():
+        items = [item for item in await edge_tts.list_voices() if item.get('Locale') == 'pt-BR']
+        items.sort(key=lambda item: (item['ShortName'] != DEFAULT_VOICE, item.get('Gender', ''), item['ShortName']))
+        result = []
+        for item in items:
+            voice = item['ShortName']
+            if not re.fullmatch(r'pt-BR-[A-Za-z0-9]+Neural', voice):
+                continue
+            sample = await edge_render_with_retry('Olá! Esta é uma amostra da minha voz.', voice, 0.90)
+            mp3_duration(sample)
+            result.append({'id': voice, 'gender': item.get('Gender', ''),
+                           'sample': base64.b64encode(sample).decode('ascii')})
+        if not result:
+            raise ValueError('Nenhuma voz brasileira disponível.')
+        return result
+    return asyncio.run(asyncio.wait_for(fetch(), timeout=120))
 
 
 def render(content, voice, settings):
-    return request(KOKORO, "/tts/generate", body={
-        "text": ssml(content, settings), "input_type": "ssml", "voice": voice,
-        "speed": settings.speed, "device": "cpu", "output_format": "mp3",
-    }, timeout=125, limit=MAX_BYTES)
+    return asyncio.run(edge_render_with_retry(content, voice, settings.speed))
 
 
 def process(cloud, job, settings):
     identifiers = {"p_job": job["job_id"], "p_claim": job["claim_id"]}
-    error_code, retry = "kokoro_unavailable", True
+    error_code, retry = "processing_failed", True
     try:
+        print(f"Iniciando geração: voz={settings.voice}, velocidade={settings.speed:.2f}", flush=True)
         audio = render(job["content"], settings.voice, settings)
         error_code, retry = "invalid_mp3", False
         duration = mp3_duration(audio)
@@ -305,6 +367,12 @@ def process(cloud, job, settings):
     except RequestError as error:
         if error.status in (400, 413, 422):
             retry = False
+    except (TimeoutError, OSError, aiohttp.ClientError) as error:
+        retry = retryable_edge_error(error)
+        print('Falha temporária de conexão com Edge TTS.' if retry else 'Edge TTS recusou a solicitação.', flush=True)
+    except edge_tts.exceptions.EdgeTTSException:
+        retry = False
+        print('O Edge TTS não conseguiu gerar o áudio com a configuração selecionada.', flush=True)
     except ValueError:
         retry = False
     print(f"Tentativa interrompida: {job['job_id']} ({error_code})", flush=True)
@@ -326,22 +394,27 @@ def work(cloud, settings):
             pass
     health('connecting')
     cloud.authorize()
-    checked_voices = set()
+    voices = set()
+    catalog_due = 0
     delay = settings.poll_seconds
     print("Agente iniciado. Deixe esta janela aberta.", flush=True)
     while True:
         try:
             cloud.resume_deletion()
-            request(KOKORO, "/health/ready")
-            voice = cloud.preferred_voice(settings.voice)
-            if voice not in checked_voices:
-                if not voice_available(voice):
-                    voice = settings.voice
-                    if voice not in checked_voices and not voice_available(voice):
-                        raise ValueError(f"Voz {voice} indisponível no Kokoro instalado.")
-                checked_voices.add(voice)
-            current_settings = replace(settings, voice=voice)
-            jobs = cloud.rpc("claim", {"p_voice": voice, "p_speed": settings.speed})
+            if time.monotonic() >= catalog_due:
+                items = catalog()
+                cloud.publish_catalog(items)
+                voices = {item['id'] for item in items}
+                catalog_due = time.monotonic() + 86400
+            voice, speed = cloud.preferences()
+            if voice not in voices:
+                print(f'Voz selecionada indisponível: {voice}. Atualize a preferência.', flush=True)
+                health('offline')
+                catalog_due = 0
+                time.sleep(60)
+                continue
+            current_settings = replace(settings, voice=voice, speed=speed)
+            jobs = cloud.rpc("claim", {"p_voice": voice, "p_speed": speed})
             cloud.recover_changed()
             health('connected')
             if jobs:
@@ -355,6 +428,10 @@ def work(cloud, settings):
                 raise
             if delay == settings.poll_seconds:
                 print("Conexão temporariamente indisponível. O agente tentará novamente.", flush=True)
+            delay = min(delay * 2, 60)
+        except (TimeoutError, OSError, aiohttp.ClientError, edge_tts.exceptions.EdgeTTSException):
+            health('offline')
+            print('Conexão com Edge TTS indisponível; tentando novamente.', flush=True)
             delay = min(delay * 2, 60)
         time.sleep(delay)
 
@@ -376,13 +453,14 @@ def main():
     if args.samples:
         directory = ROOT / "samples"
         directory.mkdir(exist_ok=True)
-        for voice in VOICES:
-            if not voice_available(voice):
-                print(f"{voice} indisponível no Kokoro instalado.")
-                continue
+        for item in catalog():
+            voice = item['id']
             audio = render(SAMPLE, voice, settings)
             duration = mp3_duration(audio)
             path = directory / f"{voice}.mp3"
+            if path.exists():
+                print(f"{path.name} já existe; amostra preservada.")
+                continue
             path.write_bytes(audio)
             print(f"{path.name}: {duration:.2f}s")
         return

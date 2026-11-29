@@ -40,5 +40,5 @@ foreach ($action in @('start','agent','stop','probe')) {
     if ($result[-1].snapshot.agent -ne 'stopped') { throw "Estado inválido: $action" }
     $script:job.PowerShell.Dispose(); $script:job = $null
 }
-if ((Get-Content -Raw (Join-Path $root 'actions.txt')) -notmatch '(?s)kokoro.*agent.*stop') { throw 'Ações em segundo plano não foram executadas.' }
+if ((Get-Content -Raw (Join-Path $root 'actions.txt')) -notmatch '(?s)agent.*agent.*stop') { throw 'Ações em segundo plano não foram executadas.' }
 Write-Output 'Operações em segundo plano verificadas com serviços simulados.'

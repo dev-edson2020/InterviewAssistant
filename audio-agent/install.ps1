@@ -35,24 +35,13 @@ if ($Python313) {
 if ($LASTEXITCODE -ne 0) {
     throw 'Python 3.13 de 64 bits é necessário. Use -Python313 com o caminho do executável instalado em paralelo.'
 }
-if (-not (Get-Command git.exe -ErrorAction SilentlyContinue)) {
-    throw 'Instale o Git para Windows e abra um novo PowerShell.'
-}
-$ffmpeg = Join-Path $tools 'ffmpeg-9.1-essentials_build\bin\ffmpeg.exe'
-if (-not (Test-Path -LiteralPath $ffmpeg) -and -not (Get-Command ffmpeg.exe -ErrorAction SilentlyContinue)) {
-    $archive = Get-VerifiedDownload 'ffmpeg-9.1-essentials_build.zip' `
-        'https://github.com/GyanD/codexffmpeg/releases/download/9.1/ffmpeg-9.1-essentials_build.zip' `
-        'b9bbbb3acece000cbeec994f856649354e52c773807841e78908374b24d658fd'
-    & tar.exe -xf $archive -C $tools
-    if ($LASTEXITCODE) { throw 'Falha ao extrair o FFmpeg portátil.' }
-}
 if (-not (Test-Path -LiteralPath $runtime)) {
     & $python -m venv (Join-Path $PSScriptRoot '.venv')
     if ($LASTEXITCODE -ne 0) { throw 'Falha ao criar o ambiente isolado.' }
 }
 $env:PIP_CACHE_DIR = Join-Path $PSScriptRoot '.cache\pip'
-& $runtime -m pip install --disable-pip-version-check --no-input --requirement (Join-Path $PSScriptRoot 'requirements.txt')
-if ($LASTEXITCODE -ne 0) { throw 'Falha ao instalar Kokoro no ambiente isolado.' }
+& $runtime -m pip install --disable-pip-version-check --no-input --requirement (Join-Path $PSScriptRoot 'edge-tts-test-requirements.txt')
+if ($LASTEXITCODE -ne 0) { throw 'Falha ao instalar Edge TTS no ambiente isolado.' }
 & $runtime -m pip check
 if ($LASTEXITCODE -ne 0) { throw 'Dependências incompatíveis no ambiente isolado.' }
 
@@ -60,4 +49,4 @@ $config = Join-Path $PSScriptRoot 'config.local.json'
 if (-not (Test-Path -LiteralPath $config)) {
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'config.example.json') -Destination $config
 }
-New-Item -ItemType File -Force -Path (Join-Path $PSScriptRoot '.venv\.installed') | Out-Null
+New-Item -ItemType File -Force -Path (Join-Path $PSScriptRoot '.venv\.edge-installed') | Out-Null

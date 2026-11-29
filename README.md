@@ -34,24 +34,25 @@ This project was generated using [Angular CLI](https://github.com/angular/angula
 
 ## Áudio local no Windows
 
-O app envia apenas pedidos feitos no botão **Gerar áudio**. O Kokoro roda no computador e o agente usa uma sessão individual
-para processar a fila e armazenar o MP3 no bucket privado `interview-audios`. No Windows x64 com Git disponível,
-os scripts preparam o Python 3.13 e o FFmpeg em `audio-agent/.cache` e instalam o Kokoro e o eSpeak NG em
-`audio-agent/.venv`. Os downloads das ferramentas portáteis são verificados por SHA-256. O modelo e as vozes ficam no cache local.
+O app envia apenas pedidos feitos no botão **Gerar áudio**. O agente usa Edge TTS pela internet e uma sessão individual
+para processar a fila e armazenar o MP3 no bucket privado `interview-audios`. O texto da resposta é enviado ao serviço
+Microsoft para síntese. No Windows x64 o instalador reutiliza `audio-agent/.venv`, instala `edge-tts` e não exige Kokoro,
+FFmpeg ou modelos locais. O Python portátil, quando necessário, é verificado por SHA-256.
 
 1. Tenha a configuração pública local do Supabase em `public/auth-config.local.json`.
-2. Execute `./audio-agent/start-agent.ps1 -Samples`. O script instala o ambiente quando necessário, inicia o
-   Kokoro em `127.0.0.1:7860` e salva `pf_dora.mp3`, `pm_alex.mp3` e `pm_santa.mp3` em `audio-agent/samples`.
-   Dora (`pf_dora`) é o padrão local. Alex (`pm_alex`) e Santa (`pm_santa`) podem ser escolhidos em
-   `audio-agent/config.local.json`, junto com os ajustes de velocidade e pausa. Depois que o modelo
-   e a voz escolhida estiverem no cache, `-Offline` usa somente o cache para a síntese.
+2. Após a migration local ser revisada e aplicada ao ambiente apropriado com autorização, execute
+   `./audio-agent/install.ps1` para instalar a dependência Edge no ambiente isolado existente.
+   As dependências e arquivos antigos do Kokoro não são removidos.
 3. Execute `./audio-agent/start-agent.ps1` e entre com a mesma conta usada no aplicativo. A senha é digitada no
    terminal e o token de renovação fica no Gerenciador de Credenciais do Windows quando disponível. Se precisar
    remover esse token, execute `./audio-agent/start-agent.ps1 -ForgetSession` e informe o e-mail. O agente precisa
    de internet para consultar a fila e enviar os MP3.
 
-A fila aceita Dora, Alex e Santa. Uma mudança de voz em `config.local.json` vale na próxima inicialização
-do agente e preserva os áudios já gerados.
+O agente consulta periodicamente as vozes brasileiras e publica um catálogo privado com amostras para a conta.
+Abra **Configurações**, atualize a lista se necessário, ouça uma amostra e escolha a voz e a velocidade de geração.
+A velocidade de reprodução é independente. A mudança vale para as próximas gerações e preserva os áudios existentes.
+O padrão é `pt-BR-AntonioNeural` a 0,9×. Não há suporte offline. A biblioteca Edge TTS aceita texto simples;
+ela não expõe pausas SSML arbitrárias, portanto as pausas dependem da pontuação e dos parágrafos do texto.
 
 Uma resposta salva pode solicitar áudio no editor ou no player da lista. Cada pedido admite até 3.500 caracteres.
 Se o agente estiver desligado, o pedido aguarda até ele voltar. O arquivo já gerado pode ser ouvido em outro

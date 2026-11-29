@@ -90,6 +90,7 @@ describe('reprodução nos cards', () => {
     const editor = harness.routeNativeElement!;
     expect(editor.querySelector<HTMLInputElement>('input[name=title]')?.value).toBe(response.title);
     expect(editor.querySelector<HTMLTextAreaElement>('textarea[name=answer]')?.value).toBe(response.answer);
+    (editor.querySelector('.appearance__toggle') as HTMLButtonElement).click(); harness.detectChanges();
     expect(editor.querySelector('[aria-label="Equipe"]')?.getAttribute('aria-pressed')).toBe('true');
     expect(editor.querySelector('.appearance__selection')?.textContent).toContain('#123456');
   }, 15000);

@@ -19,12 +19,24 @@
     <h2 id="voice-title">Voz de geração</h2>
     <label class="field"><span class="field__label">Voz</span>
       <select class="field__control" [value]="selectedVoice()" (change)="changeVoice($event)">
-        <option value="pf_dora">Dora</option><option value="pm_alex">Alex</option><option value="pm_santa">Santa</option>
+        @if (!playback.voices().length) { <option value="">Vozes indisponíveis</option> }
+        @if (playback.voices().length && !selectedVoiceAvailable()) { <option [value]="selectedVoice()" disabled>Voz salva indisponível: {{ selectedVoice() }}</option> }
+        <optgroup label="Masculinas">@for (voice of maleVoices(); track voice.id) { <option [value]="voice.id">{{ voice.id }}</option> }</optgroup>
+        <optgroup label="Femininas">@for (voice of femaleVoices(); track voice.id) { <option [value]="voice.id">{{ voice.id }}</option> }</optgroup>
+        @if (otherVoices().length) { <optgroup label="Outras">@for (voice of otherVoices(); track voice.id) { <option [value]="voice.id">{{ voice.id }}</option> }</optgroup> }
       </select>
       <span class="field__hint">A escolha será usada nas próximas gerações de áudio.</span>
+    </label>
+    <button class="button" type="button" [disabled]="!selectedVoiceAvailable()" (click)="preview()">Ouvir amostra</button>
+    @if (sampleError()) { <p class="status-message status-message--error" role="alert">{{ sampleError() }}</p> }
+    @if (playback.catalogError()) { <p class="field__hint">{{ playback.catalogError() }}</p><button class="button" type="button" (click)="playback.refreshVoices()">Atualizar vozes</button> }
+    <label class="field"><span class="field__label">Velocidade de geração</span>
+      <select class="field__control" [value]="selectedGenerationSpeed()" (change)="changeGenerationSpeed($event)">
+        <option value="0.65">0,65×</option><option value="0.75">0,75×</option><option value="0.8">0,8×</option><option value="0.9">0,9×</option><option value="1">Normal</option>
+      </select>
     </label>
   </section>
   @if (playback.error()) { <p class="status-message status-message--error" role="alert">{{ playback.error() }}</p> }
   <app-notice [message]="saved() ? 'Preferências salvas.' : ''" (dismissed)="saved.set(false)" />
-  <button class="button button--primary" type="button" [disabled]="playback.saving()" (click)="save()">{{ playback.saving() ? 'Salvando…' : 'Salvar preferências' }}</button>
+  <button class="button button--primary" type="button" [disabled]="!playback.loaded() || playback.saving() || !selectedVoiceAvailable()" (click)="save()">{{ playback.saving() ? 'Salvando…' : 'Salvar preferências' }}</button>
 </main>

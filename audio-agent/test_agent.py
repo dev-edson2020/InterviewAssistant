@@ -1,34 +1,34 @@
 import unittest
 import tempfile
 from pathlib import Path
-from unittest.mock import Mock, patch
+from unittest.mock import AsyncMock, Mock, patch
 from uuid import uuid4
 
-from agent import RequestError, Settings, Supabase, mp3_duration, process, ssml, work
+from agent import RequestError, Settings, Supabase, mp3_duration, process, ssml, work, prepare_text, edge_render_with_retry
+import aiohttp
 
 
-SETTINGS = Settings("pm_alex", 0.82, 280, 560, 10, Path("unused"))
+SETTINGS = Settings("pt-BR-AntonioNeural", 0.90, 280, 560, 10, Path("unused"))
 JOB = {"job_id": "job", "claim_id": "claim", "content": "Texto salvo."}
 # Synthetic MPEG-1 Layer III headers, 128 kbps at 44.1 kHz. No voice is encoded.
 FRAME = bytes.fromhex("fffb9000") + bytes(413)
 
 
 class AgentTest(unittest.TestCase):
-    @patch('agent.voice_available', return_value=True)
-    @patch('agent.request', return_value=b'{}')
+    @patch('agent.catalog', return_value=[{'id': 'pt-BR-AntonioNeural'}])
     @patch('agent.time.sleep', side_effect=KeyboardInterrupt)
-    def test_health_is_connected_only_after_successful_claim(self, _sleep, _request, _voice):
+    def test_health_is_connected_only_after_successful_claim(self, _sleep, _catalog):
         with tempfile.TemporaryDirectory() as directory, patch('agent.ROOT', Path(directory)):
             cloud = Mock()
             cloud.rpc.return_value = []
-            cloud.preferred_voice.return_value = 'pm_alex'
+            cloud.preferences.return_value = ('pt-BR-AntonioNeural', 0.9)
             with self.assertRaises(KeyboardInterrupt):
                 work(cloud, SETTINGS)
             import json
             files = list((Path(directory) / '.cache').glob('agent-health-*.json'))
             self.assertEqual(len(files), 1)
             self.assertEqual(json.loads(files[0].read_text())['state'], 'connected')
-            cloud.rpc.assert_called_with('claim', {'p_voice': 'pm_alex', 'p_speed': SETTINGS.speed})
+            cloud.rpc.assert_called_with('claim', {'p_voice': 'pt-BR-AntonioNeural', 'p_speed': SETTINGS.speed})
 
     @patch('agent.prompt_password', return_value='secret')
     @patch('agent.request', return_value=b'{}')
@@ -63,12 +63,13 @@ class AgentTest(unittest.TestCase):
             cloud.resume_deletion()
         self.assertEqual(cloud.call.call_count, 3)
 
-    def test_preferred_voice_and_fallback(self):
+    def test_preferences_do_not_silently_fallback_on_network_error(self):
         cloud = object.__new__(Supabase)
-        cloud.call = Mock(return_value=b'[{"voice":"pf_dora"}]')
-        self.assertEqual(cloud.preferred_voice('pm_alex'), 'pf_dora')
+        cloud.call = Mock(return_value=b'[{"edge_voice":"pt-BR-FranciscaNeural","generation_speed":0.75}]')
+        self.assertEqual(cloud.preferences(), ('pt-BR-FranciscaNeural', 0.75))
         cloud.call.side_effect = RequestError(503)
-        self.assertEqual(cloud.preferred_voice('pm_alex'), 'pm_alex')
+        with self.assertRaises(RequestError):
+            cloud.preferences()
 
     def test_changed_content_requeues_latest_failed_job_only_once(self):
         cloud = object.__new__(Supabase)
@@ -98,6 +99,46 @@ class AgentTest(unittest.TestCase):
         markup = ssml("A & B. Versão 2.0.\n\n<texto> com .NET.", SETTINGS)
         self.assertEqual(markup, '<speak>A &amp; B.<break time="280ms"/>Versão 2.0.'
                          '<break time="560ms"/>&lt;texto&gt; com .NET.</speak>')
+
+    def test_text_preparation_keeps_original_unchanged(self):
+        original = 'Trabalho com C# e .NET.'
+        self.assertEqual(prepare_text(original), 'Trabalho com C sharp e dot net.')
+        self.assertEqual(original, 'Trabalho com C# e .NET.')
+
+    @patch('agent.render', side_effect=TimeoutError())
+    def test_edge_timeout_retries_without_upload(self, _render):
+        cloud = Mock()
+        process(cloud, JOB, SETTINGS)
+        cloud.upload.assert_not_called()
+        cloud.rpc.assert_called_once_with('fail', {'p_job': 'job', 'p_claim': 'claim',
+                                                   'p_error': 'processing_failed', 'p_retry': True})
+
+    @patch('agent.render', side_effect=aiohttp.ClientResponseError(None, (), status=403))
+    def test_permanent_edge_rejection_does_not_requeue(self, _render):
+        cloud = Mock()
+        process(cloud, JOB, SETTINGS)
+        cloud.upload.assert_not_called()
+        cloud.rpc.assert_called_once_with('fail', {'p_job': 'job', 'p_claim': 'claim',
+                                                   'p_error': 'processing_failed', 'p_retry': False})
+
+    @patch('agent.render', return_value=FRAME * 4)
+    def test_selected_voice_reaches_synthesis(self, render):
+        cloud = Mock()
+        cloud.rpc.return_value = True
+        settings = Settings('pt-BR-FranciscaNeural', 0.75, 280, 560, 10, Path('unused'))
+        process(cloud, JOB, settings)
+        render.assert_called_once_with(JOB['content'], 'pt-BR-FranciscaNeural', settings)
+
+    @patch('agent.asyncio.sleep', new_callable=AsyncMock)
+    @patch('agent.edge_render', new_callable=AsyncMock)
+    def test_reconnection_uploads_and_finishes_once(self, render, _sleep):
+        render.side_effect = [ConnectionResetError(), FRAME * 4]
+        cloud = Mock()
+        cloud.rpc.return_value = True
+        process(cloud, JOB, SETTINGS)
+        self.assertEqual(render.await_count, 2)
+        cloud.upload.assert_called_once_with(JOB, FRAME * 4)
+        cloud.rpc.assert_called_once_with('finish', {'p_job': 'job', 'p_claim': 'claim', 'p_duration': 0.104})
 
     def test_mp3_validation_detects_truncation_and_reads_multiple_frames(self):
         self.assertAlmostEqual(mp3_duration(FRAME * 4), 0.104, places=3)
@@ -141,3 +182,33 @@ class AgentTest(unittest.TestCase):
         cloud.upload.assert_called_once()
         self.assertEqual(cloud.rpc.call_count, 2)
         self.assertEqual(cloud.rpc.call_args_list[0], cloud.rpc.call_args_list[1])
+
+
+class EdgeRetryTest(unittest.IsolatedAsyncioTestCase):
+    @patch('agent.asyncio.sleep', new_callable=AsyncMock)
+    @patch('agent.edge_render', new_callable=AsyncMock)
+    async def test_reconnect_uses_same_voice_and_discards_failed_attempt(self, render, sleep):
+        render.side_effect = [ConnectionResetError(), FRAME * 4]
+        result = await edge_render_with_retry('Texto salvo.', 'pt-BR-AntonioNeural', 0.9)
+        self.assertEqual(result, FRAME * 4)
+        self.assertEqual(render.call_count, 2)
+        self.assertEqual(render.call_args_list[0].args, render.call_args_list[1].args)
+        self.assertFalse(render.call_args_list[0].kwargs['force_ipv4'])
+        self.assertTrue(render.call_args_list[1].kwargs['force_ipv4'])
+        sleep.assert_awaited_once_with(2)
+
+    @patch('agent.asyncio.sleep', new_callable=AsyncMock)
+    @patch('agent.edge_render', new_callable=AsyncMock, side_effect=ConnectionResetError())
+    async def test_reconnect_is_limited(self, render, _sleep):
+        with self.assertRaises(ConnectionResetError):
+            await edge_render_with_retry('Texto salvo.', 'pt-BR-AntonioNeural', 0.9)
+        self.assertEqual(render.call_count, 2)
+
+    @patch('agent.asyncio.sleep', new_callable=AsyncMock)
+    @patch('agent.edge_render', new_callable=AsyncMock)
+    async def test_rejection_is_not_retried(self, render, sleep):
+        render.side_effect = aiohttp.ClientResponseError(None, (), status=403)
+        with self.assertRaises(aiohttp.ClientResponseError):
+            await edge_render_with_retry('Texto salvo.', 'pt-BR-AntonioNeural', 0.9)
+        render.assert_awaited_once()
+        sleep.assert_not_awaited()

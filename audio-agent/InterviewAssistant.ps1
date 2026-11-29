@@ -47,7 +47,7 @@ function Get-Workers {
     @(Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -and ($_.CommandLine.Contains((Join-Path $root 'start-kokoro.ps1')) -or $_.CommandLine.Contains((Join-Path $root 'start-agent.ps1')) -or $_.CommandLine.Contains((Join-Path $root 'agent.py')) -or $_.CommandLine.Contains('kokoro_local:create_app')) })
 }
 function Test-Kokoro {
-    try { (Invoke-WebRequest 'http://127.0.0.1:7860/health/ready' -UseBasicParsing -TimeoutSec 2).StatusCode -eq 200 } catch { $false }
+    return $true # Edge TTS is checked by the agent, not by a local Kokoro server.
 }
 function Read-Owned {
     if (Test-Path -LiteralPath $statePath) {
@@ -124,7 +124,7 @@ switch ($action) {
   'start' {
     @{ email = $email } | ConvertTo-Json | Set-Content -LiteralPath $settings -Encoding UTF8
     $snapshot = Get-Snapshot
-    if (-not $snapshot.ready -and -not $snapshot.kokoroRunning) { Start-Owned 'kokoro' @() }
+    if ($snapshot.agent -eq 'stopped') { Start-Owned 'agent' @('-Email', ('"{0}"' -f $email), '-GuiAuth') }
   }
   'agent' { Start-Owned 'agent' @('-Email', ('"{0}"' -f $email), '-GuiAuth') }
   'stop' { $result = Stop-Owned }
@@ -159,9 +159,9 @@ function Refresh-Status {
     } finally { $job.PowerShell.Dispose() }
     $ready = $script:lastSnapshot.ready
     $state = $script:lastSnapshot.agent
-    $KokoroStatus.Text = if ($ready) { 'Kokoro: disponível' } elseif ($script:lastSnapshot.kokoroRunning) { 'Kokoro: iniciando' } else { 'Kokoro: parado' }
+    $KokoroStatus.Text = if ($state -in @('connected','processing')) { 'Edge TTS: disponível' } elseif ($state -eq 'offline') { 'Edge TTS: sem conexão' } else { 'Edge TTS: aguardando agente' }
     $AgentStatus.Text = switch ($state) { 'connected' { 'Agente: conectado' } 'processing' { 'Agente: gerando áudio' } 'offline' { 'Agente: sem conexão' } 'connecting' { 'Agente: conectando' } 'unverified' { 'Agente: aguardando verificação' } default { 'Agente: parado' } }
-    $KokoroLight.Fill = if ($ready) { '#22C55E' } elseif ($script:lastSnapshot.kokoroRunning) { '#FBBF24' } else { '#F43F5E' }
+    $KokoroLight.Fill = if ($state -in @('connected','processing')) { '#22C55E' } elseif ($state -eq 'offline') { '#F43F5E' } else { '#FBBF24' }
     $AgentLight.Fill = if ($state -in @('connected','processing')) { '#22C55E' } elseif ($state -in @('connecting','unverified')) { '#FBBF24' } else { '#F43F5E' }
     if ($job.Action -eq 'probe' -and $script:pendingAction) { $action = $script:pendingAction; $script:pendingAction = ''; Start-Background $action; Update-Actions; return }
     if ($script:waiting -and $ready) {
@@ -169,7 +169,7 @@ function Refresh-Status {
             $script:waiting = $false; $script:operation = ''; $Message.Text = 'Serviços disponíveis.'
         } elseif ($state -eq 'stopped') {
             if ($script:agentLaunched -and [DateTime]::Now -gt $script:agentDeadline) { $script:waiting = $false; $script:operation = ''; $Message.Text = 'O agente encerrou durante a inicialização. Confira os logs em audio-agent\.cache.' }
-            elseif (-not $script:agentLaunched) { $script:agentLaunched = $true; $script:agentDeadline = [DateTime]::Now.AddSeconds(10); Start-Background 'agent' }
+            elseif (-not $script:agentLaunched) { $script:agentLaunched = $true; $script:agentDeadline = [DateTime]::Now.AddSeconds(30) }
         }
     }
     if ($script:waiting -and [DateTime]::Now -gt $script:deadline) {
@@ -177,7 +177,7 @@ function Refresh-Status {
     }
     if ($job.Action -eq 'stop') {
         $script:operation = ''
-        $Message.Text = if ($response.result.remaining) { 'Não foi possível encerrar todos os processos iniciados aqui.' } elseif ($ready -or $state -ne 'stopped') { 'Serviços iniciados aqui encerrados; serviços externos continuam ativos.' } else { 'Serviços encerrados.' }
+        $Message.Text = if ($response.result.remaining) { 'Não foi possível encerrar todos os processos iniciados aqui.' } elseif ($state -ne 'stopped') { 'Serviços iniciados aqui encerrados; serviços externos continuam ativos.' } else { 'Serviços encerrados.' }
     }
     Update-Actions
     if ($script:startupPending -and -not $script:job) {
@@ -188,7 +188,7 @@ function Refresh-Status {
 $Start.Add_Click({
     if ($script:operation) { return }
     if ($Email.Text.Trim() -notmatch '^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$') { $Message.Text = 'Informe o e-mail da conta.'; return }
-    if (-not (Test-Path (Join-Path $root '.venv\.installed')) -or -not (Test-Path (Join-Path $root '.venv\Scripts\python.exe'))) { $Message.Text = 'O ambiente de áudio não está instalado. Execute audio-agent\install.ps1.'; return }
+    if (-not (Test-Path (Join-Path $root '.venv\.edge-installed')) -or -not (Test-Path (Join-Path $root '.venv\Scripts\python.exe'))) { $Message.Text = 'O ambiente Edge TTS não está instalado. Execute audio-agent\install.ps1.'; return }
     try {
         $script:waiting = $true; $script:operation = 'start'; $script:agentLaunched = $false; $script:deadline = [DateTime]::Now.AddMinutes(5)
         $Message.Text = 'Iniciando serviços...'; Update-Actions
