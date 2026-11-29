@@ -1,6 +1,15 @@
 <section class="appearance" aria-label="Aparência do card">
-  <details>
-    <summary class="appearance__title" style="cursor: pointer;">Aparência do card</summary>
+  <button class="appearance__toggle" type="button" [attr.aria-expanded]="expanded" (click)="expanded = !expanded">
+    <span class="appearance__toggle-title">Aparência do card</span>
+    <span class="appearance__toggle-summary">
+      <app-card-icon [icon]="icon" />
+      <span>{{ selected?.label || icon }}</span>
+      <span class="appearance__swatch" [style.background]="color" aria-hidden="true"></span>
+      <span>{{ color }}</span>
+    </span>
+    <span class="appearance__chevron" [class.appearance__chevron--open]="expanded" aria-hidden="true">⌄</span>
+  </button>
+  @if (expanded) {
   <div class="appearance__selection">
     <app-card-icon [icon]="icon" />
     <span>{{ selected?.label || icon }}</span>
@@ -30,5 +39,5 @@
       </div>
     }
   </div>
-  </details>
+  }
 </section>
