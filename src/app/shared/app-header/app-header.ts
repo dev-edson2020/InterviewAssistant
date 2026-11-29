@@ -2,7 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import { AuthService } from '../../core/auth/auth.service';
 import { Router } from '@angular/router';
 import { DialogFocusDirective } from '../dialog-focus.directive';
-import { OverlayHistory, OverlayHistoryDirective } from '../overlay-history.directive';
+import { OverlayHistoryDirective } from '../overlay-history.directive';
 
 @Component({
   selector: 'app-header',
@@ -13,7 +13,6 @@ import { OverlayHistory, OverlayHistoryDirective } from '../overlay-history.dire
 export class AppHeader {
   protected readonly auth = inject(AuthService);
   private readonly router = inject(Router);
-  private readonly history = inject(OverlayHistory);
   protected readonly leaving = signal(false);
   protected readonly logoutError = signal(false);
   protected readonly accountOpen = signal(false);
@@ -21,8 +20,8 @@ export class AppHeader {
 
   protected openSettings(event: MouseEvent): void {
     event.preventDefault();
-    this.history.afterClose(() => void this.router.navigateByUrl('/configuracoes'));
     this.accountOpen.set(false);
+    void this.router.navigateByUrl('/configuracoes');
   }
 
   protected async leave(): Promise<void> {
