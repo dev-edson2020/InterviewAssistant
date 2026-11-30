@@ -57,6 +57,21 @@ export class ResponseList {
   protected readonly duration = signal(0);
   protected readonly playbackError = signal('');
   protected readonly generatingId = signal<string | null>(null);
+  protected readonly generatingAll = signal(false);
+  protected readonly batchMessage = signal('');
+  protected readonly batchDone = computed(() => this.responses().filter((response) => {
+    const entry = this.audio.entries()[response.id];
+    return entry?.state === 'ready' && !!entry.storage_path;
+  }).length);
+  protected readonly batchActive = computed(() => this.responses().filter((response) =>
+    ['waiting', 'pending', 'processing'].includes(this.audio.entries()[response.id]?.state ?? ''),
+  ).length);
+  protected readonly batchFailed = computed(() => this.responses().filter((response) =>
+    this.audio.entries()[response.id]?.state === 'failed',
+  ).length);
+  protected readonly batchComplete = computed(() => this.responses().length > 0 &&
+    this.batchDone() === this.responses().length && this.batchActive() === 0);
+
   protected readonly viewing = signal<ResponseCard | null>(null);
   protected readonly deleting = signal<ResponseCard | null>(null);
   protected readonly menu = signal<ResponseCard | null>(null);
@@ -170,6 +185,93 @@ export class ResponseList {
     try { await this.audio.enqueue(response.id, !!this.audio.entries()[response.id]?.storage_path); }
     catch (error) { this.playbackError.set(error instanceof Error ? error.message : 'Falha ao solicitar áudio.'); }
     finally { if (!this.destroyRef.destroyed) this.generatingId.set(null); }
+  }
+
+  protected async generateAll(): Promise<void> {
+    if (this.generatingAll() || this.data.isDemo(this.preparationId()) || this.responses().length === 0) return;
+    if (this.audio.error()) {
+      this.batchMessage.set('Não foi possível consultar os áudios. Tente novamente em instantes.');
+      return;
+    }
+    this.generatingAll.set(true);
+    this.batchMessage.set('Conferindo os áudios desta preparação…');
+    let requestErrors = 0;
+    try {
+      await this.audio.refresh();
+      for (const response of this.responses()) {
+        if (this.destroyRef.destroyed) return;
+        let entry = this.audio.entries()[response.id];
+        if (entry?.state === 'ready' && entry.storage_path) continue;
+        if (['waiting', 'pending', 'processing'].includes(entry?.state ?? '')) continue;
+
+        while (!this.destroyRef.destroyed) {
+          if (this.batchActive() >= 10) {
+            this.batchMessage.set('Aguardando espaço na fila de áudio…');
+            if (!await this.waitForBatch('slot')) return;
+            entry = this.audio.entries()[response.id];
+            if (entry?.state === 'ready' && entry.storage_path) break;
+            if (['waiting', 'pending', 'processing'].includes(entry?.state ?? '')) break;
+            continue;
+          }
+          try {
+            await this.audio.enqueue(response.id, !!entry?.storage_path);
+            this.batchMessage.set('Pedidos enviados. ' + this.batchDone() + ' de ' + this.responses().length + ' áudios prontos.');
+            break;
+          } catch (error) {
+            const message = error instanceof Error ? error.message : '';
+            if (message.includes('fila está cheia')) {
+              this.batchMessage.set('Aguardando espaço na fila de áudio…');
+              if (!await this.waitForBatch('slot')) return;
+              entry = this.audio.entries()[response.id];
+              if (entry?.state === 'ready' && entry.storage_path) break;
+              if (['waiting', 'pending', 'processing'].includes(entry?.state ?? '')) break;
+              continue;
+            }
+            requestErrors++;
+            this.batchMessage.set(message || 'Não foi possível solicitar um dos áudios.');
+            break;
+          }
+        }
+      }
+
+      this.batchMessage.set('Aguardando a conclusão dos áudios enviados…');
+      if (!await this.waitForBatch('finish')) return;
+      await this.audio.refresh();
+      if (this.batchComplete()) {
+        this.batchMessage.set('Todos os áudios desta preparação estão prontos.');
+      } else {
+        const failed = this.batchFailed() + requestErrors;
+        this.batchMessage.set(failed
+          ? this.batchDone() + ' de ' + this.responses().length + ' áudios prontos. ' + failed + ' precisam ser conferidos; você pode retomar a geração.'
+          : this.batchDone() + ' de ' + this.responses().length + ' áudios prontos. Você pode retomar a geração.');
+      }
+    } catch {
+      this.batchMessage.set('A geração foi interrompida. Os pedidos já enviados continuam na fila; você pode retomar depois.');
+    } finally {
+      if (!this.destroyRef.destroyed) this.generatingAll.set(false);
+    }
+  }
+
+  private async waitForBatch(target: 'slot' | 'finish'): Promise<boolean> {
+    let waitingSeconds = 0;
+    while (!this.destroyRef.destroyed) {
+      await new Promise<void>((resolve) => setTimeout(resolve, 5_000));
+      if (this.destroyRef.destroyed) return false;
+      await this.audio.refresh();
+      const active = this.responses()
+        .map((response) => this.audio.entries()[response.id]?.state ?? '')
+        .filter((state) => ['waiting', 'pending', 'processing'].includes(state));
+      if (active.length > 0 && active.every((state) => state === 'waiting')) waitingSeconds += 5;
+      else waitingSeconds = 0;
+
+      if (target === 'slot' && active.length < 10) return true;
+      if (target === 'finish' && active.length === 0) return true;
+      if (waitingSeconds >= 40) {
+        this.batchMessage.set('O agente de áudio parece estar desligado. Inicie os serviços no computador e toque em “Retomar geração”.');
+        return false;
+      }
+    }
+    return false;
   }
 
   protected async deleteResponse(response: ResponseCard): Promise<void> {
