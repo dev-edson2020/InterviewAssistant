@@ -4,7 +4,7 @@ from pathlib import Path
 from unittest.mock import AsyncMock, Mock, patch
 from uuid import uuid4
 
-from agent import RequestError, Settings, Supabase, mp3_duration, process, ssml, work, prepare_text, edge_render_with_retry
+from agent import RequestError, Settings, Supabase, mp3_duration, process, ssml, work, prepare_text, edge_render, edge_render_with_retry
 import aiohttp
 
 
@@ -185,6 +185,47 @@ class AgentTest(unittest.TestCase):
 
 
 class EdgeRetryTest(unittest.IsolatedAsyncioTestCase):
+    async def test_incomplete_stream_is_not_accepted_as_valid_audio(self):
+        class InterruptedSpeech:
+            def __init__(self, *args, **kwargs):
+                self.state = {'cumulative_audio_bytes': 0, 'chunk_audio_bytes': len(FRAME * 4)}
+
+            async def stream(self):
+                yield {'type': 'audio', 'data': FRAME * 4}
+
+        with patch('agent.edge_tts.Communicate', InterruptedSpeech):
+            with self.assertRaises(ConnectionError):
+                await edge_render('Uma resposta longa.', SETTINGS.voice, SETTINGS.speed)
+
+    async def test_complete_stream_returns_all_audio(self):
+        class CompletedSpeech:
+            def __init__(self, *args, **kwargs):
+                self.state = {'cumulative_audio_bytes': 0, 'chunk_audio_bytes': 0}
+
+            async def stream(self):
+                yield {'type': 'audio', 'data': FRAME * 4}
+                self.state['cumulative_audio_bytes'] = len(FRAME * 4)
+
+        with patch('agent.edge_tts.Communicate', CompletedSpeech):
+            self.assertEqual(await edge_render('Texto completo.', SETTINGS.voice, SETTINGS.speed), FRAME * 4)
+
+    @patch('agent.time.sleep')
+    @patch('agent.asyncio.sleep', new_callable=AsyncMock)
+    def test_incomplete_stream_never_uploads_or_finishes(self, _sleep, _sync_sleep):
+        class InterruptedSpeech:
+            def __init__(self, *args, **kwargs):
+                self.state = {'cumulative_audio_bytes': 0, 'chunk_audio_bytes': len(FRAME * 4)}
+
+            async def stream(self):
+                yield {'type': 'audio', 'data': FRAME * 4}
+
+        cloud = Mock()
+        with patch('agent.edge_tts.Communicate', InterruptedSpeech):
+            process(cloud, JOB, SETTINGS)
+        cloud.upload.assert_not_called()
+        cloud.rpc.assert_called_once_with('fail', {'p_job': 'job', 'p_claim': 'claim',
+                                                   'p_error': 'processing_failed', 'p_retry': True})
+
     @patch('agent.asyncio.sleep', new_callable=AsyncMock)
     @patch('agent.edge_render', new_callable=AsyncMock)
     async def test_reconnect_uses_same_voice_and_discards_failed_attempt(self, render, sleep):

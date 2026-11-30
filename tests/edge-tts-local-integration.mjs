@@ -76,7 +76,7 @@ assert.ok((await anonymous.storage.from('interview-audios').createSignedUrl(clai
 
 // A second job follows the real Python agent path, including real Edge synthesis.
 const generatedResponse = checked(await one.client.from('responses').insert({
-  preparation_id: preparation.id, title: 'Geração real', content: 'Esta é uma resposta curta para testar a geração de áudio.', category: 'Geral',
+  preparation_id: preparation.id, title: 'Geração real', content: 'Sou desenvolvedor e gosto de resolver problemas em equipe. Tenho experiência com aplicações web e bancos de dados. '.repeat(5), category: 'Geral',
 }).select('id').single());
 const generatedId = randomUUID();
 checked(await one.client.rpc('interview_audio_enqueue', { p_response: generatedResponse.id, p_job: generatedId, p_replace: false }));
@@ -94,7 +94,7 @@ const generated = checked(await one.client.from('interview_audio_jobs').select('
   .eq('id', generatedId).single());
 assert.equal(generated.status, 'ready', workerOutput);
 assert.equal(generated.voice, saved.edge_voice);
-assert.ok(Number(generated.duration_seconds) > 0);
+assert.ok(Number(generated.duration_seconds) > 10, 'A resposta longa não deve resultar em um áudio curto.');
 const generatedUrl = checked(await one.client.storage.from('interview-audios').createSignedUrl(generated.storage_path, 60));
 const generatedAudio = await fetch(generatedUrl.signedUrl);
 assert.equal(generatedAudio.status, 200);

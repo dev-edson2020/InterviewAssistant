@@ -288,11 +288,17 @@ async def edge_render(content, voice, speed, *, force_ipv4=False):
     rate = f'{round((speed - 1) * 100):+d}%'
     audio = bytearray()
     connector = aiohttp.TCPConnector(family=socket.AF_INET) if force_ipv4 else None
-    async for part in edge_tts.Communicate(prepare_text(content), voice, rate=rate, pitch='-1Hz', connector=connector).stream():
+    speech = edge_tts.Communicate(prepare_text(content), voice, rate=rate, pitch='-1Hz', connector=connector)
+    async for part in speech.stream():
         if part['type'] == 'audio':
             audio.extend(part['data'])
             if len(audio) > MAX_BYTES:
                 raise ValueError('Áudio excede o limite permitido.')
+    # edge-tts 7.3.1 can return after an early WebSocket close as long as it
+    # received some audio. Its completed-byte counter advances only on turn.end.
+    # A valid sequence of MP3 frames alone cannot prove the speech is complete.
+    if speech.state.get('cumulative_audio_bytes') != len(audio) or speech.state.get('chunk_audio_bytes') != 0:
+        raise ConnectionError('Síntese interrompida antes da conclusão.')
     return bytes(audio)
 
 

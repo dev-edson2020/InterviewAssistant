@@ -9,6 +9,22 @@ import { ResponseEditor } from '../response-editor/response-editor';
 import { Router } from '@angular/router';
 
 describe('reprodução nos cards', () => {
+  it('atualiza a duração do card quando a biblioteca recebe o áudio concluído', async () => {
+    const response = { id: 'one', title: 'Resposta', answer: 'Texto', category: 'Geral', icon: 'code', audioAvailable: false };
+    const entries = signal({ one: { storage_path: 'one.mp3', state: 'ready', duration_seconds: 0.72 } });
+    TestBed.configureTestingModule({ providers: [provideRouter([{ path: 'preparations/:preparationId/responses', component: ResponseList }]), {
+      provide: InterviewDataService, useValue: { isDemo: () => false, getResponses: () => [response],
+        loadPreparation: async () => ({ id: 'p', title: 'Preparação' }), loadResponses: async () => {} },
+    }] });
+    TestBed.overrideComponent(ResponseList, { set: { providers: [{ provide: AudioLibrary, useValue: { entries, open: () => {}, error: signal(''), loading: signal(false) } }] } });
+    const harness = await RouterTestingHarness.create('/preparations/p/responses');
+    await harness.fixture.whenStable(); harness.detectChanges();
+    expect(harness.routeNativeElement!.querySelector('.response-card__time')?.textContent?.trim()).toBe('0:00');
+    entries.set({ one: { storage_path: 'new.mp3', state: 'ready', duration_seconds: 45.96 } });
+    harness.detectChanges();
+    expect(harness.routeNativeElement!.querySelector('.response-card__time')?.textContent?.trim()).toBe('0:45');
+  });
+
   it('reproduz, pausa e troca de resposta usando um único elemento de mídia', async () => {
     const responses = [
       { id: 'one', title: 'Primeira', answer: 'Texto', category: 'Geral', icon: 'code', audioAvailable: false },
