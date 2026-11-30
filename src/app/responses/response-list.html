@@ -32,8 +32,6 @@
       </div>
       @if (batchMessage()) { <p class="audio-batch__message" role="status" aria-live="polite">{{ batchMessage() }}</p> }
     </section>
-  } @else if (!data.isDemo(preparationId()) && batchComplete()) {
-    <div class="audio-batch__complete" role="status"><span aria-hidden="true">✓</span> Áudios prontos · {{ batchDone() }}/{{ responses().length }}</div>
   }
 
   <section aria-label="Respostas desta preparação">
