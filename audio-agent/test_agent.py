@@ -103,6 +103,7 @@ class AgentTest(unittest.TestCase):
     def test_text_preparation_keeps_original_unchanged(self):
         original = 'Trabalho com C# e .NET.'
         self.assertEqual(prepare_text(original), 'Trabalho com C sharp e dot net.')
+        self.assertEqual(prepare_text('Trabalho com APIs REST e uma API externa.'), 'Trabalho com A P I REST e uma A P I externa.')
         self.assertEqual(original, 'Trabalho com C# e .NET.')
 
     @patch('agent.render', side_effect=TimeoutError())
