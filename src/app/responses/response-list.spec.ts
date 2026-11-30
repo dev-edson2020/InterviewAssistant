@@ -63,6 +63,37 @@ describe('reprodução nos cards', () => {
     vi.restoreAllMocks();
   }, 15000);
 
+  it('gera em lote somente os cards sem áudio pronto e atualiza o progresso', async () => {
+    const responses = [
+      { id: 'ready', title: 'Já pronto', answer: 'Texto', category: 'Geral', icon: 'code', audioAvailable: false },
+      { id: 'missing', title: 'Sem áudio', answer: 'Texto', category: 'Geral', icon: 'code', audioAvailable: false },
+    ];
+    const entries = signal({ ready: { response_id: 'ready', storage_path: 'ready.mp3', state: 'ready', duration_seconds: 12 } });
+    const enqueue = vi.fn(async (id: string) => {
+      entries.update((current) => ({ ...current, [id]: { response_id: id, storage_path: id + '.mp3', state: 'ready', duration_seconds: 10 } }));
+    });
+    const audio = { entries, open: () => {}, error: signal(''), loading: signal(false), refresh: vi.fn(async () => {}),
+      enqueue, url: vi.fn() };
+    TestBed.configureTestingModule({ providers: [provideRouter([
+      { path: 'preparations/:preparationId/responses', component: ResponseList },
+    ]), {
+      provide: InterviewDataService, useValue: { isDemo: () => false, getResponses: () => responses,
+        loadPreparation: async () => ({ id: 'p', title: 'Preparação' }), loadResponses: async () => {} },
+    }] });
+    TestBed.overrideComponent(ResponseList, { set: { providers: [{ provide: AudioLibrary, useValue: audio }] } });
+    const harness = await RouterTestingHarness.create('/preparations/p/responses');
+    await harness.fixture.whenStable();
+    harness.detectChanges();
+    const button = harness.routeNativeElement!.querySelector<HTMLButtonElement>('.audio-batch__button')!;
+    expect(button.textContent).toContain('Gerar todos os áudios');
+    button.click();
+    await harness.fixture.whenStable();
+    harness.detectChanges();
+    expect(enqueue).toHaveBeenCalledTimes(1);
+    expect(enqueue).toHaveBeenCalledWith('missing', false);
+    expect(harness.routeNativeElement!.querySelector('.audio-batch__message')?.textContent).toContain('Todos os áudios');
+  });
+
   it('não oferece geração repetida enquanto aguarda o agente', async () => {
     const entries = signal({ one: { storage_path: null, state: 'waiting', duration_seconds: null } });
     const responses = [{ id: 'one', title: 'Teste final', answer: 'Texto', category: 'Geral', icon: 'code', audioAvailable: false }];
