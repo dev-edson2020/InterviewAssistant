@@ -196,6 +196,7 @@ export class ResponseList {
     this.generatingAll.set(true);
     this.batchMessage.set('Conferindo os áudios desta preparação…');
     let requestErrors = 0;
+    let queueFullSeconds = 0;
     try {
       await this.audio.refresh();
       for (const response of this.responses()) {
@@ -215,11 +216,17 @@ export class ResponseList {
           }
           try {
             await this.audio.enqueue(response.id, !!entry?.storage_path);
+            queueFullSeconds = 0;
             this.batchMessage.set('Pedidos enviados. ' + this.batchDone() + ' de ' + this.responses().length + ' áudios prontos.');
             break;
           } catch (error) {
             const message = error instanceof Error ? error.message : '';
             if (message.includes('fila está cheia')) {
+              queueFullSeconds += 5;
+              if (queueFullSeconds >= 40) {
+                this.batchMessage.set('A fila de áudio continua ocupada por outra preparação. Aguarde e toque em “Retomar geração”.');
+                return;
+              }
               this.batchMessage.set('Aguardando espaço na fila de áudio…');
               if (!await this.waitForBatch('slot')) return;
               entry = this.audio.entries()[response.id];
@@ -253,6 +260,7 @@ export class ResponseList {
   }
 
   private async waitForBatch(target: 'slot' | 'finish'): Promise<boolean> {
+    if (target === 'finish' && this.batchActive() === 0) return true;
     let waitingSeconds = 0;
     while (!this.destroyRef.destroyed) {
       await new Promise<void>((resolve) => setTimeout(resolve, 5_000));
