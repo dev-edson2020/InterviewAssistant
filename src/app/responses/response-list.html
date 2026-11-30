@@ -17,6 +17,29 @@
 
   <app-notice [message]="notice()" [kind]="noticeKind()" (dismissed)="notice.set('')" />
 
+  @if (!data.isDemo(preparationId()) && responses().length > 0) {
+    <section class="audio-batch" aria-label="Geração de áudios">
+      <div class="audio-batch__heading">
+        <div>
+          <h2>Áudios desta preparação</h2>
+          <p>{{ batchDone() }} de {{ responses().length }} prontos · {{ batchActive() }} na fila@if (batchFailed() > 0) { · {{ batchFailed() }} com falha }</p>
+        </div>
+        <span class="audio-batch__count">{{ batchDone() }}/{{ responses().length }}</span>
+      </div>
+      <progress class="audio-batch__progress" [value]="batchDone()" [max]="responses().length" aria-label="Progresso da geração de áudios"></progress>
+      <button class="button button--secondary audio-batch__button" type="button"
+        [disabled]="generatingAll() || batchComplete()"
+        (click)="generateAll()">
+        @if (generatingAll()) { Gerando áudios… }
+        @else if (batchComplete()) { Todos os áudios estão prontos }
+        @else if (batchDone() > 0 || batchActive() > 0 || batchFailed() > 0) { Retomar geração }
+        @else { Gerar todos os áudios }
+      </button>
+      @if (batchMessage()) { <p class="audio-batch__message" role="status" aria-live="polite">{{ batchMessage() }}</p> }
+      <p class="audio-batch__hint">O agente de áudio precisa estar iniciado no computador. Se a geração parar, você pode retomá-la sem repetir os áudios concluídos.</p>
+    </section>
+  }
+
   <section aria-label="Respostas desta preparação">
     <audio #media preload="none" (play)="playing.set(true)" (pause)="playing.set(false)" (timeupdate)="updatePlayback()" (loadedmetadata)="updatePlayback()" (ended)="stopPlayback()" (error)="playbackError.set('Falha ao carregar o áudio. Toque para tentar novamente.')"></audio>
     @if (playbackError()) { <p class="status-message status-message--error" role="alert">{{ playbackError() }}</p> }
