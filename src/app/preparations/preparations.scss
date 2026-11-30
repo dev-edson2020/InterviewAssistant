@@ -46,7 +46,7 @@
   grid-auto-rows: 1fr;
   gap: tokens.$space-3;
 }
-.preparation-item { position: relative; display: flex; min-inline-size: 0; flex-direction: column; user-select: none; -webkit-user-select: none; }
+.preparation-item { position: relative; display: flex; min-inline-size: 0; aspect-ratio: 1 / 1; flex-direction: column; user-select: none; -webkit-user-select: none; }
 .preparation-item.is-organizing .preparation-card { outline: 2px dashed tokens.$color-primary; outline-offset: -4px; }
 .preparation-item__menu { position: absolute; inset-block-start: 0; inset-inline-end: 0; z-index: 2; }
 .preparation-item__menu summary { display: grid; place-items: center; inline-size: 48px; block-size: 48px; list-style: none; cursor: pointer; font-size: tokens.$font-size-2xl; }
@@ -91,16 +91,18 @@
   display: flex;
   flex: 1;
   min-inline-size: 0;
-  min-block-size: tokens.$preparation-card-min-height;
+  min-block-size: 0;
+  block-size: 100%;
+  aspect-ratio: 1 / 1;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: tokens.$space-3;
-  padding: tokens.$space-5 tokens.$space-4;
+  gap: tokens.$space-2;
+  padding: tokens.$space-3 tokens.$space-2;
   overflow: hidden;
   border-radius: tokens.$radius-lg;
   box-shadow: none;
-  color: tokens.$color-white;
+  color: tokens.$color-text;
   text-align: center;
   text-decoration: none;
   transition: border-color tokens.$duration-fast tokens.$ease-standard,
@@ -114,8 +116,8 @@
 
   &__icon {
     display: grid;
-    inline-size: tokens.$preparation-icon-size;
-    block-size: tokens.$preparation-icon-size;
+    inline-size: 40px;
+    block-size: 40px;
     flex: none;
     place-items: center;
     border: 0;
@@ -130,10 +132,10 @@
   &__brand-pair svg { inline-size: tokens.$icon-size-lg; block-size: tokens.$icon-size-lg; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: tokens.$icon-stroke; }
   &__brand-pair svg:last-child { color: #{map.get(tokens.$preparation-category-colors, 'angular')}; }
 
-  &__title { display: block; min-inline-size: 0; color: tokens.$color-white; font-size: tokens.$font-size-md; font-weight: 700; line-height: tokens.$line-height-tight; overflow-wrap: anywhere; text-wrap: balance; }
+  &__title { display: block; min-inline-size: 0; color: tokens.$color-text; font-size: tokens.$font-size-sm; font-weight: 700; line-height: tokens.$line-height-tight; overflow-wrap: anywhere; text-wrap: balance; }
 
   &__count {
-    padding: tokens.$space-1 tokens.$space-3;
+    padding: 3px tokens.$space-2;
     border: tokens.$border-width solid rgba(tokens.$color-white, tokens.$opacity-surface);
     border-radius: tokens.$radius-pill;
     background: rgba(tokens.$color-white, tokens.$opacity-subtle);
