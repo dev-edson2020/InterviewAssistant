@@ -281,7 +281,10 @@ def mp3_duration(data):
 def prepare_text(content):
     # Replacements affect only synthesis, never the saved answer.
     text = re.sub(r'(?<!\w)C#(?!\w)', 'C sharp', content)
-    return re.sub(r'(?<!\w)\.NET\b', 'dot net', text, flags=re.IGNORECASE)
+    text = re.sub(r'(?<!\w)\.NET\b', 'dot net', text, flags=re.IGNORECASE)
+    # Spell the acronym letter by letter so Brazilian Portuguese TTS does not
+    # pronounce "APIs" as the common word "ápis".
+    return re.sub(r'\bAPIs?\b', 'A P I', text, flags=re.IGNORECASE)
 
 
 async def edge_render(content, voice, speed, *, force_ipv4=False):
