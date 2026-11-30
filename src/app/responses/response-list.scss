@@ -10,6 +10,22 @@
   &__actions svg { inline-size: tokens.$icon-size-md; stroke: currentColor; stroke-linecap: round; stroke-width: tokens.$icon-stroke; }
   &__demo-note { margin-block-start: tokens.$space-4; font-size: tokens.$font-size-sm; color: tokens.$color-text-secondary; }
 }
+.audio-batch {
+  display: grid;
+  gap: tokens.$space-2;
+  margin-block: 0 tokens.$space-4;
+  padding: tokens.$space-3;
+  border: tokens.$border-width solid tokens.$color-border;
+  border-radius: tokens.$radius-md;
+  background: tokens.$color-surface;
+  &__heading { display: flex; align-items: center; justify-content: space-between; gap: tokens.$space-3; }
+  &__heading h2 { font-size: tokens.$font-size-md; font-weight: 700; }
+  &__heading p, &__hint, &__message { color: tokens.$color-text-secondary; font-size: tokens.$font-size-xs; line-height: tokens.$line-height-normal; }
+  &__count { flex: none; color: tokens.$color-text; font-size: tokens.$font-size-sm; font-weight: 700; font-variant-numeric: tabular-nums; }
+  &__progress { inline-size: 100%; block-size: 7px; accent-color: tokens.$color-primary; }
+  &__button { inline-size: 100%; min-block-size: 46px; }
+  &__message { color: tokens.$color-text; }
+}
 .response-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: tokens.$space-3; }
 .response-card {
   position: relative; display: flex; min-inline-size: 0; block-size: 9rem; flex-direction: column; user-select: none; -webkit-user-select: none;
