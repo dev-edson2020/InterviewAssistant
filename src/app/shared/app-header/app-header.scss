@@ -13,13 +13,19 @@
 }
 
 .app-header {
+  position: relative;
+  isolation: isolate;
   block-size: tokens.$header-height;
-  background: tokens.$color-elevated;
-  border-block-end: tokens.$border-width solid tokens.$color-primary-border;
+  border-block-end: 1px solid rgba(tokens.$color-primary, 0.2);
+  background:
+    radial-gradient(ellipse at 88% 45%, rgba(#0878dc, 0.15), transparent 42%),
+    linear-gradient(105deg, #071321 0%, #0a1b2b 55%, #071321 100%);
 
   &__inner {
     @include mixins.content-container;
 
+    position: relative;
+    z-index: 2;
     display: flex;
     block-size: 100%;
     align-items: center;
@@ -29,29 +35,115 @@
       calc(tokens.$space-4 + env(safe-area-inset-right, tokens.$safe-area-fallback));
   }
 
-  &__brand { display: flex; align-items: center; min-inline-size: 0; gap: tokens.$space-3; }
-  &__mark { inline-size: 32px; block-size: 32px; flex: none; color: tokens.$color-primary; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-  &__brand-copy { display: grid; min-inline-size: 0; line-height: tokens.$line-height-tight; }
-  &__brand-copy strong { font-size: tokens.$font-size-md; }
-  &__brand-copy small { color: tokens.$color-text-muted; font-size: tokens.$font-size-xs; }
-
-  &__error {
-    margin: 0;
+  &__brand { display: flex; align-items: center; min-inline-size: 0; gap: 0; }
+  &__mark {
+    inline-size: 40px;
+    block-size: 40px;
+    flex: none;
+    color: tokens.$color-primary;
+    filter: drop-shadow(0 0 7px rgba(tokens.$color-primary, 0.42));
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  &__brand-copy {
+    display: grid;
+    min-inline-size: 0;
+    margin-inline-start: tokens.$space-3;
+    padding-inline-start: tokens.$space-3;
+    border-inline-start: 1px solid rgba(tokens.$color-primary, 0.36);
+    line-height: tokens.$line-height-tight;
+  }
+  &__brand-copy strong {
+    overflow: hidden;
+    color: #eaf7ff;
+    font-size: tokens.$font-size-md;
+    font-weight: 750;
+    letter-spacing: -0.02em;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  &__brand-copy small {
+    overflow: hidden;
+    margin-block-start: 3px;
+    color: #a9bfd0;
+    font-size: 10px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
-  &__account { position: relative; }
+  &__wave {
+    position: absolute;
+    z-index: 1;
+    inset-inline: 0;
+    inset-block-end: -1px;
+    display: block;
+    inline-size: 100%;
+    block-size: 30px;
+    overflow: visible;
+    pointer-events: none;
+  }
+  &__wave path { fill: none; stroke-linecap: round; }
+  &__wave-cyan {
+    stroke: rgba(tokens.$color-primary, 0.8);
+    stroke-width: 1.25;
+    filter: drop-shadow(0 0 4px rgba(tokens.$color-primary, 0.52));
+  }
+  &__wave-blue {
+    stroke: rgba(#0878dc, 0.62);
+    stroke-width: 1.4;
+  }
+
+  &__error { position: relative; z-index: 3; margin: 0; }
+
+  &__account { position: relative; z-index: 4; flex: none; }
   &__avatar {
-    display: grid; place-items: center; inline-size: 48px; block-size: 48px;
-    border: tokens.$border-width solid tokens.$color-primary-border; border-radius: tokens.$radius-pill;
-    background: tokens.$color-surface; color: tokens.$color-primary;
+    display: grid;
+    place-items: center;
+    inline-size: 46px;
+    block-size: 46px;
+    padding: 0;
+    border: 1px solid rgba(tokens.$color-primary, 0.78);
+    border-radius: tokens.$radius-pill;
+    background: linear-gradient(145deg, rgba(#0c2b42, 0.96), rgba(#071321, 0.96));
+    color: #eaf7ff;
+    box-shadow: 0 0 0 1px rgba(tokens.$color-primary, 0.12), 0 0 14px rgba(tokens.$color-primary, 0.22), inset 0 0 12px rgba(tokens.$color-primary, 0.08);
     &:focus-visible { @include mixins.focus-ring; }
-    svg { inline-size: tokens.$icon-size-md; stroke: currentColor; stroke-width: tokens.$icon-stroke; stroke-linecap: round; }
+    svg {
+      inline-size: 34px;
+      block-size: 34px;
+      overflow: visible;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
   }
   &__menu {
-    position: absolute; inset-block-start: calc(100% + tokens.$space-2); inset-inline-end: 0;
-    min-inline-size: 12rem; padding: tokens.$space-2; border: tokens.$border-width solid tokens.$color-border;
-    border-radius: tokens.$radius-md; background: tokens.$color-surface; box-shadow: tokens.$shadow-raised;
-    button, a { display: flex; align-items: center; inline-size: 100%; min-block-size: 48px; padding: tokens.$space-3; border: 0; border-radius: tokens.$radius-sm; background: transparent; color: tokens.$color-text; text-align: start; font: inherit; text-decoration: none; }
+    position: absolute;
+    inset-block-start: calc(100% + tokens.$space-2);
+    inset-inline-end: 0;
+    min-inline-size: 12rem;
+    padding: tokens.$space-2;
+    border: tokens.$border-width solid tokens.$color-border;
+    border-radius: tokens.$radius-md;
+    background: tokens.$color-surface;
+    box-shadow: tokens.$shadow-raised;
+    button, a {
+      display: flex;
+      align-items: center;
+      inline-size: 100%;
+      min-block-size: 48px;
+      padding: tokens.$space-3;
+      border: 0;
+      border-radius: tokens.$radius-sm;
+      background: transparent;
+      color: tokens.$color-text;
+      text-align: start;
+      font: inherit;
+      text-decoration: none;
+    }
     button:focus-visible, a:focus-visible { @include mixins.focus-ring; }
   }
 }
@@ -61,4 +153,12 @@
     padding-inline: calc(tokens.$space-8 + env(safe-area-inset-left, tokens.$safe-area-fallback))
       calc(tokens.$space-8 + env(safe-area-inset-right, tokens.$safe-area-fallback));
   }
+}
+
+@media (max-width: 380px) {
+  .app-header__mark { inline-size: 36px; block-size: 36px; }
+  .app-header__brand-copy { margin-inline-start: tokens.$space-2; padding-inline-start: tokens.$space-2; }
+  .app-header__brand-copy strong { font-size: tokens.$font-size-sm; }
+  .app-header__brand-copy small { font-size: 9px; }
+  .app-header__avatar { inline-size: 42px; block-size: 42px; }
 }
