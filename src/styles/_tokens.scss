@@ -2,26 +2,26 @@
 @use 'sass:map';
 
 // The single source of truth for the Interview Assistant visual system.
-$color-background: #080d19;
-$color-elevated: #151e2e;
-$color-surface: #151e2e;
+$color-background: #07111f;
+$color-elevated: #0d1b2b;
+$color-surface: #101f30;
 $color-card: $color-surface;
 $color-white: #ffffff;
 $color-black: #000000;
 $color-transparent: transparent;
-$color-primary: #643bff;
-$color-brand-violet: #7c3aed;
-$brand-gradient: $color-primary;
-$color-text: #e2e7f0;
-$color-text-secondary: #a9b4cc;
-$color-text-muted: #a9b4cc;
+$color-primary: #06b6d4;
+$color-brand-violet: #0e7490;
+$brand-gradient: linear-gradient(110deg, #0891b2 0%, #0284c7 100%);
+$color-text: #e7f2fb;
+$color-text-secondary: #a8bdcf;
+$color-text-muted: #91a8ba;
 $color-success: #22c55e;
 $color-error: #f43f5e;
 $color-on-primary: #ffffff;
-$color-border: rgba($color-white, 0.1);
-$color-primary-border: rgba($color-primary, 0.42);
-$color-primary-subtle: rgba($color-primary, 0.1);
-$color-primary-border-subtle: rgba($color-primary, 0.2);
+$color-border: rgba(148, 193, 215, 0.14);
+$color-primary-border: rgba($color-primary, 0.48);
+$color-primary-subtle: rgba($color-primary, 0.12);
+$color-primary-border-subtle: rgba($color-primary, 0.22);
 $color-overlay: rgba($color-background, 0.78);
 $color-atmosphere: $color-background;
 
