@@ -25,8 +25,7 @@ export const routes: Routes = [
   {
     path: '',
     pathMatch: 'full',
-    canActivate: [requireAuth],
-    loadComponent: () => import('./home/home').then((module) => module.Home),
+    redirectTo: 'preparations',
   },
   {
     path: 'preparations/lista/responses',
@@ -58,5 +57,5 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./responses/response-list').then((module) => module.ResponseList),
   },
-  { path: '**', redirectTo: '' },
+  { path: '**', redirectTo: 'preparations' },
 ];

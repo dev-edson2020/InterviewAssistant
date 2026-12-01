@@ -19,9 +19,9 @@ export class AppNavigation {
   private readonly data = inject(InterviewDataService);
   private owner: string | null = null;
   protected readonly currentPath = signal(this.router.url);
-  protected readonly responsesPath = computed(() => {
-    const id = this.active.id();
-    return id ? `/preparations/${encodeURIComponent(id)}/responses` : '';
+  protected readonly isPreparationsPath = computed(() => {
+    const path = this.currentPath();
+    return path === '/preparations' || path.startsWith('/preparations/');
   });
 
   constructor() {
