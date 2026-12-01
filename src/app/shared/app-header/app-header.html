@@ -1,13 +1,18 @@
 <header class="app-header" aria-label="Interview Assistant">
   <div class="app-header__inner">
     <div class="app-header__brand" aria-label="Interview Assistant">
-      <svg class="app-header__mark" viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect x="12" y="3" width="8" height="16" rx="4"/><path d="M8 15v2a8 8 0 0 0 16 0v-2M16 25v4m-5 0h10M4 13v7m24-7v7"/></svg>
+      <svg class="app-header__mark" viewBox="0 0 40 40" fill="none" aria-hidden="true"><rect x="15" y="3" width="10" height="22" rx="5"/><path d="M9 19v2a11 11 0 0 0 22 0v-2M20 32v5m-7 0h14M4 16v9m32-9v9M13 12h14M13 17h14"/></svg>
       <span class="app-header__brand-copy"><strong>Interview Assistant</strong><small>Prepare-se para sua próxima entrevista</small></span>
     </div>
     @if (auth.status() === 'signed-in') {
       <div class="app-header__account" (keydown.escape)="accountOpen.set(false)">
-        <button class="app-header__avatar" type="button" aria-label="Conta" [attr.aria-expanded]="accountOpen()" (click)="accountOpen.set(!accountOpen())">
-          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 21a8 8 0 0 0-16 0m8-10a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z" /></svg>
+        <button class="app-header__avatar" type="button" aria-label="Conta e configurações" [attr.aria-expanded]="accountOpen()" (click)="accountOpen.set(!accountOpen())">
+          <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+            <circle cx="21" cy="14" r="7"/>
+            <path d="M7 37c0-7.7 6.3-14 14-14s14 6.3 14 14"/>
+            <path d="m37 25 1.5 1.3 2-.2.9 1.8-.8 1.9 1 1.7-1.4 1.5-2-.2-1.3 1.5-1.9-.8-.6-1.9-1.9-.7v-1.9l1.6-1.1.2-2 1.9-.5 1.3 1.3Z"/>
+            <circle cx="38" cy="31" r="2"/>
+          </svg>
         </button>
         @if (accountOpen()) {
           <div appOverlayHistory class="app-header__menu">
@@ -18,6 +23,10 @@
       </div>
     }
   </div>
+  <svg class="app-header__wave" viewBox="0 0 390 38" preserveAspectRatio="none" aria-hidden="true">
+    <path class="app-header__wave-cyan" d="M0 5 C72 48 116 36 184 20 S300 1 390 29"/>
+    <path class="app-header__wave-blue" d="M0 12 C82 49 134 31 207 24 S315 7 390 34"/>
+  </svg>
   @if (logoutError()) {
     <p class="status-message status-message--error app-header__error" role="alert">
       Não foi possível sair. Tente novamente.
