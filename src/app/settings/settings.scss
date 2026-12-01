@@ -14,3 +14,15 @@
   h2 { font-size: tokens.$font-size-lg; }
   p { color: tokens.$color-text-secondary; line-height: tokens.$line-height-normal; }
 }
+
+
+.settings__back { color: #67e8f9; text-decoration: none; }
+.settings h1 { padding: 16px 18px; border: 1px solid rgba(34,211,238,.17); border-radius: tokens.$radius-lg; background: linear-gradient(115deg, rgba(15,38,58,.94), rgba(10,22,38,.94)); }
+.settings__section {
+  border-color: rgba(34,211,238,.17);
+  background: linear-gradient(145deg, rgba(17,39,59,.96), rgba(10,24,40,.98));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.025), 0 8px 22px rgba(0,0,0,.16);
+}
+.settings__section h2 { color: #dff8ff; }
+.settings .field__control { border-color: rgba(34,211,238,.18); background: rgba(7,18,31,.9); }
+.settings .button--primary { background: linear-gradient(110deg,#0891b2,#0284c7); }
