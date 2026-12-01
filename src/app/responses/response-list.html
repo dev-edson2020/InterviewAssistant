@@ -114,6 +114,9 @@
       } @else {
         @if (audio.entries()[response.id]?.state === 'processing') { <span class="response-card__spinner" aria-hidden="true"></span> }
         <span class="response-card__status card__secondary">{{ data.isDemo(preparationId()) ? 'Ver resposta' : audio.loading() ? 'Consultando áudio…' : audio.error() ? 'Áudio indisponível' : audio.entries()[response.id]?.state === 'processing' || audio.entries()[response.id]?.state === 'pending' ? 'Gerando áudio' : audio.entries()[response.id]?.state === 'failed' ? 'Falha' : 'Sem áudio' }}</span>
+        <span class="response-card__audio" aria-hidden="true">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Z"/><path d="m10 8 6 4-6 4V8Z" fill="currentColor" stroke="none"/></svg>
+        </span>
       }
       </button>
       @if (!organizing()) {
