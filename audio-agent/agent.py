@@ -300,6 +300,7 @@ AUDIO_PRONUNCIATION_RULES = (
     (r"\bFront[-\s]?end\b", "Frânt end"),
     (r"\bPostgreSQL\b", "Póst-gres Quê Éle"),
     (r"\bMySQL\b", "Mai Ésse Quê Éle"),
+    (r"\bOracle\b", "Óracle"),
     (r"\bPostgres\b", "Póst-gres"),
     (r"\bMudBlazor\b", "Mâd Blêizor"),
     (r"\bTypeScript\b", "Táip Script"),
