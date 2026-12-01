@@ -7,8 +7,8 @@
   @include mixins.content-container;
   padding: tokens.$space-6 tokens.$app-content-horizontal-mobile calc(tokens.$space-10 + env(safe-area-inset-bottom, tokens.$safe-area-fallback));
 
-  &__hero { display: grid; grid-template-columns: minmax(48px, 1fr) auto minmax(48px, 1fr); align-items: center; gap: tokens.$space-3; margin-block-end: tokens.$space-6; }
-  &__hero-copy { display: grid; grid-column: 2; justify-items: center; gap: tokens.$space-2; text-align: center; }
+  &__hero { display: flex; align-items: center; justify-content: space-between; gap: tokens.$space-3; margin-block-end: tokens.$space-6; }
+  &__hero-copy { display: grid; justify-items: start; gap: tokens.$space-2; text-align: start; }
   &__eyebrow, &__hero-signal { display: none; }
 
   h1 {
@@ -21,8 +21,7 @@
   &__subtitle { color: tokens.$color-text-secondary; font-size: tokens.$font-size-sm; }
 
   &__create {
-    grid-column: 3;
-    justify-self: end;
+    flex: none;
     display: inline-flex;
     inline-size: 48px;
     min-inline-size: 48px;
