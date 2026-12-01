@@ -43,7 +43,7 @@ jobs:
           python-version: "3.12"
 
       - name: Install audio agent dependencies
-        run: python -m pip install -r audio-agent/requirements.txt
+        run: python -m pip install -r audio-agent/edge-tts-test-requirements.txt aiohttp
 
       - name: Run audio agent tests
         run: python -m unittest discover -s audio-agent -p "test_*.py"
