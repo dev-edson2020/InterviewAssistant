@@ -32,7 +32,7 @@ describe('AppNavigation', () => {
     });
   });
 
-  it('uses Preparações as the entry screen and keeps only Preparações and Ajustes in navigation', async () => {
+  it('uses Preparações as the entry screen and keeps it as the only bottom navigation item', async () => {
     const fixture = TestBed.createComponent(AppNavigation);
     const router = TestBed.inject(Router);
 
@@ -41,8 +41,9 @@ describe('AppNavigation', () => {
 
     expect(router.url).toBe('/preparations');
     const links = Array.from(fixture.nativeElement.querySelectorAll('nav a')) as HTMLAnchorElement[];
-    expect(links).toHaveLength(2);
-    expect(links.map(link => link.textContent.trim())).toEqual(['Preparações', 'Ajustes']);
+    expect(links).toHaveLength(1);
+    expect(links.map(link => link.textContent.trim())).toEqual(['Preparações']);
+    expect(fixture.nativeElement.querySelector('a[href="/configuracoes"]')).toBeNull();
     expect(fixture.nativeElement.querySelector('.app-navigation__unavailable')).toBeNull();
     expect(fixture.nativeElement.querySelector('a[href="/preparations"]').getAttribute('aria-current')).toBe('page');
   });
@@ -68,12 +69,13 @@ describe('AppNavigation', () => {
     expect(fixture.nativeElement.querySelector('a[href="/preparations"]').getAttribute('aria-current')).toBe('page');
   });
 
-  it('marks Ajustes as active on the settings screen', async () => {
+  it('keeps Ajustes out of the bottom navigation while the settings route is open', async () => {
     const fixture = TestBed.createComponent(AppNavigation);
     await TestBed.inject(Router).navigateByUrl('/configuracoes');
     fixture.detectChanges();
 
-    expect(fixture.nativeElement.querySelector('a[href="/configuracoes"]').getAttribute('aria-current')).toBe('page');
+    expect(fixture.nativeElement.querySelector('a[href="/configuracoes"]')).toBeNull();
+    expect(fixture.nativeElement.querySelectorAll('nav a')).toHaveLength(1);
     expect(fixture.nativeElement.querySelector('a[href="/preparations"]').getAttribute('aria-current')).toBeNull();
   });
 
