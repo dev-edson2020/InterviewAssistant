@@ -17,7 +17,7 @@ describe('CardAppearance', () => {
     fixture.detectChanges();
     expect(element.querySelectorAll('.appearance__category').length).toBe(8);
     expect(element.querySelectorAll('.appearance__icons button').length).toBe(CARD_ICONS.length);
-    const selectedMask = element.querySelector<HTMLElement>('.appearance__selection app-card-icon span')!.style.maskImage;
+    const selectedMask = element.querySelector<HTMLElement>('.appearance__toggle-summary app-card-icon span')!.style.maskImage;
     expect(selectedMask).toContain('data:image/svg+xml');
     expect(element.querySelector<HTMLElement>('.appearance__icons button[aria-pressed=true] app-card-icon span')!.style.maskImage).toBe(selectedMask);
     expect(element.querySelector('input[type=search]')).toBeNull();
