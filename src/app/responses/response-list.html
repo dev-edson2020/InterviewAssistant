@@ -110,8 +110,9 @@
       <h2 id="response-menu-title">{{ response.title }}</h2>
       <a [href]="'/preparations/' + preparationId() + '/responses/' + response.id + '/edit'" (click)="editResponse($event, response.id)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 20 4-1 11-11-3-3L5 16l-1 4Zm10-13 3 3" /></svg> Editar resposta</a>
       <button type="button" (click)="menu.set(null); viewing.set(response)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12s3-6 9-6 9 6 9 6-3 6-9 6-9-6-9-6Zm9 3a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z" /></svg> Visualizar resposta</button>
-      @if (!data.isDemo(preparationId()) && !audio.loading() && !audio.error() && (!audio.entries()[response.id] || audio.entries()[response.id]?.state === 'failed')) {
-        <button type="button" [disabled]="generatingId() !== null" (click)="menu.set(null); generate(response)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h3l5 4V6l-5 4H4Zm12-2a6 6 0 0 1 0 8m2-11a10 10 0 0 1 0 14" /></svg> {{ generatingId() === response.id ? 'Solicitando…' : audio.entries()[response.id]?.state === 'failed' ? 'Tentar novamente' : 'Gerar áudio' }}</button>
+      @if (!data.isDemo(preparationId()) && !audio.loading() && !audio.error() &&
+          (!audio.entries()[response.id] || ['failed', 'ready'].includes(audio.entries()[response.id]?.state ?? ''))) {
+        <button type="button" [disabled]="generatingId() !== null" (click)="menu.set(null); generate(response)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h3l5 4V6l-5 4H4Zm12-2a6 6 0 0 1 0 8m2-11a10 10 0 0 1 0 14" /></svg> {{ generatingId() === response.id ? 'Solicitando…' : audio.entries()[response.id]?.state === 'ready' ? 'Regenerar áudio' : audio.entries()[response.id]?.state === 'failed' ? 'Tentar novamente' : 'Gerar áudio' }}</button>
       }
       @if (!data.isDemo(preparationId())) { <button class="destructive" type="button" (click)="menu.set(null); deleteError.set(''); deleting.set(response)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m-9 0 1 13h10l1-13M10 10v7m4-7v7" /></svg> Excluir resposta</button> }
       <button type="button" (click)="menu.set(null)">Cancelar</button>
