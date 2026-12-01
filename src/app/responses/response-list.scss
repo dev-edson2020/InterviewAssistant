@@ -6,6 +6,8 @@
   padding: tokens.$space-4 tokens.$app-content-horizontal-mobile calc(96px + env(safe-area-inset-bottom, 0px));
   &__header { display: flex; align-items: center; justify-content: space-between; gap: tokens.$space-3; margin-block-end: tokens.$space-4; }
   &__heading { display: grid; min-inline-size: 0; gap: tokens.$space-1; }
+  &__back { inline-size: fit-content; color: tokens.$color-text-secondary; font-size: tokens.$font-size-xs; text-decoration: none; }
+  &__back:focus-visible { @include mixins.focus-ring; }
   &__heading small { color: tokens.$color-text-secondary; font-size: tokens.$font-size-xs; }
   &__header h1 { overflow-wrap: anywhere; font-size: tokens.$font-size-xl; line-height: tokens.$line-height-tight; }
   &__actions .button { inline-size: 48px; min-inline-size: 48px; min-block-size: 48px; padding: 0; }
