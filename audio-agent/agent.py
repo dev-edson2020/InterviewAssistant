@@ -278,14 +278,51 @@ def mp3_duration(data):
     return round(seconds, 3)
 
 
+def _spell_api(match):
+    # Keep the plural ending audible without letting Edge TTS read "APIs" as "ápis".
+    return "A, Pê, Is" if match.group(0).casefold() == "apis" else "A, Pê, I"
+
+
+# Portuguese aliases are used only in the text sent to Edge TTS.
+# Keep this list ordered from the most specific expression to the most general.
+AUDIO_PRONUNCIATION_RULES = (
+    (r"\bSQL\s+Server\b", "Ésse, Quê, Éle Sérver"),
+    (r"\bPostgreSQL\b", "Póst-gres Quê Éle"),
+    (r"\bPostgres\b", "Póst-gres"),
+    (r"\bMudBlazor\b", "Mâd Blêizor"),
+    (r"\bSpring\s+Boot\b", "Spríng Bút"),
+    (r"\bTypeScript\b", "Táip Script"),
+    (r"\bSignalR\b", "Sígnal Ár"),
+    (r"\bRabbitMQ\b", "Rábit Êm Quíu"),
+    (r"\bKeycloak\b", "Ki Clôuk"),
+    (r"\bFlyway\b", "Flái Uêi"),
+    (r"\bDocker\b", "Dóquer"),
+    (r"\bBlazor\b", "Blêizor"),
+    (r"\bAngular\b", "Ângular"),
+    (r"\bKubernetes\b", "Kubernétis"),
+    (r"\bKafka\b", "Cáfka"),
+    (r"\bSaaS\b", "Sáss"),
+    (r"\bAzure\b", "Ájur"),
+    (r"\bREST\b", "Rést"),
+    (r"\bHTTPS\b", "Agá, Tê, Tê, Pê, Ésse"),
+    (r"\bHTTP\b", "Agá, Tê, Tê, Pê"),
+    (r"\bJWT\b", "Jota, Dáblio, Tê"),
+    (r"\bJSON\b", "Jêisson"),
+    (r"\bURL\b", "U, Érre, Éle"),
+    (r"\bRFID\b", "Érre, Éfe, I, Dê"),
+    (r"\bERP\b", "Ê, Érre, Pê"),
+    (r"\bSQL\b", "Ésse, Quê, Éle"),
+)
+
+
 def prepare_text(content):
-    # Replacements affect only synthesis, never the saved answer.
+    """Prepare a speech-only copy; never modify the answer stored in Supabase."""
     text = re.sub(r'(?<!\w)C#(?!\w)', 'C sharp', content)
     text = re.sub(r'(?<!\w)\.NET\b', 'dot net', text, flags=re.IGNORECASE)
-    # Spell the acronym letter by letter so Brazilian Portuguese TTS does not
-    # pronounce "APIs" as the common word "ápis".
-    return re.sub(r'\bAPIs?\b', 'A P I', text, flags=re.IGNORECASE)
-
+    text = re.sub(r'\bAPIs?\b', _spell_api, text, flags=re.IGNORECASE)
+    for pattern, alias in AUDIO_PRONUNCIATION_RULES:
+        text = re.sub(pattern, alias, text, flags=re.IGNORECASE)
+    return text
 
 async def edge_render(content, voice, speed, *, force_ipv4=False):
     rate = f'{round((speed - 1) * 100):+d}%'
