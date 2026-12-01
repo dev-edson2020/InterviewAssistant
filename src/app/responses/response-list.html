@@ -17,17 +17,18 @@
 
   <app-notice [message]="notice()" [kind]="noticeKind()" (dismissed)="notice.set('')" />
 
-  @if (!data.isDemo(preparationId()) && responses().length > 0 && !batchComplete()) {
+  @if (!data.isDemo(preparationId()) && responses().length > 0) {
     <section class="audio-batch" aria-label="Geração de áudios">
       <div class="audio-batch__progress-track">
         <progress [value]="batchDone()" [max]="responses().length" aria-label="Progresso dos áudios"></progress>
       </div>
       <div class="audio-batch__row">
         <span class="audio-batch__status">{{ batchDone() }}/{{ responses().length }} áudios@if (batchActive() > 0) { · {{ batchActive() }} na fila }@if (batchFailed() > 0) { · {{ batchFailed() }} com falha }</span>
-        <button class="audio-batch__action" type="button" [disabled]="generatingAll()" (click)="generateAll()">
+        <button class="audio-batch__action audio-batch__button" type="button" [disabled]="generatingAll()" (click)="generateAll()">
           @if (generatingAll()) { Gerando… }
-          @else if (batchDone() > 0 || batchActive() > 0 || batchFailed() > 0) { Retomar }
-          @else { Gerar todos }
+          @else if (batchComplete()) { Regenerar todos os áudios }
+          @else if (batchActive() > 0 || batchFailed() > 0) { Retomar geração }
+          @else { Gerar todos os áudios }
         </button>
       </div>
       @if (batchMessage()) { <p class="audio-batch__message" role="status" aria-live="polite">{{ batchMessage() }}</p> }
