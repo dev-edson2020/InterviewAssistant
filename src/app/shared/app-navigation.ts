@@ -1,7 +1,9 @@
-import { Component, DestroyRef, effect, inject, signal } from '@angular/core';
+import { Component, computed, DestroyRef, effect, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../core/auth/auth.service';
+import { ActivePreparation } from '../core/services/active-preparation.service';
+import { InterviewDataService } from '../core/services/interview-data.service';
 
 @Component({
   selector: 'app-navigation',
@@ -13,21 +15,34 @@ export class AppNavigation {
   protected readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   private readonly destroy = inject(DestroyRef);
+  private readonly active = inject(ActivePreparation);
+  private readonly data = inject(InterviewDataService);
+  private owner: string | null = null;
   protected readonly currentPath = signal(this.router.url);
-  protected readonly responsesPath = signal('');
+  protected readonly responsesPath = computed(() => {
+    const id = this.active.id();
+    return id ? `/preparations/${encodeURIComponent(id)}/responses` : '';
+  });
 
   constructor() {
     this.updatePath(this.router.url);
     this.router.events.pipe(takeUntilDestroyed(this.destroy)).subscribe(event => {
       if (event instanceof NavigationEnd) this.updatePath(event.urlAfterRedirects);
     });
-    effect(() => { if (this.auth.status() === 'signed-out') this.responsesPath.set(''); });
+    effect(() => {
+      const owner = this.data.audioOwner();
+      if ((this.owner && owner !== this.owner) || this.auth.status() === 'signed-out') this.active.clear();
+      this.owner = owner;
+    });
   }
 
   private updatePath(url: string): void {
     const path = url.split(/[?#]/, 1)[0];
     this.currentPath.set(path);
     const match = path.match(/^\/preparations\/([^/]+)\/responses(?:\/|$)/);
-    if (match) this.responsesPath.set(`/preparations/${match[1]}/responses`);
+    if (match && path !== '/preparations/lista/responses') {
+      try { this.active.select(decodeURIComponent(match[1])); }
+      catch { this.active.clear(); }
+    }
   }
 }

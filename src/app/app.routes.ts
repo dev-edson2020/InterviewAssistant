@@ -26,6 +26,19 @@ export const routes: Routes = [
     path: '',
     pathMatch: 'full',
     canActivate: [requireAuth],
+    loadComponent: () => import('./home/home').then((module) => module.Home),
+  },
+  {
+    path: 'preparations',
+    pathMatch: 'full',
+    redirectTo: 'preparations/lista/responses',
+  },
+  {
+    // Reserved literal: "lista" is not a valid database UUID or demo ID. Its shape
+    // is recognized by the existing session handling without changing AuthService.
+    path: 'preparations/lista/responses',
+    pathMatch: 'full',
+    canActivate: [requireAuth],
     loadComponent: () =>
       import('./preparations/preparations').then((module) => module.Preparations),
   },

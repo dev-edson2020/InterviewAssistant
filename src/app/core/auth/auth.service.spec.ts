@@ -177,5 +177,30 @@ describe('AuthService', () => {
     expect(service.navigationTarget('//example.test')).toBe('/');
     expect(service.navigationTarget('/auth/callback')).toBe('/');
     expect(service.navigationTarget('/preparations/angular/responses/java/edit')).toBe('/preparations/angular/responses/java/edit');
+    expect(service.navigationTarget('/preparations/lista/responses')).toBe('/preparations/lista/responses');
+  });
+
+  it('treats the reserved preparations list as private on account change and logout', async () => {
+    Object.defineProperty(TestBed.inject(Router), 'url', { value: '/preparations/lista/responses' });
+    await service.initialize();
+    emit('SIGNED_IN', session('A'));
+    navigate.mockClear();
+    emit('SIGNED_IN', session('B'));
+    expect(navigate).toHaveBeenCalledWith(['/login'], { replaceUrl: true });
+    navigate.mockClear();
+    await service.signOut();
+    expect(navigate).toHaveBeenCalledWith(['/login'], { queryParams: undefined, replaceUrl: true });
+  });
+
+  it('redirects an expired session and recovery session away from the preparations list', async () => {
+    Object.defineProperty(TestBed.inject(Router), 'url', { value: '/preparations/lista/responses' });
+    await service.initialize();
+    emit('SIGNED_IN', session('A', 2));
+    sdk.getSession.mockResolvedValue({ data: { session: null }, error: new Error('expired') });
+    await vi.advanceTimersByTimeAsync(2001);
+    expect(navigate).toHaveBeenCalledWith(['/login'], expect.objectContaining({ queryParams: { expirada: '1' } }));
+    navigate.mockClear();
+    emit('PASSWORD_RECOVERY', session('A'));
+    expect(navigate).toHaveBeenCalledWith(['/redefinir-senha'], { replaceUrl: true });
   });
 });

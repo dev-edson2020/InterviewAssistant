@@ -1,0 +1,74 @@
+@use '../../styles/mixins' as mixins;
+@use '../../styles/tokens' as tokens;
+
+:host::before {
+  content: ''; position: fixed; z-index: tokens.$layer-header;
+  inset-block-start: calc(tokens.$header-height + env(safe-area-inset-top, 0px) - 1px); inset-inline: 0;
+  block-size: 1px; pointer-events: none;
+  background: linear-gradient(90deg, transparent, tokens.$color-primary-border, tokens.$color-primary, tokens.$color-primary-border, transparent);
+  box-shadow: 0 1px 8px tokens.$color-primary-subtle;
+}
+.home {
+  width: 100%; max-inline-size: 560px; margin-inline: auto;
+  padding: tokens.$space-4 tokens.$app-content-horizontal-mobile calc(180px + env(safe-area-inset-bottom, 0px));
+  &__state { display: grid; gap: tokens.$space-4; padding: tokens.$space-8 tokens.$space-2; text-align: center; justify-items: center; }
+  &__state h1 { font-size: tokens.$font-size-lg; }
+}
+.home-preparation {
+  display: flex; min-inline-size: 0; min-block-size: 68px; align-items: center; gap: tokens.$space-3;
+  padding: tokens.$space-2 tokens.$space-3; border: 1px solid tokens.$color-primary-border; border-radius: tokens.$radius-md;
+  background: linear-gradient(110deg, tokens.$color-surface, tokens.$color-elevated);
+  box-shadow: tokens.$shadow-sm, inset 2px 0 0 tokens.$color-primary-subtle; color: tokens.$color-text; text-decoration: none;
+  &:focus-visible { @include mixins.focus-ring; }
+  &__icon { display: grid; flex: none; place-items: center; inline-size: 40px; block-size: 40px; border-radius: tokens.$radius-sm; background: tokens.$color-primary-subtle; color: tokens.$color-primary; }
+  &__icon app-card-icon { inline-size: 24px; block-size: 24px; }
+  &__copy { flex: 1; min-inline-size: 0; }
+  &__copy small { display: block; color: tokens.$color-text-secondary; font-size: tokens.$font-size-xs; }
+  &__copy h1 { font-size: tokens.$font-size-md; line-height: tokens.$line-height-tight; overflow-wrap: anywhere; }
+  &__arrow { font-size: tokens.$font-size-xl; color: tokens.$color-text-secondary; }
+}
+.home-audio, .home-responses { border: 1px solid tokens.$color-border; border-radius: tokens.$radius-md; background: tokens.$color-elevated; box-shadow: tokens.$shadow-sm; }
+.home-audio {
+  display: grid; gap: tokens.$space-2; margin-block-start: tokens.$space-3; padding: tokens.$space-3;
+  &__heading { display: flex; align-items: center; gap: tokens.$space-2; }
+  &__icon { display: grid; flex: none; place-items: center; inline-size: 32px; block-size: 32px; border-radius: tokens.$radius-sm; background: tokens.$color-primary-subtle; color: tokens.$color-primary; }
+  &__icon svg { inline-size: 24px; block-size: 24px; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  &__heading h2 { font-size: tokens.$font-size-sm; line-height: tokens.$line-height-tight; }
+  &__heading p, &__message { color: tokens.$color-text-secondary; font-size: tokens.$font-size-xs; line-height: tokens.$line-height-tight; }
+  &__metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: tokens.$space-1; border-radius: tokens.$radius-sm; background: tokens.$color-background; }
+  &__metrics div { display: grid; justify-items: center; gap: tokens.$space-1; min-inline-size: 0; font-size: tokens.$font-size-xs; }
+  &__metrics div + div { border-inline-start: 1px solid tokens.$color-border; }
+  &__metrics strong { font-size: tokens.$font-size-sm; }
+  &__metrics div > span { color: tokens.$color-text-secondary; }
+  &__metric-icon { color: tokens.$color-primary; }
+  &__metric-icon--success { color: tokens.$color-success; }
+  &__button { inline-size: 100%; min-block-size: 48px; background: tokens.$brand-gradient; }
+  &__message { min-block-size: 1em; text-align: center; }
+}
+.home-responses {
+  display: grid; gap: tokens.$space-2; margin-block-start: tokens.$space-3; padding: tokens.$space-2;
+  &__heading { display: flex; align-items: center; gap: tokens.$space-2; }
+  &__heading-icon { display: grid; place-items: center; inline-size: 32px; block-size: 32px; flex: none; color: tokens.$color-primary; }
+  &__heading-icon svg { inline-size: 24px; block-size: 24px; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  &__heading h2 { font-size: tokens.$font-size-sm; line-height: tokens.$line-height-tight; }
+  &__heading p { color: tokens.$color-text-secondary; font-size: tokens.$font-size-xs; line-height: tokens.$line-height-tight; }
+  &__list { display: grid; gap: tokens.$space-1; }
+  &__empty { padding: tokens.$space-3; color: tokens.$color-text-secondary; font-size: tokens.$font-size-sm; }
+  &__all { min-block-size: 48px; display: flex; justify-content: center; align-items: center; gap: tokens.$space-2; color: tokens.$color-primary; font-size: tokens.$font-size-sm; text-decoration: none; }
+  &__all:focus-visible { @include mixins.focus-ring; }
+}
+.home-response {
+  display: flex; min-inline-size: 0; min-block-size: 50px; align-items: center; gap: tokens.$space-1; padding-inline-start: tokens.$space-2;
+  border: 1px solid tokens.$color-border; border-radius: tokens.$radius-sm; background: tokens.$color-surface;
+  &__icon { display: grid; flex: none; place-items: center; inline-size: 32px; block-size: 32px; border-radius: tokens.$radius-sm; background: tokens.$color-primary-subtle; color: tokens.$color-primary; }
+  &__icon app-card-icon { inline-size: 22px; block-size: 22px; }
+  &__copy { display: grid; gap: tokens.$space-1; flex: 1; min-inline-size: 0; }
+  &__copy h3 { color: tokens.$color-text; font-size: tokens.$font-size-sm; line-height: tokens.$line-height-tight; overflow-wrap: anywhere; }
+  &__copy p { overflow: hidden; color: tokens.$color-text-secondary; font-size: tokens.$font-size-xs; line-height: tokens.$line-height-tight; text-overflow: ellipsis; white-space: nowrap; }
+  &__play, &__menu { display: grid; flex: none; place-items: center; inline-size: 48px; block-size: 48px; padding: 0; border: 0; background: transparent; color: tokens.$color-primary; cursor: pointer; }
+  &__menu { color: tokens.$color-text-secondary; font-size: tokens.$font-size-lg; }
+  &__play:focus-visible, &__menu:focus-visible { @include mixins.focus-ring; }
+  &__play svg { inline-size: 24px; block-size: 24px; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+}
+.home-dialog { max-block-size: 80dvh; overflow-y: auto; }
+.home-dialog p { white-space: pre-wrap; overflow-wrap: anywhere; }

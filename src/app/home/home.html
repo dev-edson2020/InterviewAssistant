@@ -1,0 +1,84 @@
+<main id="main-content" class="home" aria-label="Início">
+  @if (loading()) {
+    <p class="home__state" role="status">Carregando sua preparação…</p>
+  } @else if (error()) {
+    <div class="home__state"><p class="status-message status-message--error" role="alert">{{ error() }}</p><button class="button button--secondary" type="button" (click)="load()">Tentar novamente</button></div>
+  } @else if (current(); as preparation) {
+    <a class="home-preparation" routerLink="/preparations/lista/responses" aria-label="Escolher preparação">
+      <span class="home-preparation__icon" aria-hidden="true"><app-card-icon [icon]="preparation.icon" /></span>
+      <span class="home-preparation__copy"><small>Preparação ativa @if (data.isDemo(preparation.id)) { · Demonstração }</small><h1>{{ preparation.title }}</h1></span>
+      <span class="home-preparation__arrow" aria-hidden="true">›</span>
+    </a>
+
+    <section class="home-audio" aria-labelledby="home-audio-title">
+      <div class="home-audio__heading">
+        <span class="home-audio__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 13v-1a8 8 0 0 1 16 0v1M4 13h3v6H5a1 1 0 0 1-1-1v-5Zm16 0h-3v6h2a1 1 0 0 0 1-1v-5Z"/></svg></span>
+        <div><h2 id="home-audio-title">Gerenciamento de Áudios</h2><p>Áudios das respostas em formato de entrevista</p></div>
+      </div>
+      <div class="home-audio__metrics">
+        <div><strong><span class="home-audio__metric-icon home-audio__metric-icon--success" aria-hidden="true">✓</span> {{ freshness()?.updated ?? '—' }}</strong><span>Atualizados</span></div>
+        <div><strong><span class="home-audio__metric-icon" aria-hidden="true">⟳</span> {{ freshness()?.changed ?? '—' }}</strong><span>Alterados</span></div>
+        <div><strong><span class="home-audio__metric-icon" aria-hidden="true">▥</span> {{ responses().length }}</strong><span>Total</span></div>
+      </div>
+      <button class="button button--primary home-audio__button" type="button" [disabled]="data.isDemo(preparation.id) || !responses().length || batch.generatingAll() || audio.loading() || !!audio.error()" (click)="confirmBatch.set(true)">
+        <span aria-hidden="true">⟳</span> {{ batch.generatingAll() ? 'Gerando…' : 'Regenerar áudios' }}
+      </button>
+      <p class="home-audio__message" role="status" aria-live="polite">{{ batch.batchMessage() || (data.isDemo(preparation.id) ? 'Demonstração: estes exemplos não possuem áudio.' : audio.error() || (audio.loading() ? 'Consultando áudios…' : freshness() ? freshness()!.changed + (freshness()!.changed === 1 ? ' resposta alterada. ' : ' respostas alteradas. ') + freshness()!.missing + ' sem áudio.' : 'A atualização dos áudios não pôde ser verificada.')) }}</p>
+    </section>
+
+    <section class="home-responses" aria-labelledby="home-responses-title">
+      <div class="home-responses__heading"><span class="home-responses__heading-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="m3 7 9-4 9 4-9 4-9-4Zm0 5 9 4 9-4M3 17l9 4 9-4"/></svg></span><div><h2 id="home-responses-title">Respostas da Preparação</h2><p>Revise, edite e ouça suas respostas.</p></div></div>
+      @if (operationError() || playback.error()) { <p class="status-message status-message--error" role="alert">{{ operationError() || playback.error() }}</p> }
+      <div class="home-responses__list">
+        @for (response of responses().slice(0, 4); track response.id) {
+          <article class="home-response">
+            <span class="home-response__icon" aria-hidden="true"><app-card-icon [icon]="response.icon" /></span>
+            <div class="home-response__copy"><h3>{{ response.title }}</h3><p>{{ response.answer }}</p></div>
+            <button class="home-response__play" type="button" (click)="play(response)" [attr.aria-label]="(!audio.entries()[response.id]?.storage_path || data.isDemo(preparation.id) ? 'Visualizar ' : playback.selectedId() === response.id && playback.playing() ? 'Pausar ' : 'Reproduzir ') + response.title">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path [attr.d]="playback.selectedId() === response.id && playback.playing() ? 'M10 9v6m4-6v6' : 'm10 8 6 4-6 4Z'"/></svg>
+            </button>
+            <button class="home-response__menu" type="button" [attr.aria-label]="'Opções de ' + response.title" (click)="menu.set(response)">⋯</button>
+          </article>
+        } @empty {
+          <p class="home-responses__empty">Ainda não há respostas nesta preparação.</p>
+        }
+      </div>
+      <a class="home-responses__all" [routerLink]="['/preparations', preparation.id, 'responses']">Ver todas as respostas <span aria-hidden="true">›</span></a>
+    </section>
+  } @else {
+    <div class="home__state"><h1>Nenhuma preparação selecionada</h1><p>Escolha ou crie uma preparação para começar.</p><a class="button button--primary" routerLink="/preparations/lista/responses">Ver preparações</a></div>
+  }
+</main>
+
+@if (confirmBatch()) {
+  <div class="modal-backdrop"><section appDialogFocus class="modal" role="dialog" aria-modal="true" aria-labelledby="home-batch-confirm-title" (keydown.escape)="confirmBatch.set(false)">
+    <h2 id="home-batch-confirm-title">Regenerar áudios?</h2><p>Os áudios desta preparação serão gerados novamente.</p>
+    <div class="dialog-actions"><button class="button button--secondary" type="button" (click)="confirmBatch.set(false)">Cancelar</button><button class="button button--primary" type="button" (click)="regenerateAll()">Regenerar áudios</button></div>
+  </section></div>
+}
+@if (viewing(); as response) {
+  <div class="modal-backdrop" (click)="$event.target === $event.currentTarget && viewing.set(null)"><section appDialogFocus class="modal home-dialog" role="dialog" aria-modal="true" aria-labelledby="home-view-title" (keydown.escape)="viewing.set(null)">
+    <h2 id="home-view-title">{{ response.title }}</h2><p>{{ response.answer }}</p>
+    @if (current() && data.isDemo(current()!.id)) { <p>Este exemplo é demonstrativo e não possui áudio.</p> }
+    <button class="button button--secondary" type="button" (click)="viewing.set(null)">Fechar</button>
+  </section></div>
+}
+@if (menu(); as response) {
+  <div class="sheet-backdrop" (click)="$event.target === $event.currentTarget && menu.set(null)"><section appDialogFocus class="bottom-sheet" role="dialog" aria-modal="true" aria-labelledby="home-menu-title" (keydown.escape)="menu.set(null)">
+    <h2 id="home-menu-title">{{ response.title }}</h2>
+    <button type="button" (click)="edit(response)">Editar resposta</button>
+    <button type="button" (click)="menu.set(null); viewing.set(response)">Visualizar resposta</button>
+    @if (current() && !data.isDemo(current()!.id) && !audio.loading() && !audio.error()) {
+      <button type="button" [disabled]="generatingId() !== null || ['waiting', 'pending', 'processing'].includes(audio.entries()[response.id]?.state ?? '')" (click)="menu.set(null); generate(response)">{{ audio.entries()[response.id]?.storage_path ? 'Regenerar áudio' : audio.entries()[response.id]?.state === 'failed' ? 'Tentar novamente' : 'Gerar áudio' }}</button>
+    }
+    @if (current() && !data.isDemo(current()!.id)) { <button class="destructive" type="button" (click)="menu.set(null); operationError.set(''); deleting.set(response)">Excluir resposta</button> }
+    <button type="button" (click)="menu.set(null)">Cancelar</button>
+  </section></div>
+}
+@if (deleting(); as response) {
+  <div class="modal-backdrop"><section appDialogFocus class="modal" role="dialog" aria-modal="true" aria-labelledby="home-delete-title" (keydown.escape)="!deletion.busy() && deleting.set(null)">
+    <h2 id="home-delete-title">Excluir resposta?</h2><p>“{{ response.title }}” e seus áudios serão excluídos.</p>
+    @if (operationError()) { <p class="status-message status-message--error" role="alert">{{ operationError() }}</p> }
+    <div class="dialog-actions"><button class="button button--secondary" type="button" [disabled]="deletion.busy()" (click)="deleting.set(null)">Cancelar</button><button class="button button--danger" type="button" [disabled]="deletion.busy()" (click)="deleteResponse(response)">{{ deletion.busy() ? 'Excluindo…' : 'Excluir' }}</button></div>
+  </section></div>
+}

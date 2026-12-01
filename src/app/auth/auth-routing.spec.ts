@@ -61,6 +61,8 @@ describe('authentication through the application routes', () => {
   it('opens login from the root and blocks every registered private route without a session', async () => {
     for (const path of [
       '/',
+      '/preparations',
+      '/preparations/lista/responses',
       '/preparations/angular/responses',
       '/preparations/angular/responses/new',
       '/preparations/angular/responses/angular/edit',
@@ -86,14 +88,17 @@ describe('authentication through the application routes', () => {
     await pending;
     fixture.detectChanges();
     expect(router.url).toBe('/');
-    expect(heading()).toBe('Preparações');
+    expect(fixture.nativeElement.querySelector('app-home')).not.toBeNull();
   });
 
-  it('opens Minhas Preparações after login and exposes the logout action', async () => {
+  it('opens Início after login, keeps Preparações accessible and exposes logout', async () => {
     await navigate('/login?retornar=%2Fpreparations%2Fangular%2Fresponses');
     await submitLogin();
     expect(signIn).toHaveBeenCalledWith('conta@example.test', 'senha-teste');
     expect(router.url).toBe('/');
+    expect(fixture.nativeElement.querySelector('app-home')).not.toBeNull();
+    await navigate('/preparations');
+    expect(router.url).toBe('/preparations/lista/responses');
     expect(heading()).toBe('Preparações');
     expect(fixture.nativeElement.querySelectorAll('.preparation-grid')).toHaveLength(1);
     expect(fixture.nativeElement.querySelector('.preparation-grid [data-preparation="angular"]')).not.toBeNull();
