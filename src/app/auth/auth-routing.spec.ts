@@ -75,7 +75,7 @@ describe('authentication through the application routes', () => {
     expect(fixture.nativeElement.querySelector('a[href="/recuperar-senha"]')?.textContent).toContain('Esqueci a senha');
   });
 
-  it('waits for session restoration before rendering the private home', async () => {
+  it('waits for session restoration before rendering Preparações', async () => {
     status.set('starting');
     let finishRestore!: () => void;
     initialize.mockReturnValue(new Promise<void>((resolve) => { finishRestore = resolve; }));
@@ -87,16 +87,17 @@ describe('authentication through the application routes', () => {
     finishRestore();
     await pending;
     fixture.detectChanges();
-    expect(router.url).toBe('/');
-    expect(fixture.nativeElement.querySelector('app-home')).not.toBeNull();
+    expect(router.url).toBe('/preparations');
+    expect(heading()).toBe('Preparações');
+    expect(fixture.nativeElement.querySelector('app-preparations')).not.toBeNull();
   });
 
-  it('opens Início after login, keeps Preparações accessible and exposes logout', async () => {
+  it('opens Preparações after login and exposes logout', async () => {
     await navigate('/login?retornar=%2Fpreparations%2Fangular%2Fresponses');
     await submitLogin();
     expect(signIn).toHaveBeenCalledWith('conta@example.test', 'senha-teste');
-    expect(router.url).toBe('/');
-    expect(fixture.nativeElement.querySelector('app-home')).not.toBeNull();
+    expect(router.url).toBe('/preparations');
+    expect(fixture.nativeElement.querySelector('app-preparations')).not.toBeNull();
     await navigate('/preparations');
     expect(router.url).toBe('/preparations');
     expect(heading()).toBe('Preparações');
@@ -122,7 +123,7 @@ describe('authentication through the application routes', () => {
     expect(heading()).toBe('Entrar');
     expect(router.url).toBe('/login');
     await submitLogin();
-    expect(router.url).toBe('/');
+    expect(router.url).toBe('/preparations');
   });
 
   it('returns to a private route explicitly requested before login', async () => {
