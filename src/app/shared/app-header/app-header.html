@@ -6,7 +6,7 @@
     </div>
     @if (auth.status() === 'signed-in') {
       <div class="app-header__account" (keydown.escape)="accountOpen.set(false)">
-        <button class="app-header__avatar" type="button" aria-label="Conta e configurações" [attr.aria-expanded]="accountOpen()" (click)="accountOpen.set(!accountOpen())">
+        <button class="app-header__avatar" type="button" aria-label="Conta" [attr.aria-expanded]="accountOpen()" (click)="accountOpen.set(!accountOpen())">
           <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
             <circle cx="21" cy="14" r="7"/>
             <path d="M7 37c0-7.7 6.3-14 14-14s14 6.3 14 14"/>
