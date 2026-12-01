@@ -9,6 +9,18 @@ export interface AudioEntry {
   error_message: string | null;
 }
 
+export type AudioFreshness = 'updated' | 'changed' | 'missing' | 'unknown';
+
+export async function audioFreshness(answer: string, path: string | null, sourceHash?: string): Promise<AudioFreshness> {
+  if (!path) return 'missing';
+  if (!sourceHash || !/^(?:\\x)?[a-f\d]{64}$/i.test(sourceHash) || !globalThis.crypto?.subtle) return 'unknown';
+  try {
+    const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(answer));
+    const hash = Array.from(new Uint8Array(bytes), (byte) => byte.toString(16).padStart(2, '0')).join('');
+    return sourceHash.replace(/^\\x/, '').toLowerCase() === hash ? 'updated' : 'changed';
+  } catch { return 'unknown'; }
+}
+
 const responseErrors: Record<string, string> = {
   audio_response_unavailable: 'Resposta indisponível.',
   audio_text_length: 'O áudio aceita respostas de até 3.500 caracteres.',
@@ -23,6 +35,8 @@ export class AudioLibrary {
   private readonly preparation = signal('');
   private readonly owner = this.data.audioOwner ?? (() => null);
   private readonly library = signal<{ preparation: string; owner: string; items: AudioEntry[] } | null>(null);
+  private readonly sourceHashes = signal<Record<string, string> | null>(null);
+  readonly freshness = signal<Record<string, AudioFreshness>>({});
   private readonly pending = new Map<string, string>();
   private readonly requests = new Map<string, Promise<void>>();
   private inFlight: { preparation: string; owner: string; promise: Promise<void> } | null = null;
@@ -42,11 +56,27 @@ export class AudioLibrary {
       const preparation = this.preparation();
       const owner = this.owner();
       this.pending.clear();
+      this.sourceHashes.set(null);
+      this.freshness.set({});
       this.error.set('');
       if (!preparation || !owner) return;
       void this.refresh();
       const interval = setInterval(() => void this.refresh(), 10_000);
       onCleanup(() => clearInterval(interval));
+    });
+    effect((onCleanup) => {
+      const preparation = this.preparation();
+      const hashes = this.sourceHashes();
+      const entries = this.entries();
+      const responses = preparation ? this.data.getResponses(preparation) : [];
+      let cancelled = false;
+      onCleanup(() => { cancelled = true; });
+      if (!hashes) { this.freshness.set({}); return; }
+      this.freshness.set({});
+      void Promise.all(responses.map(async (response) => {
+        const path = entries[response.id]?.storage_path ?? null;
+        return [response.id, await audioFreshness(response.answer, path, path ? hashes[path] : undefined)] as const;
+      })).then((states) => { if (!cancelled && !this.destroy.destroyed) this.freshness.set(Object.fromEntries(states)); });
     });
   }
 
@@ -70,6 +100,19 @@ export class AudioLibrary {
         if (result.error) throw result.error;
         this.library.set({ preparation, owner, items: result.data as AudioEntry[] });
         this.error.set('');
+        // The library RPC omits the hash. Read only this owner's completed jobs,
+        // matching by storage path so a pending replacement never hides the old version.
+        const hashes: Record<string, string> = {};
+        for (let start = 0; ; start += 100) {
+          const page = await scope.client.from('interview_audio_jobs').select('storage_path,source_hash')
+            .eq('user_id', owner).eq('preparation_id', preparation).eq('status', 'ready')
+            .setHeader('Authorization', `Bearer ${scope.accessToken}`).order('id').range(start, start + 99);
+          if (!current()) return;
+          if (page.error || !page.data) { this.sourceHashes.set(null); return; }
+          for (const job of page.data) if (job.storage_path && job.source_hash) hashes[job.storage_path] = job.source_hash;
+          if (page.data.length < 100) break;
+        }
+        this.sourceHashes.set(hashes);
       } catch {
         if (current()) this.error.set('Não foi possível consultar os áudios. Tentaremos novamente.');
       }

@@ -3,50 +3,60 @@
 
 .response-page {
   @include mixins.content-container;
-  padding: tokens.$space-4 tokens.$app-content-horizontal-mobile calc(tokens.$space-8 + env(safe-area-inset-bottom, 0px));
+  padding: tokens.$space-4 tokens.$app-content-horizontal-mobile calc(96px + env(safe-area-inset-bottom, 0px));
   &__header { display: flex; align-items: center; justify-content: space-between; gap: tokens.$space-3; margin-block-end: tokens.$space-4; }
   &__header h1 { overflow-wrap: anywhere; font-size: tokens.$font-size-2xl; line-height: tokens.$line-height-tight; }
   &__actions .button { inline-size: 48px; min-inline-size: 48px; min-block-size: 48px; padding: 0; }
   &__actions svg { inline-size: tokens.$icon-size-md; stroke: currentColor; stroke-linecap: round; stroke-width: tokens.$icon-stroke; }
   &__demo-note { margin-block-start: tokens.$space-4; font-size: tokens.$font-size-sm; color: tokens.$color-text-secondary; }
 }
-.audio-batch {
-  display: grid;
-  gap: 5px;
-  margin-block: 0 tokens.$space-2;
-  padding: 0;
-  &__progress-track { overflow: hidden; block-size: 3px; border-radius: 99px; background: tokens.$color-border; }
-  progress { display: block; inline-size: 100%; block-size: 3px; border: 0; appearance: none; accent-color: tokens.$color-primary; }
-  progress::-webkit-progress-bar { border-radius: 99px; background: tokens.$color-border; }
-  progress::-webkit-progress-value { border-radius: 99px; background: tokens.$color-primary; }
-  progress::-moz-progress-bar { border-radius: 99px; background: tokens.$color-primary; }
-  &__row { display: flex; min-block-size: 28px; align-items: center; justify-content: space-between; gap: tokens.$space-2; }
-  &__status, &__message { color: tokens.$color-text-secondary; font-size: tokens.$font-size-xs; line-height: tokens.$line-height-normal; }
-  &__action { min-block-size: 30px; padding: 4px 12px; border: tokens.$border-width solid tokens.$color-border; border-radius: tokens.$radius-sm; background: tokens.$color-surface; color: tokens.$color-text; font: inherit; font-size: tokens.$font-size-xs; font-weight: 600; cursor: pointer; }
-  &__action:disabled { opacity: .65; cursor: wait; }
-  &__message { margin: 0; }
-  &__complete { display: flex; min-block-size: 24px; align-items: center; gap: 6px; margin-block: 0 tokens.$space-2; color: tokens.$color-text-secondary; font-size: tokens.$font-size-xs; }
-  &__complete span { color: #22c55e; font-weight: 800; }
+ .active-preparation {
+  display: flex; flex: 1; min-inline-size: 0; align-items: center; gap: tokens.$space-3; padding: tokens.$space-3;
+  border: 1px solid tokens.$color-primary-border; border-radius: tokens.$radius-md; background: tokens.$color-surface; color: tokens.$color-text; text-decoration: none;
+  &__icon { display: grid; flex: none; place-items: center; inline-size: 40px; block-size: 40px; border-radius: tokens.$radius-sm; background: tokens.$color-primary-subtle; color: tokens.$color-primary; }
+  &__icon app-card-icon { inline-size: 24px; block-size: 24px; }
+  &__copy { flex: 1; min-inline-size: 0; }
+  &__copy small { font-size: tokens.$font-size-xs; }
+  &__copy h1 { font-size: tokens.$font-size-md; overflow-wrap: anywhere; }
+  &__arrow { font-size: tokens.$font-size-xl; color: tokens.$color-text-secondary; }
 }
-.response-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: tokens.$space-3; }
+.audio-batch {
+  display: grid; gap: tokens.$space-3; padding: tokens.$space-4; border: 1px solid tokens.$color-border; border-radius: tokens.$radius-md; background: tokens.$color-surface;
+  &__heading { display: flex; align-items: center; gap: tokens.$space-3; }
+  &__heading svg { flex: none; inline-size: 32px; block-size: 32px; padding: 6px; border-radius: tokens.$radius-sm; background: tokens.$color-primary-subtle; color: tokens.$color-primary; stroke: currentColor; stroke-width: 1.8; }
+  &__heading h2 { font-size: tokens.$font-size-md; }
+  &__heading p, &__message { font-size: tokens.$font-size-xs; line-height: tokens.$line-height-normal; }
+  &__metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: tokens.$space-2; border-radius: tokens.$radius-sm; background: tokens.$color-background; }
+  &__metrics div { display: grid; justify-items: center; gap: tokens.$space-1; font-size: tokens.$font-size-xs; }
+  &__metrics div + div { border-inline-start: 1px solid tokens.$color-border; }
+  &__metrics strong { color: tokens.$color-text; font-size: tokens.$font-size-sm; }
+  &__metrics span { color: tokens.$color-text-secondary; }
+  &__button { inline-size: 100%; }
+  &__message { text-align: center; }
+}
+.response-page__section-title { margin-block: tokens.$space-6 tokens.$space-3; font-size: tokens.$font-size-lg; }
+.response-grid { display: grid; grid-template-columns: 1fr; gap: tokens.$space-2; }
 .response-card {
-  position: relative; display: flex; min-inline-size: 0; block-size: 9rem; flex-direction: column; user-select: none; -webkit-user-select: none;
-  border-radius: tokens.$radius-md;
+  position: relative; display: flex; min-inline-size: 0; min-block-size: 56px; flex-direction: column; user-select: none; -webkit-user-select: none;
+  padding: 0; border-color: tokens.$color-border; background: tokens.$color-surface; box-shadow: none; border-radius: tokens.$radius-sm;
   &.is-active { outline: 2px solid var(--card-accent); outline-offset: -3px; }
   &.is-organizing { outline: 2px dashed tokens.$color-primary; outline-offset: -4px; }
   &:has(&__menu[open]) { z-index: 3; }
-  &__body { display: flex; inline-size: 100%; min-block-size: 0; flex: 1; flex-direction: column; align-items: center; justify-content: center; gap: tokens.$space-1; padding: tokens.$space-1 tokens.$space-2; border: 0; border-radius: inherit; background: transparent; color: inherit; font: inherit; cursor: pointer; }
-  &__body:disabled { opacity: 1; cursor: default; }
-  &__body:focus-visible, &__menu summary:focus-visible, &__menu a:focus-visible, &__menu button:focus-visible { @include mixins.focus-ring; }
-  &__icon { display: grid; inline-size: 24px; block-size: 24px; flex: none; place-items: center; }
+  &__body { display: flex; inline-size: 100%; min-block-size: 0; flex: 1; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: tokens.$space-2; padding: tokens.$space-1 tokens.$space-12 tokens.$space-1 tokens.$space-3; border-radius: inherit; }
+  &__play:focus-visible, &__menu summary:focus-visible, &__menu a:focus-visible, &__menu button:focus-visible { @include mixins.focus-ring; }
+  &__play { display: grid; flex: none; place-items: center; inline-size: 48px; block-size: 48px; padding: tokens.$space-3; border: 0; border-radius: tokens.$radius-pill; background: transparent; color: tokens.$color-primary; cursor: pointer; }
+  &__play svg { inline-size: 24px; block-size: 24px; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
+  &__icon { display: grid; inline-size: 40px; block-size: 40px; flex: none; place-items: center; border-radius: tokens.$radius-sm; background: tokens.$color-primary-subtle; color: tokens.$color-primary; }
   &__icon app-card-icon { inline-size: 24px; block-size: 24px; }
   &__icon svg { inline-size: 100%; block-size: 100%; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: tokens.$icon-stroke; }
-  &__title { display: -webkit-box; flex: none; overflow: hidden; max-inline-size: 100%; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; font-size: tokens.$font-size-sm; font-weight: 700; line-height: tokens.$line-height-tight; text-align: center; }
-  &__status, &__time { flex: none; font-size: tokens.$font-size-xs; line-height: 1.15; }
-  &__progress { inline-size: 100%; block-size: tokens.$space-1; flex: none; accent-color: var(--card-accent); }
+  &__copy { display: grid; flex: 1 1 0; min-inline-size: 0; gap: tokens.$space-1; text-align: start; }
+  &__title { display: block; min-inline-size: 0; overflow-wrap: anywhere; font-size: tokens.$font-size-sm; font-weight: 700; line-height: tokens.$line-height-tight; }
+  &__description { overflow: hidden; color: tokens.$color-text-secondary; font-size: tokens.$font-size-xs; text-overflow: ellipsis; white-space: nowrap; }
+  &__status, &__time, &__progress { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   &__spinner { inline-size: 12px; block-size: 12px; flex: none; border: 2px solid currentColor; border-inline-end-color: transparent; border-radius: 50%; animation: spinner 900ms linear infinite; }
-  &__audio, &__equalizer { display: none; }
-  &__equalizer { display: flex; align-items: center; gap: 2px; block-size: 10px; flex: none; color: var(--card-accent); }
+  &__audio { display: grid; flex: none; inline-size: 24px; block-size: 24px; place-items: center; color: tokens.$color-primary; }
+  &__audio svg { inline-size: 24px; block-size: 24px; stroke: currentColor; stroke-width: 1.8; }
+  &__equalizer { display: none; }
   &__equalizer i { inline-size: 3px; block-size: 7px; background: currentColor; animation: equalizer 700ms ease-in-out infinite alternate; }
   &__equalizer i:nth-child(2) { animation-delay: 180ms; }
   &__equalizer i:nth-child(3) { animation-delay: 360ms; }
@@ -63,9 +73,9 @@
 .response-dialog p { white-space: pre-wrap; overflow-wrap: anywhere; }
 @media (min-width: tokens.$breakpoint-tablet) {
   .response-page { padding-inline: tokens.$app-content-horizontal-wide; }
-  .response-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: tokens.$space-4; }
+  .response-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: tokens.$space-4; }
 }
-@media (min-width: tokens.$breakpoint-desktop) { .response-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (min-width: tokens.$breakpoint-desktop) { .response-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (prefers-reduced-motion: reduce) { .response-card__equalizer i, .response-card__spinner { animation: none; } }
  .order-toolbar, .order-controls { display: flex; flex-wrap: wrap; gap: .5rem; margin-block: .5rem; }
  .order-controls { justify-content: center; gap: 0; }

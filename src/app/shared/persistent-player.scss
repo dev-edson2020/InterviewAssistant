@@ -1,0 +1,19 @@
+@use '../../styles/mixins' as mixins;
+@use '../../styles/tokens' as tokens;
+.persistent-player {
+  position: fixed; z-index: tokens.$layer-player; inset-inline: 0; inset-block-end: calc(64px + env(safe-area-inset-bottom, 0px));
+  max-inline-size: tokens.$content-max-width; margin-inline: auto; padding: tokens.$space-2 tokens.$space-4;
+  border: 1px solid tokens.$color-border; border-radius: tokens.$radius-lg tokens.$radius-lg 0 0; background: tokens.$color-elevated; box-shadow: tokens.$shadow-raised;
+  &__track { display: flex; align-items: center; gap: tokens.$space-2; }
+  &__details { display: grid; flex: 1; min-inline-size: 0; font-size: tokens.$font-size-sm; }
+  &__details strong, &__details span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  &__details span { color: tokens.$color-text-secondary; font-size: tokens.$font-size-xs; }
+  button { display: grid; flex: none; place-items: center; inline-size: 48px; block-size: 48px; border: 1px solid tokens.$color-border; border-radius: tokens.$radius-pill; background: tokens.$color-surface; color: tokens.$color-text; }
+  button:focus-visible, input:focus-visible { @include mixins.focus-ring; }
+  button[aria-pressed='true'] { border-color: tokens.$color-primary; color: tokens.$color-primary; }
+  &__play { background: tokens.$brand-gradient; color: tokens.$color-on-primary; }
+  svg { inline-size: 22px; block-size: 22px; fill: none; stroke: currentColor; stroke-width: 2; }
+  &__play svg { fill: currentColor; stroke: none; }
+  &__timeline { display: flex; align-items: center; gap: tokens.$space-2; color: tokens.$color-text-secondary; font-size: tokens.$font-size-xs; }
+  &__timeline input { flex: 1; min-inline-size: 0; accent-color: tokens.$color-primary; }
+}

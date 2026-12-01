@@ -6,7 +6,7 @@
   position: fixed;
   z-index: tokens.$layer-player;
   inset-inline: 0;
-  inset-block-end: 0;
+  inset-block-end: calc(64px + env(safe-area-inset-bottom, tokens.$safe-area-fallback));
   display: block;
   block-size: calc(tokens.$audio-player-height + env(safe-area-inset-bottom, tokens.$safe-area-fallback));
   padding-block-end: env(safe-area-inset-bottom, tokens.$safe-area-fallback);
@@ -41,10 +41,10 @@
     block-size: tokens.$audio-cover-size;
     flex: none;
     place-items: center;
-    border: tokens.$border-width solid rgba(tokens.$color-white, tokens.$opacity-strong-border);
+    border: tokens.$border-width solid tokens.$color-primary-border;
     border-radius: tokens.$radius-icon;
-    background: rgba(tokens.$color-white, tokens.$opacity-surface);
-    color: tokens.$color-white;
+    background: tokens.$color-primary-subtle;
+    color: tokens.$color-primary;
 
     svg { inline-size: tokens.$icon-size-md; block-size: tokens.$icon-size-md; stroke: currentColor; stroke-linecap: round; stroke-width: tokens.$icon-stroke; }
   }
@@ -98,7 +98,7 @@
     border-color: tokens.$color-primary;
     background: tokens.$brand-gradient;
     box-shadow: tokens.$button-shadow;
-    color: tokens.$color-white;
+    color: tokens.$color-on-primary;
 
     svg { inline-size: tokens.$icon-size-md; block-size: tokens.$icon-size-md; fill: currentColor; stroke: none; }
   }

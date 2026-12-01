@@ -120,7 +120,7 @@
 .card--personalized {
   --card-accent: #{tokens.$color-primary};
   border-color: var(--card-accent);
-  background: tokens.$color-card;
+  background: color-mix(in srgb, var(--card-accent) 12%, #{tokens.$color-card});
   color: tokens.$color-text;
 
   &.card--interactive:hover {

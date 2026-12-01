@@ -12,6 +12,10 @@
   max-inline-size: 28rem;
   margin-inline: auto;
   padding: clamp(tokens.$space-4, 5vw, tokens.$space-8);
+  border: tokens.$border-width solid tokens.$color-border;
+  border-radius: tokens.$radius-lg;
+  background: tokens.$color-surface;
+  box-shadow: tokens.$shadow-card;
 }
 
 h1 {

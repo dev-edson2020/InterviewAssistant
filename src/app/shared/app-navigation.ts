@@ -1,0 +1,33 @@
+import { Component, DestroyRef, effect, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router, RouterLink } from '@angular/router';
+import { AuthService } from '../core/auth/auth.service';
+
+@Component({
+  selector: 'app-navigation',
+  imports: [RouterLink],
+  templateUrl: './app-navigation.html',
+  styleUrl: './app-navigation.scss',
+})
+export class AppNavigation {
+  protected readonly auth = inject(AuthService);
+  private readonly router = inject(Router);
+  private readonly destroy = inject(DestroyRef);
+  protected readonly currentPath = signal(this.router.url);
+  protected readonly responsesPath = signal('');
+
+  constructor() {
+    this.updatePath(this.router.url);
+    this.router.events.pipe(takeUntilDestroyed(this.destroy)).subscribe(event => {
+      if (event instanceof NavigationEnd) this.updatePath(event.urlAfterRedirects);
+    });
+    effect(() => { if (this.auth.status() === 'signed-out') this.responsesPath.set(''); });
+  }
+
+  private updatePath(url: string): void {
+    const path = url.split(/[?#]/, 1)[0];
+    this.currentPath.set(path);
+    const match = path.match(/^\/preparations\/([^/]+)\/responses(?:\/|$)/);
+    if (match) this.responsesPath.set(`/preparations/${match[1]}/responses`);
+  }
+}

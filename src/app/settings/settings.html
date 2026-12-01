@@ -1,6 +1,26 @@
 <main id="main-content" class="settings">
   <a class="settings__back" routerLink="/">← Voltar às preparações</a>
   <h1>Configurações</h1>
+  <section class="settings__section" aria-labelledby="audio-management-title">
+    <h2 id="audio-management-title">Gerenciamento de áudios</h2>
+    <label class="field"><span class="field__label">Preparação</span>
+      <select class="field__control" [value]="preparationId()" [disabled]="batch.generatingAll()" (change)="selectPreparation($event)">
+        <option value="">Selecione uma preparação</option>
+        @for (preparation of preparations(); track preparation.id) { <option [value]="preparation.id">{{ preparation.title }}</option> }
+      </select>
+    </label>
+    @if (preparationId()) {
+      @if (data.isDemo(preparationId())) { <p>Exemplos de demonstração não possuem áudio.</p> }
+      @else if (loadingAudio() || audio.loading()) { <p role="status">Consultando respostas e áudios…</p> }
+      @else {
+        <p>Total: {{ responses().length }} · Atualizados: {{ summary()?.updated ?? '—' }} · Alterados: {{ summary()?.changed ?? '—' }} · Sem áudio: {{ summary()?.missing ?? '—' }}</p>
+        @if (!summary()) { <p>Não foi possível verificar a versão dos áudios.</p> }
+      }
+      <button class="button button--primary" type="button" [disabled]="data.isDemo(preparationId()) || !responses().length || loadingAudio() || audio.loading() || !!audio.error() || batch.generatingAll()" (click)="generateAll()">{{ batch.generatingAll() ? 'Gerando…' : 'Regenerar áudios' }}</button>
+      @if (batch.batchMessage()) { <p role="status" aria-live="polite">{{ batch.batchMessage() }}</p> }
+    }
+    @if (audioError() || audio.error()) { <p class="status-message status-message--error" role="alert">{{ audioError() || audio.error() }}</p> }
+  </section>
   <section class="settings__section" aria-labelledby="playback-title">
     <h2 id="playback-title">Reprodução de áudio</h2>
     <label class="field">

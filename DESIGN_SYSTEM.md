@@ -8,10 +8,10 @@ Interface mobile-first com aparência de aplicativo nativo: fundo escuro, superf
 
 | Token SCSS / CSS                           | Valor     | Uso                                |
 | ------------------------------------------ | --------- | ---------------------------------- |
-| `$color-background` / `--color-background` | `#080D19` | Fundo global                       |
-| `$color-surface` / `--color-surface`       | `#151E2E` | Superfícies, formulários e painéis |
-| `$color-card` / `--color-card`             | `#151E2E` | Cards e controles secundários      |
-| `$color-primary` / `--color-primary`       | `#643BFF` | Ação principal, seleção e foco     |
+| `$color-background` / `--color-background` | `#071321` | Fundo global                       |
+| `$color-surface` / `--color-surface`       | `#112235` | Superfícies, formulários e painéis |
+| `$color-card` / `--color-card`             | `#112235` | Cards e controles secundários      |
+| `$color-primary` / `--color-primary`       | `#00C7E8` | Ação principal, seleção e foco     |
 | `$color-text` / `--color-text`             | `#FFFFFF` | Texto principal e títulos          |
 | `$color-text-muted` / `--color-text-muted` | `#A9B4CC` | Texto auxiliar, dicas e legendas   |
 | `$color-success` / `--color-success`       | `#22C55E` | Confirmações e estado bem-sucedido |

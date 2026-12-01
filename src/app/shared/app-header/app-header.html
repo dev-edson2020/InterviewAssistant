@@ -1,6 +1,9 @@
 <header class="app-header" aria-label="Interview Assistant">
   <div class="app-header__inner">
-    <img class="app-header__logo" src="assets/brand/interview-assistant-logo.svg" alt="Interview Assistant" />
+    <div class="app-header__brand" aria-label="Interview Assistant">
+      <svg class="app-header__mark" viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect x="12" y="3" width="8" height="16" rx="4"/><path d="M8 15v2a8 8 0 0 0 16 0v-2M16 25v4m-5 0h10M4 13v7m24-7v7"/></svg>
+      <span class="app-header__brand-copy"><strong>Interview Assistant</strong><small>Prepare-se para sua próxima entrevista</small></span>
+    </div>
     @if (auth.status() === 'signed-in') {
       <div class="app-header__account" (keydown.escape)="accountOpen.set(false)">
         <button class="app-header__avatar" type="button" aria-label="Conta" [attr.aria-expanded]="accountOpen()" (click)="accountOpen.set(!accountOpen())">

@@ -2,22 +2,22 @@
 @use 'sass:map';
 
 // The single source of truth for the Interview Assistant visual system.
-$color-background: #080d19;
-$color-elevated: #151e2e;
-$color-surface: #151e2e;
+$color-background: #071321;
+$color-elevated: #0b1a2a;
+$color-surface: #112235;
 $color-card: $color-surface;
 $color-white: #ffffff;
 $color-black: #000000;
 $color-transparent: transparent;
-$color-primary: #643bff;
+$color-primary: #00c7e8;
 $color-brand-violet: #7c3aed;
-$brand-gradient: $color-primary;
+$brand-gradient: linear-gradient(110deg, #00c7e8, #0878dc);
 $color-text: #e2e7f0;
 $color-text-secondary: #a9b4cc;
 $color-text-muted: #a9b4cc;
 $color-success: #22c55e;
 $color-error: #f43f5e;
-$color-on-primary: #ffffff;
+$color-on-primary: #031a28;
 $color-border: rgba($color-white, 0.1);
 $color-primary-border: rgba($color-primary, 0.42);
 $color-primary-subtle: rgba($color-primary, 0.1);
@@ -199,7 +199,7 @@ $icon-size-md: 24px;
 $icon-size-lg: 28px;
 $icon-stroke-bold: 2.25px;
 $icon-stroke: 2px;
-$button-shadow: $shadow-brand;
+$button-shadow: $shadow-sm;
 
 $duration-fast: 150ms;
 $duration-normal: 250ms;
@@ -224,7 +224,7 @@ $header-logo-max-width: 250px;
 $app-content-horizontal-mobile: 16px;
 $app-content-horizontal-wide: 32px;
 
-$breakpoint-tablet: 600px;
+$breakpoint-tablet: 768px;
 $breakpoint-desktop: 1024px;
 $content-max-width: 1200px;
 $content-reading-width: 72ch;

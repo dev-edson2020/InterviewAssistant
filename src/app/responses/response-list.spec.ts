@@ -1,4 +1,4 @@
-import { signal } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
@@ -6,7 +6,12 @@ import { InterviewDataService } from '../core/services/interview-data.service';
 import { AudioLibrary } from '../core/services/audio-library.service';
 import { ResponseList } from './response-list';
 import { ResponseEditor } from '../response-editor/response-editor';
+import { AudioPlayback } from '../core/services/audio-playback.service';
+import { PlaybackSettings } from '../core/services/playback-settings.service';
 import { Router } from '@angular/router';
+
+@Component({ template: '<p>Outra tela</p>' })
+class OtherScreen {}
 
 describe('reprodução nos cards', () => {
   it('atualiza a duração do card quando a biblioteca recebe o áudio concluído', async () => {
@@ -32,11 +37,13 @@ describe('reprodução nos cards', () => {
     ];
     const entries = signal({ one: { storage_path: 'one.mp3', state: 'ready', duration_seconds: 10 }, two: { storage_path: 'two.mp3', state: 'ready', duration_seconds: 12 } });
     const url = vi.fn(async (path: string) => `https://example.test/${path}`);
+    const signed = vi.fn(async (path: string) => ({ data: { signedUrl: await url(path) }, error: null }));
+    const scope = { client: { storage: { from: () => ({ createSignedUrl: signed }) } } };
     const play = vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue();
     const pause = vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {});
     vi.spyOn(HTMLMediaElement.prototype, 'load').mockImplementation(() => {});
-    TestBed.configureTestingModule({ providers: [provideRouter([{ path: 'preparations/:preparationId/responses', component: ResponseList }]), {
-      provide: InterviewDataService, useValue: { isDemo: () => false, getResponses: () => responses,
+    TestBed.configureTestingModule({ providers: [provideRouter([{ path: 'preparations/:preparationId/responses', component: ResponseList }, { path: 'other', component: OtherScreen }]), { provide: PlaybackSettings, useValue: { speed: signal(1) } }, {
+      provide: InterviewDataService, useValue: { isDemo: () => false, getResponses: () => responses, audioOwner: signal('owner'), audioSession: () => scope,
         loadPreparation: async () => ({ id: 'p', title: 'Preparação' }), loadResponses: async () => {} },
     }] });
     TestBed.overrideComponent(ResponseList, { set: { providers: [{ provide: AudioLibrary, useValue: { entries, url, open: () => {}, error: signal(''), loading: signal(false) } }] } });
@@ -44,22 +51,26 @@ describe('reprodução nos cards', () => {
     await harness.fixture.whenStable();
     harness.detectChanges();
     const root = harness.routeNativeElement!;
-    const cards = root.querySelectorAll<HTMLButtonElement>('.response-card__body');
+    const cards = root.querySelectorAll<HTMLElement>('.response-card__body');
     expect(cards[0].querySelector('.response-card__title')?.textContent?.trim()).toBe('Primeira');
     expect(cards[1].querySelector('.response-card__title')?.textContent?.trim()).toBe('Segunda');
-    expect(root.querySelectorAll('audio')).toHaveLength(1);
-    cards[0].click();
+    const media = (TestBed.inject(AudioPlayback) as unknown as { media: HTMLAudioElement }).media;
+    cards[0].querySelector<HTMLButtonElement>('.response-card__play')!.click();
     await harness.fixture.whenStable();
     expect(url).toHaveBeenCalledWith('one.mp3');
     expect(play).toHaveBeenCalledTimes(1);
-    Object.defineProperty(root.querySelector('audio')!, 'paused', { configurable: true, value: false });
-    cards[0].click();
+    Object.defineProperty(media, 'paused', { configurable: true, value: false });
+    cards[0].querySelector<HTMLButtonElement>('.response-card__play')!.click();
     expect(pause).toHaveBeenCalled();
-    cards[1].click();
+    cards[1].querySelector<HTMLButtonElement>('.response-card__play')!.click();
     await harness.fixture.whenStable();
     expect(url).toHaveBeenCalledWith('two.mp3');
     expect(play).toHaveBeenCalledTimes(2);
     expect(cards[0].querySelector('.response-card__title')?.textContent?.trim()).toBe('Primeira');
+    pause.mockClear();
+    await TestBed.inject(Router).navigateByUrl('/other');
+    expect(TestBed.inject(AudioPlayback).selectedId()).toBe('two');
+    expect(pause).not.toHaveBeenCalled();
     vi.restoreAllMocks();
   }, 15000);
 
@@ -85,7 +96,7 @@ describe('reprodução nos cards', () => {
     await harness.fixture.whenStable();
     harness.detectChanges();
     const button = harness.routeNativeElement!.querySelector<HTMLButtonElement>('.audio-batch__button')!;
-    expect(button.textContent).toContain('Gerar todos os áudios');
+    expect(button.textContent).toContain('Regenerar áudios');
     button.click();
     await harness.fixture.whenStable();
     harness.detectChanges();
@@ -93,6 +104,27 @@ describe('reprodução nos cards', () => {
     expect(enqueue).toHaveBeenNthCalledWith(1, 'ready', true);
     expect(enqueue).toHaveBeenNthCalledWith(2, 'missing', false);
     expect(harness.routeNativeElement!.querySelector('.audio-batch__message')?.textContent).toContain('Todos os áudios');
+  });
+
+  it('permite regenerar individualmente um áudio existente pelo menu', async () => {
+    const response = { id: 'one', title: 'Resposta', answer: 'Texto', category: 'Geral', icon: 'code', audioAvailable: true };
+    const entries = signal({ one: { response_id: 'one', storage_path: 'one.mp3', state: 'ready', duration_seconds: 10 } });
+    const enqueue = vi.fn(async () => {});
+    const audio = { entries, enqueue, open: () => {}, error: signal(''), loading: signal(false) };
+    TestBed.configureTestingModule({ providers: [provideRouter([{ path: 'preparations/:preparationId/responses', component: ResponseList }]), {
+      provide: InterviewDataService, useValue: { isDemo: () => false, getResponses: () => [response],
+        loadPreparation: async () => ({ id: 'p', title: 'Preparação' }), loadResponses: async () => {} },
+    }] });
+    TestBed.overrideComponent(ResponseList, { set: { providers: [{ provide: AudioLibrary, useValue: audio }] } });
+    const harness = await RouterTestingHarness.create('/preparations/p/responses');
+    await harness.fixture.whenStable(); harness.detectChanges();
+    harness.routeNativeElement!.querySelector<HTMLButtonElement>('.card-menu-trigger')!.click();
+    harness.detectChanges();
+    const action = [...harness.routeNativeElement!.querySelectorAll<HTMLButtonElement>('.bottom-sheet button')]
+      .find(button => button.textContent?.includes('Regenerar áudio'))!;
+    action.click();
+    await harness.fixture.whenStable();
+    expect(enqueue).toHaveBeenCalledWith('one', true);
   });
 
   it('não oferece geração repetida enquanto aguarda o agente', async () => {

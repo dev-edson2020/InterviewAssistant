@@ -2,48 +2,45 @@
 <main id="main-content" class="response-page" aria-labelledby="response-page-title">
 
   <header class="response-page__header">
-    <div>
-      <h1 id="response-page-title">{{ current.title }}</h1>
-    </div>
-
+    <a class="active-preparation" routerLink="/" aria-label="Voltar às preparações">
+      <span class="active-preparation__icon" aria-hidden="true"><app-card-icon [icon]="current.icon" /></span>
+      <span class="active-preparation__copy"><small>Preparação ativa</small><h1 id="response-page-title">{{ current.title }}</h1></span>
+      <span class="active-preparation__arrow" aria-hidden="true">›</span>
+    </a>
     <div class="response-page__actions">
       <a class="button button--primary" aria-label="Nova resposta" title="Nova resposta" [routerLink]="['/preparations', preparationId(), 'responses', 'new']">
-        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <path d="M12 5v14M5 12h14" />
-        </svg>
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
       </a>
     </div>
   </header>
 
   <app-notice [message]="notice()" [kind]="noticeKind()" (dismissed)="notice.set('')" />
 
-  @if (!data.isDemo(preparationId()) && responses().length > 0) {
-    <section class="audio-batch" aria-label="Geração de áudios">
-      <div class="audio-batch__progress-track">
-        <progress [value]="batchDone()" [max]="responses().length" aria-label="Progresso dos áudios"></progress>
+  @if (responses().length > 0) {
+    <section class="audio-batch" aria-labelledby="audio-batch-title">
+      <div class="audio-batch__heading">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 13v-1a8 8 0 0 1 16 0v1M4 13h3v6H5a1 1 0 0 1-1-1v-5Zm16 0h-3v6h2a1 1 0 0 0 1-1v-5Z"/></svg>
+        <div><h2 id="audio-batch-title">Gerenciamento de Áudios</h2><p>Áudios das respostas em formato de entrevista</p></div>
       </div>
-      <div class="audio-batch__row">
-        <span class="audio-batch__status">{{ batchDone() }}/{{ responses().length }} áudios@if (batchActive() > 0) { · {{ batchActive() }} na fila }@if (batchFailed() > 0) { · {{ batchFailed() }} com falha }</span>
-        <button class="audio-batch__action audio-batch__button" type="button" [disabled]="generatingAll()" (click)="generateAll()">
-          @if (generatingAll()) { Gerando… }
-          @else if (batchComplete()) { Regenerar todos os áudios }
-          @else if (batchActive() > 0 || batchFailed() > 0) { Retomar geração }
-          @else { Gerar todos os áudios }
-        </button>
+      <div class="audio-batch__metrics">
+        <div><strong>{{ freshnessSummary()?.updated ?? '—' }}</strong><span>Atualizados</span></div>
+        <div><strong>{{ freshnessSummary()?.changed ?? '—' }}</strong><span>Alterados</span></div>
+        <div><strong>{{ responses().length }}</strong><span>Total</span></div>
       </div>
-      @if (batchMessage()) { <p class="audio-batch__message" role="status" aria-live="polite">{{ batchMessage() }}</p> }
+      <button class="button button--primary audio-batch__button" type="button" [disabled]="data.isDemo(preparationId()) || generatingAll() || audio.loading() || !!audio.error()" (click)="generateAll()">{{ generatingAll() ? 'Gerando…' : 'Regenerar áudios' }}</button>
+      <p class="audio-batch__message" role="status" aria-live="polite">{{ batchMessage() || (data.isDemo(preparationId()) ? 'Demonstração: estes exemplos não possuem áudio.' : audio.error() || (freshnessSummary() ? freshnessSummary()!.missing + ' sem áudio.' : 'A atualização dos áudios não pôde ser verificada.')) }}</p>
     </section>
   }
 
-  <section aria-label="Respostas desta preparação">
-    <audio #media preload="none" (play)="playing.set(true)" (pause)="playing.set(false)" (timeupdate)="updatePlayback()" (loadedmetadata)="updatePlayback()" (ended)="stopPlayback()" (error)="playbackError.set('Falha ao carregar o áudio. Toque para tentar novamente.')"></audio>
+  <section aria-labelledby="responses-heading">
+    <h2 id="responses-heading" class="response-page__section-title">Respostas da Preparação</h2>
     @if (playbackError()) { <p class="status-message status-message--error" role="alert">{{ playbackError() }}</p> }
     <div class="response-grid">
       @for (response of responses(); track response.id; let index = $index) {
       <article class="card card--personalized response-card" [attr.data-order-id]="response.id" [attr.data-category]="response.id" [style.--card-accent]="cardColor(response.id, response.color)" [class.is-active]="selectedId() === response.id" [appLongPressOrder]="response.id" [orderDisabled]="data.isDemo(preparationId()) || orderSaving()" [class.is-organizing]="draggingId() === response.id" (orderStart)="holdStart($event)" (orderHover)="hoverOrder($event)" (orderDrop)="dropOrder($event)" (orderCancel)="draggingId.set(null); organizing.set(false)">
-      <button class="response-card__body" type="button" (click)="playCard(response)" [attr.aria-disabled]="organizing() ? 'true' : null" [attr.aria-keyshortcuts]="data.isDemo(preparationId()) ? null : 'Alt+ArrowLeft Alt+ArrowRight'" (keydown.alt.arrowleft)="$event.preventDefault(); !data.isDemo(preparationId()) && keyboardMove(response, -1)" (keydown.alt.arrowright)="$event.preventDefault(); !data.isDemo(preparationId()) && keyboardMove(response, 1)" [attr.aria-label]="(data.isDemo(preparationId()) || !audio.entries()[response.id]?.storage_path ? 'Visualizar ' : selectedId() === response.id && playing() ? 'Pausar ' : 'Reproduzir ') + response.title">
+      <div class="response-card__body">
         <span class="response-card__icon card__icon" aria-hidden="true"><app-card-icon [icon]="response.icon" /></span>
-        <span class="response-card__title card__title">
+        <span class="response-card__copy"><span class="response-card__title card__title">
           @if (!data.isDemo(preparationId())) { {{ response.title }} } @else { @switch (response.id) {
           @case ('about-me') { Sobre mim }
           @case ('experience') { Experiência }
@@ -56,16 +53,10 @@
           @case ('teamwork') { Equipe }
           @default { {{ response.title }} }
           } }
-        </span>
+        </span><span class="response-card__description">{{ response.answer }}</span></span>
       @if (audio.entries()[response.id]?.storage_path) {
         @if (selectedId() === response.id && playing()) {
         <span class="response-card__equalizer" aria-hidden="true"><i></i><i></i><i></i></span>
-        } @else {
-        <span class="response-card__audio" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path d="M4 10v4h3l5 4V6l-5 4H4Zm12-2a6 6 0 0 1 0 8m2-11a10 10 0 0 1 0 14" />
-          </svg>
-        </span>
         }
         @if (selectedId() === response.id) { <span class="response-card__status card__secondary">{{ connecting() ? 'Carregando…' : playing() ? 'Reproduzindo' : 'Pausado' }}</span> }
         @else if (audio.entries()[response.id]?.state === 'processing' || audio.entries()[response.id]?.state === 'pending') { <span class="response-card__status card__secondary">Gerando áudio</span> }
@@ -73,9 +64,12 @@
         @if (selectedId() === response.id) { <progress class="response-card__progress" [value]="elapsed()" [max]="duration() || 1" aria-label="Progresso do áudio"></progress> }
       } @else {
         @if (audio.entries()[response.id]?.state === 'processing') { <span class="response-card__spinner" aria-hidden="true"></span> }
-        <span class="response-card__status card__secondary">{{ data.isDemo(preparationId()) ? 'Ver resposta' : audio.loading() ? 'Consultando áudio…' : audio.error() ? 'Áudio indisponível' : audio.entries()[response.id]?.state === 'processing' || audio.entries()[response.id]?.state === 'pending' ? 'Gerando áudio' : audio.entries()[response.id]?.state === 'failed' ? 'Falha' : 'Sem áudio' }}</span>
+        @if (!data.isDemo(preparationId())) { <span class="response-card__status card__secondary">{{ audio.loading() ? 'Consultando áudio…' : audio.error() ? 'Áudio indisponível' : audio.entries()[response.id]?.state === 'processing' || audio.entries()[response.id]?.state === 'pending' ? 'Gerando áudio' : audio.entries()[response.id]?.state === 'failed' ? 'Falha' : 'Sem áudio' }}</span> }
       }
+      <button class="response-card__play" data-no-drag type="button" (click)="playCard(response)" [attr.aria-disabled]="organizing() ? 'true' : null" [attr.aria-keyshortcuts]="data.isDemo(preparationId()) ? null : 'Alt+ArrowLeft Alt+ArrowRight'" (keydown.alt.arrowleft)="$event.preventDefault(); !data.isDemo(preparationId()) && keyboardMove(response, -1)" (keydown.alt.arrowright)="$event.preventDefault(); !data.isDemo(preparationId()) && keyboardMove(response, 1)" [attr.aria-label]="(data.isDemo(preparationId()) || !audio.entries()[response.id]?.storage_path ? 'Visualizar ' : selectedId() === response.id && playing() ? 'Pausar ' : 'Reproduzir ') + response.title">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path [attr.d]="data.isDemo(preparationId()) || !audio.entries()[response.id]?.storage_path ? 'M7 12s2-3 5-3 5 3 5 3-2 3-5 3-5-3-5-3Zm5-1v2' : selectedId() === response.id && playing() ? 'M10 9v6m4-6v6' : 'm10 8 6 4-6 4Z'"/></svg>
       </button>
+      </div>
       @if (!organizing()) {
       <button class="card-menu-trigger" data-no-drag type="button" [attr.aria-label]="'Opções de ' + response.title" (click)="menu.set(response)">⋮</button>
       }
@@ -95,6 +89,7 @@
     }
   </section>
 </main>
+
 @if (viewing(); as response) {
   <div class="modal-backdrop" (click)="$event.target === $event.currentTarget && viewing.set(null)">
     <section appDialogFocus class="modal response-dialog" role="dialog" aria-modal="true" aria-labelledby="response-dialog-title" (keydown.escape)="viewing.set(null)">
@@ -111,8 +106,8 @@
       <h2 id="response-menu-title">{{ response.title }}</h2>
       <a [href]="'/preparations/' + preparationId() + '/responses/' + response.id + '/edit'" (click)="editResponse($event, response.id)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 20 4-1 11-11-3-3L5 16l-1 4Zm10-13 3 3" /></svg> Editar resposta</a>
       <button type="button" (click)="menu.set(null); viewing.set(response)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12s3-6 9-6 9 6 9 6-3 6-9 6-9-6-9-6Zm9 3a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z" /></svg> Visualizar resposta</button>
-      @if (!data.isDemo(preparationId()) && !audio.loading() && !audio.error() && (!audio.entries()[response.id] || audio.entries()[response.id]?.state === 'failed')) {
-        <button type="button" [disabled]="generatingId() !== null" (click)="menu.set(null); generate(response)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h3l5 4V6l-5 4H4Zm12-2a6 6 0 0 1 0 8m2-11a10 10 0 0 1 0 14" /></svg> {{ generatingId() === response.id ? 'Solicitando…' : audio.entries()[response.id]?.state === 'failed' ? 'Tentar novamente' : 'Gerar áudio' }}</button>
+      @if (!data.isDemo(preparationId()) && !audio.loading() && !audio.error()) {
+        <button type="button" [disabled]="generatingId() !== null || ['waiting', 'pending', 'processing'].includes(audio.entries()[response.id]?.state ?? '')" (click)="menu.set(null); generate(response)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h3l5 4V6l-5 4H4Zm12-2a6 6 0 0 1 0 8m2-11a10 10 0 0 1 0 14" /></svg> {{ generatingId() === response.id ? 'Solicitando…' : audio.entries()[response.id]?.storage_path ? 'Regenerar áudio' : audio.entries()[response.id]?.state === 'failed' ? 'Tentar novamente' : 'Gerar áudio' }}</button>
       }
       @if (!data.isDemo(preparationId())) { <button class="destructive" type="button" (click)="menu.set(null); deleteError.set(''); deleting.set(response)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m-9 0 1 13h10l1-13M10 10v7m4-7v7" /></svg> Excluir resposta</button> }
       <button type="button" (click)="menu.set(null)">Cancelar</button>
