@@ -56,12 +56,6 @@ begin
   spoken := regexp_replace(spoken, '\mSet\M', 'Sét', 'gi');
   spoken := regexp_replace(spoken, '\mMap\M', 'Mépi', 'gi');
   spoken := regexp_replace(spoken, '\mTAG\M', 'Tégui', 'gi');
-  spoken := regexp_replace(spoken, '\mBlazor\M', 'Blêizor', 'gi');
-  spoken := regexp_replace(spoken, '\mKubernetes\M', 'Kubernétis', 'gi');
-  spoken := regexp_replace(spoken, '\mKafka\M', 'Cáfka', 'gi');
-  spoken := regexp_replace(spoken, '\mSaaS\M', 'Sáss', 'gi');
-  spoken := regexp_replace(spoken, '\mAzure\M', 'Éjur', 'gi');
-  spoken := regexp_replace(spoken, '\mDevOps\M', 'Dev Óps', 'gi');
   spoken := regexp_replace(spoken, '\mREST\M', 'Rést', 'gi');
   spoken := regexp_replace(spoken, '\mHTTPS\M', 'Agá, Tê, Tê, Pê, Ésse', 'gi');
   spoken := regexp_replace(spoken, '\mHTTP\M', 'Agá, Tê, Tê, Pê', 'gi');
