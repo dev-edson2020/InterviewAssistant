@@ -1,40 +1,80 @@
 @if (preparation(); as current) {
 <main id="main-content" class="response-page" aria-labelledby="response-page-title">
-
-  <header class="response-page__header">
-    <div>
-      <h1 id="response-page-title">{{ current.title }}</h1>
-    </div>
-
-    <div class="response-page__actions">
-      <a class="button button--primary" aria-label="Nova resposta" title="Nova resposta" [routerLink]="['/preparations', preparationId(), 'responses', 'new']">
-        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <path d="M12 5v14M5 12h14" />
-        </svg>
-      </a>
-    </div>
-  </header>
+  <section class="active-preparation" aria-label="Preparação ativa">
+    <span class="active-preparation__icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none"><path d="m8 7-5 5 5 5m8-10 5 5-5 5M14 4l-4 16"/></svg>
+    </span>
+    <span class="active-preparation__copy">
+      <small>Preparação ativa</small>
+      <strong id="response-page-title">{{ current.title }}</strong>
+    </span>
+    <span class="active-preparation__chevron" aria-hidden="true">›</span>
+  </section>
 
   <app-notice [message]="notice()" [kind]="noticeKind()" (dismissed)="notice.set('')" />
 
   @if (!data.isDemo(preparationId()) && responses().length > 0) {
-    <section class="audio-batch" aria-label="Geração de áudios">
+    <section class="audio-batch" aria-label="Gerenciamento de áudios">
+      <div class="audio-batch__heading">
+        <span class="audio-batch__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M4 10v4h3l5 4V6l-5 4H4Zm12-2a6 6 0 0 1 0 8m2-11a10 10 0 0 1 0 14"/></svg>
+        </span>
+        <div>
+          <h2>Gerenciamento de Áudios</h2>
+          <p>Áudios das respostas em formato de entrevista</p>
+        </div>
+      </div>
+      <div class="audio-batch__stats">
+        <div class="audio-batch__stat">
+          <span class="audio-batch__stat-value audio-batch__stat-value--success">
+            <svg viewBox="0 0 24 24" fill="none"><path d="m7 12 3 3 7-7"/></svg>{{ batchDone() }}
+          </span>
+          <small>Atualizados</small>
+        </div>
+        <div class="audio-batch__stat">
+          <span class="audio-batch__stat-value">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M20 7v5h-5M4 17v-5h5M5.6 9A7 7 0 0 1 18 6l2 2M4 16l2 2a7 7 0 0 0 12.4-3"/></svg>{{ responses().length - batchDone() }}
+          </span>
+          <small>Alterados</small>
+        </div>
+        <div class="audio-batch__stat">
+          <span class="audio-batch__stat-value">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M3 10v4m4-8v12m4-16v20m4-15v10m4-7v4m3-6v8"/></svg>{{ responses().length }}
+          </span>
+          <small>Total</small>
+        </div>
+      </div>
       <div class="audio-batch__progress-track">
         <progress [value]="batchDone()" [max]="responses().length" aria-label="Progresso dos áudios"></progress>
       </div>
-      <div class="audio-batch__row">
-        <span class="audio-batch__status">{{ batchDone() }}/{{ responses().length }} áudios@if (batchActive() > 0) { · {{ batchActive() }} na fila }@if (batchFailed() > 0) { · {{ batchFailed() }} com falha }</span>
-        <button class="audio-batch__action audio-batch__button" type="button" [disabled]="generatingAll()" (click)="generateAll()">
-          @if (generatingAll()) { Gerando… }
-          @else if (batchComplete()) { Regenerar todos os áudios }
-          @else if (batchActive() > 0 || batchFailed() > 0) { Retomar geração }
-          @else { Gerar todos os áudios }
-        </button>
-      </div>
+      <button class="audio-batch__action" type="button" [disabled]="generatingAll()" (click)="generateAll()">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M5.6 9A7 7 0 0 1 18 6l2 2M4 16l2 2a7 7 0 0 0 12.4-3"/></svg>
+        @if (generatingAll()) { Gerando áudios… }
+        @else if (batchComplete()) { Regenerar áudios }
+        @else if (batchActive() > 0 || batchFailed() > 0) { Retomar geração }
+        @else { Gerar áudios }
+      </button>
       @if (batchMessage()) { <p class="audio-batch__message" role="status" aria-live="polite">{{ batchMessage() }}</p> }
+      @else if (responses().length > batchDone()) { <p class="audio-batch__hint">Há {{ responses().length - batchDone() }} respostas que precisam de áudio. Gere ou atualize os áudios para manter tudo atualizado.</p> }
+      @else { <p class="audio-batch__hint">Todos os áudios desta preparação estão atualizados.</p> }
     </section>
   }
 
+  <header class="response-section-heading">
+    <span class="response-section-heading__icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></svg>
+    </span>
+    <div>
+      <h2>Respostas da Preparação</h2>
+      <p>Revise, edite e ouça suas respostas</p>
+    </div>
+    <a class="response-page__add" aria-label="Nova resposta" title="Nova resposta" [routerLink]="['/preparations', preparationId(), 'responses', 'new']">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+    </a>
+  </header>
+
+  @if (loading()) { <p class="response-page__loading" role="status">Carregando respostas…</p> }
+  @if (error()) { <p class="status-message status-message--error" role="alert">{{ error() }}</p> }
   <section aria-label="Respostas desta preparação">
     <audio #media preload="none" (play)="playing.set(true)" (pause)="playing.set(false)" (timeupdate)="updatePlayback()" (loadedmetadata)="updatePlayback()" (ended)="stopPlayback()" (error)="playbackError.set('Falha ao carregar o áudio. Toque para tentar novamente.')"></audio>
     @if (playbackError()) { <p class="status-message status-message--error" role="alert">{{ playbackError() }}</p> }
@@ -141,3 +181,18 @@
   </section>
 </main>
 }
+
+<nav class="mobile-bottom-nav" aria-label="Navegação principal">
+  <a class="mobile-bottom-nav__item" href="#main-content" aria-current="page">
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7h-6v7H4a1 1 0 0 1-1-1V10Z"/></svg><span>Início</span>
+  </a>
+  <a class="mobile-bottom-nav__item" routerLink="/">
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></svg><span>Preparações</span>
+  </a>
+  <a class="mobile-bottom-nav__item" [routerLink]="['/preparations', preparationId(), 'responses']" aria-current="page">
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 10v4m4-8v12m4-16v20m4-15v10m4-7v4m3-6v8"/></svg><span>Respostas</span>
+  </a>
+  <a class="mobile-bottom-nav__item" routerLink="/configuracoes">
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.6a8 8 0 0 1-1.5.9l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.5-.9l-1.7.6-1.4-2.4 1.4-1.1a7 7 0 0 1 0-1.8l-1.4-1.1 1.4-2.4 1.7.6a8 8 0 0 1 1.5-.9l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.5.9l1.7-.6 1.4 2.4-1.4 1.1a7 7 0 0 1 0 1.8Z"/></svg><span>Ajustes</span>
+  </a>
+</nav>
