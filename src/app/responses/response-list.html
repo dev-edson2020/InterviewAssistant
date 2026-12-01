@@ -42,7 +42,7 @@
             @let status = audioStatus(response.id);
             @if (status.action) {
               <button type="button" class="response-card__audio-state response-card__audio-state--action" [attr.data-state]="status.kind" data-no-drag [disabled]="organizing() || generatingId() !== null" (click)="generate(response)" [attr.aria-label]="status.label + ': ' + response.title" [title]="status.kind === 'warning' ? 'Regenerar áudio' : status.label"><span aria-hidden="true">↻</span> {{ status.label }}</button>
-            } @else {
+            } @else if (status.kind !== 'success') {
               <span class="response-card__audio-state" [attr.data-state]="status.kind"><span class="response-card__state-dot" aria-hidden="true"></span>{{ status.label }}</span>
             }
           }

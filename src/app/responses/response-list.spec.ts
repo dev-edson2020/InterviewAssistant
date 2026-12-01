@@ -161,7 +161,8 @@ describe('reprodução nos cards', () => {
     entries.set({ one: { storage_path: 'one.mp3', state: 'failed', duration_seconds: 10 } }); harness.detectChanges();
     expect(state()).toContain('Tentar novamente');
     entries.set({ one: { storage_path: 'new.mp3', state: 'ready', duration_seconds: 10 } }); freshness.set({ one: 'updated' }); harness.detectChanges();
-    expect(state()).toBe('Áudio atualizado');
+    expect(root.querySelector('.response-card__audio-state')).toBeNull();
+    expect(root.querySelector('.response-card__play')).not.toBeNull();
   });
 
   it('não oferece geração repetida enquanto aguarda o agente', async () => {
