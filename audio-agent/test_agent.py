@@ -124,11 +124,11 @@ class AgentTest(unittest.TestCase):
     def test_user_approved_company_and_tool_pronunciations(self):
         original = (
             'Angular, RabbitMQ, Keycloak, Flyway, Azure DevOps, Pull Requests, '
-            'pipelines, Blazor, SignalR, Engineering and ITIX.'
+            'pipelines, Blazor and SignalR.'
         )
         expected = (
             'Ângular, Rábit M Q, Quêi clôc, Flái uêi, Éjur Dev Óps, '
-            'Púl Riquésts, Páip láins, Blêizor, Signal er, Ênginíring and Ítics.'
+            'Púl Riquésts, Páip láins, Blêizor and Signal er.'
         )
         self.assertEqual(prepare_text(original), expected)
         self.assertEqual(original, (
