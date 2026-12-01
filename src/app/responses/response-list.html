@@ -47,12 +47,12 @@
       <div class="audio-batch__progress-track">
         <progress [value]="batchDone()" [max]="responses().length" aria-label="Progresso dos áudios"></progress>
       </div>
-      <button class="audio-batch__action" type="button" [disabled]="generatingAll()" (click)="generateAll()">
+      <button class="audio-batch__action audio-batch__button" type="button" [disabled]="generatingAll()" (click)="generateAll()">
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M5.6 9A7 7 0 0 1 18 6l2 2M4 16l2 2a7 7 0 0 0 12.4-3"/></svg>
         @if (generatingAll()) { Gerando áudios… }
         @else if (batchComplete()) { Regenerar áudios }
         @else if (batchActive() > 0 || batchFailed() > 0) { Retomar geração }
-        @else { Gerar áudios }
+        @else { Gerar todos os áudios }
       </button>
       @if (batchMessage()) { <p class="audio-batch__message" role="status" aria-live="polite">{{ batchMessage() }}</p> }
       @else if (responses().length > batchDone()) { <p class="audio-batch__hint">Há {{ responses().length - batchDone() }} respostas que precisam de áudio. Gere ou atualize os áudios para manter tudo atualizado.</p> }
