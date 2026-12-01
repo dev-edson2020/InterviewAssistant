@@ -20,6 +20,7 @@ begin
   spoken := regexp_replace(spoken, '\mFront[- ]?end\M', 'Frânt end', 'gi');
   spoken := regexp_replace(spoken, '\mPostgreSQL\M', 'Póst-gres Quê Éle', 'gi');
   spoken := regexp_replace(spoken, '\mMySQL\M', 'Mai Ésse Quê Éle', 'gi');
+  spoken := regexp_replace(spoken, '\mOracle\M', 'Óracle', 'gi');
   spoken := regexp_replace(spoken, '\mPostgres\M', 'Póst-gres', 'gi');
   spoken := regexp_replace(spoken, '\mMudBlazor\M', 'Mâd Blêizor', 'gi');
   spoken := regexp_replace(spoken, '\mTypeScript\M', 'Táip Script', 'gi');
