@@ -155,14 +155,15 @@ describe('ResponseEditor', () => {
     await harness.fixture.whenStable(); harness.detectChanges();
     const root = harness.routeNativeElement!;
     (root.querySelector('.appearance__toggle') as HTMLButtonElement).click(); harness.detectChanges();
+    expect(root.querySelector('[data-tab="colors"]')).toBeNull();
+    expect(root.querySelector('.appearance__colors')).toBeNull();
+    expect(root.querySelector('.appearance__toggle-summary')?.textContent).not.toContain('#');
     (root.querySelector('[aria-label="Equipe"]') as HTMLButtonElement).click();
-    (root.querySelector('[data-tab="colors"]') as HTMLButtonElement).click(); harness.detectChanges();
-    (root.querySelectorAll<HTMLButtonElement>('.appearance__colors button')[1]).click();
     const answer = root.querySelector<HTMLTextAreaElement>('textarea[name=answer]')!;
     if (changeAnswer) { answer.value = 'Texto alterado'; answer.dispatchEvent(new Event('input')); }
     root.querySelector('form')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
     await harness.fixture.whenStable();
-    expect(saveResponse).toHaveBeenCalledWith('angular', expect.objectContaining({ icon: 'team', color: '#7C3AED', answer: changeAnswer ? 'Texto alterado' : 'Conte?do' }), expect.anything());
+    expect(saveResponse).toHaveBeenCalledWith('angular', expect.objectContaining({ icon: 'team', color: '#2979FF', answer: changeAnswer ? 'Texto alterado' : 'Conte?do' }), expect.anything());
     if (changeAnswer) expect(enqueue).toHaveBeenCalledWith('r', true);
     else expect(enqueue).not.toHaveBeenCalled();
   });
