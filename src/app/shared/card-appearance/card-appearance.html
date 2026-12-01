@@ -12,15 +12,6 @@
     <span class="appearance__chevron" [class.appearance__chevron--open]="expanded" aria-hidden="true"><svg viewBox="0 0 20 20" focusable="false"><path d="m5 7.5 5 5 5-5" /></svg></span>
   </button>
   @if (expanded) {
-  <div class="appearance__selection">
-    <app-card-icon [icon]="icon" />
-    <span>{{ selected?.label || icon }}</span>
-    @if (showColors) {
-      <span class="appearance__separator" aria-hidden="true"></span>
-      <span class="appearance__swatch" [style.background]="color" aria-hidden="true"></span>
-      <span>{{ color }}</span>
-    }
-  </div>
   @if (showColors) {
   <div class="appearance__tabs" role="tablist" aria-label="Personalização do card">
     <button type="button" role="tab" data-tab="icons" [id]="id + '-icons'" [attr.aria-controls]="id + '-panel'" [attr.aria-selected]="tab === 'icons'" [attr.tabindex]="tab === 'icons' ? 0 : -1" [disabled]="disabled" (click)="switchTab('icons')" (keydown.arrowright)="$event.preventDefault(); switchTab('colors', true)" (keydown.arrowleft)="$event.preventDefault(); switchTab('colors', true)">Ícones</button>

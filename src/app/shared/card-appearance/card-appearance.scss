@@ -2,11 +2,9 @@
 
 .appearance { border: 1px solid t.$color-border; border-radius: 14px; padding: 16px; background: t.$color-surface; }
 .appearance__title { margin: 0 0 12px; color: t.$color-text; font-size: 1rem; font-weight: 600; }
-.appearance__selection { display: flex; align-items: center; gap: 8px; min-width: 0; margin-bottom: 12px; color: t.$color-text-muted; font-size: .8rem; }
 .appearance__selected-icon, .appearance__logo { display: inline-block; width: 22px; height: 22px; flex: none; }
 .appearance__logo { background: currentColor; mask-size: contain; mask-repeat: no-repeat; mask-position: center; }
 .appearance svg { width: 22px; height: 22px; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-.appearance__separator { height: 18px; border-left: 1px solid t.$color-border; }
 .appearance__swatch { width: 16px; height: 16px; border-radius: 50%; flex: none; }
 .appearance__tabs { display: flex; padding: 4px; gap: 4px; background: t.$color-background; border-radius: 10px; }
 .appearance__tabs button { flex: 1; min-height: 48px; color: t.$color-text-muted; border: 0; border-radius: 7px; background: transparent; font: inherit; cursor: pointer; }
