@@ -5,7 +5,6 @@ import { InterviewDataService, interviewDataMessage } from '../core/services/int
 import { Preparation } from '../core/models/preparation.model';
 import { ResponseCard } from '../core/models/response-card.model';
 import { AudioLibrary } from '../core/services/audio-library.service';
-import { AudioBatch } from '../core/services/audio-batch';
 import { AudioPlayback } from '../core/services/audio-playback.service';
 import { cardColor } from '../core/models/card-colors';
 import { DeletionService } from '../core/services/deletion.service';
@@ -55,32 +54,7 @@ export class ResponseList {
   protected readonly duration = this.playback.duration;
   protected readonly playbackError = signal('');
   protected readonly generatingId = signal<string | null>(null);
-  private readonly batch = new AudioBatch(this.audio, this.data, this.destroyRef);
-  protected readonly generatingAll = this.batch.generatingAll;
-  protected readonly batchMessage = this.batch.batchMessage;
-  protected readonly freshnessSummary = computed(() => {
-    if (this.data.isDemo(this.preparationId())) return null;
-    const states = this.audio.freshness?.() ?? {};
-    const values = this.responses().map((response) => states[response.id] ?? 'unknown');
-    if (values.includes('unknown')) return null;
-    return {
-      updated: values.filter((state) => state === 'updated').length,
-      changed: values.filter((state) => state === 'changed').length,
-      missing: values.filter((state) => state === 'missing').length,
-    };
-  });
-  protected readonly batchDone = computed(() => this.responses().filter((response) => {
-    const entry = this.audio.entries()[response.id];
-    return entry?.state === 'ready' && !!entry.storage_path;
-  }).length);
-  protected readonly batchActive = computed(() => this.responses().filter((response) =>
-    ['waiting', 'pending', 'processing'].includes(this.audio.entries()[response.id]?.state ?? ''),
-  ).length);
-  protected readonly batchFailed = computed(() => this.responses().filter((response) =>
-    this.audio.entries()[response.id]?.state === 'failed',
-  ).length);
-  protected readonly batchComplete = computed(() => this.responses().length > 0 &&
-    this.batchDone() === this.responses().length && this.batchActive() === 0);
+
 
   protected readonly viewing = signal<ResponseCard | null>(null);
   protected readonly deleting = signal<ResponseCard | null>(null);
@@ -166,10 +140,6 @@ export class ResponseList {
     try { await this.audio.enqueue(response.id, !!this.audio.entries()[response.id]?.storage_path); }
     catch (error) { this.playbackError.set(error instanceof Error ? error.message : 'Falha ao solicitar áudio.'); }
     finally { if (!this.destroyRef.destroyed) this.generatingId.set(null); }
-  }
-
-  protected generateAll(): Promise<void> {
-    return this.batch.generateAll(this.preparationId(), () => this.responses());
   }
 
   protected async deleteResponse(response: ResponseCard): Promise<void> {
