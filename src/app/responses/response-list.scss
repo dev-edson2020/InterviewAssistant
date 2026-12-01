@@ -5,34 +5,14 @@
   @include mixins.content-container;
   padding: tokens.$space-4 tokens.$app-content-horizontal-mobile calc(96px + env(safe-area-inset-bottom, 0px));
   &__header { display: flex; align-items: center; justify-content: space-between; gap: tokens.$space-3; margin-block-end: tokens.$space-4; }
-  &__header h1 { overflow-wrap: anywhere; font-size: tokens.$font-size-2xl; line-height: tokens.$line-height-tight; }
+  &__heading { display: grid; min-inline-size: 0; gap: tokens.$space-1; }
+  &__back { inline-size: fit-content; color: tokens.$color-text-secondary; font-size: tokens.$font-size-xs; text-decoration: none; }
+  &__back:focus-visible { @include mixins.focus-ring; }
+  &__heading small { color: tokens.$color-text-secondary; font-size: tokens.$font-size-xs; }
+  &__header h1 { overflow-wrap: anywhere; font-size: tokens.$font-size-xl; line-height: tokens.$line-height-tight; }
   &__actions .button { inline-size: 48px; min-inline-size: 48px; min-block-size: 48px; padding: 0; }
   &__actions svg { inline-size: tokens.$icon-size-md; stroke: currentColor; stroke-linecap: round; stroke-width: tokens.$icon-stroke; }
   &__demo-note { margin-block-start: tokens.$space-4; font-size: tokens.$font-size-sm; color: tokens.$color-text-secondary; }
-}
- .active-preparation {
-  display: flex; flex: 1; min-inline-size: 0; align-items: center; gap: tokens.$space-3; padding: tokens.$space-3;
-  border: 1px solid tokens.$color-primary-border; border-radius: tokens.$radius-md; background: tokens.$color-surface; color: tokens.$color-text; text-decoration: none;
-  &__icon { display: grid; flex: none; place-items: center; inline-size: 40px; block-size: 40px; border-radius: tokens.$radius-sm; background: tokens.$color-primary-subtle; color: tokens.$color-primary; }
-  &__icon app-card-icon { inline-size: 24px; block-size: 24px; }
-  &__copy { flex: 1; min-inline-size: 0; }
-  &__copy small { font-size: tokens.$font-size-xs; }
-  &__copy h1 { font-size: tokens.$font-size-md; overflow-wrap: anywhere; }
-  &__arrow { font-size: tokens.$font-size-xl; color: tokens.$color-text-secondary; }
-}
-.audio-batch {
-  display: grid; gap: tokens.$space-3; padding: tokens.$space-4; border: 1px solid tokens.$color-border; border-radius: tokens.$radius-md; background: tokens.$color-surface;
-  &__heading { display: flex; align-items: center; gap: tokens.$space-3; }
-  &__heading svg { flex: none; inline-size: 32px; block-size: 32px; padding: 6px; border-radius: tokens.$radius-sm; background: tokens.$color-primary-subtle; color: tokens.$color-primary; stroke: currentColor; stroke-width: 1.8; }
-  &__heading h2 { font-size: tokens.$font-size-md; }
-  &__heading p, &__message { font-size: tokens.$font-size-xs; line-height: tokens.$line-height-normal; }
-  &__metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: tokens.$space-2; border-radius: tokens.$radius-sm; background: tokens.$color-background; }
-  &__metrics div { display: grid; justify-items: center; gap: tokens.$space-1; font-size: tokens.$font-size-xs; }
-  &__metrics div + div { border-inline-start: 1px solid tokens.$color-border; }
-  &__metrics strong { color: tokens.$color-text; font-size: tokens.$font-size-sm; }
-  &__metrics span { color: tokens.$color-text-secondary; }
-  &__button { inline-size: 100%; }
-  &__message { text-align: center; }
 }
 .response-page__section-title { margin-block: tokens.$space-6 tokens.$space-3; font-size: tokens.$font-size-lg; }
 .response-grid { display: grid; grid-template-columns: 1fr; gap: tokens.$space-2; }

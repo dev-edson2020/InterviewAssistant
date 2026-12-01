@@ -95,36 +95,25 @@ describe('reprodução nos cards', () => {
     vi.restoreAllMocks();
   }, 15000);
 
-  it('regenera em lote os áudios existentes e gera os que faltam', async () => {
-    const responses = [
-      { id: 'ready', title: 'Já pronto', answer: 'Texto', category: 'Geral', icon: 'code', audioAvailable: false },
-      { id: 'missing', title: 'Sem áudio', answer: 'Texto', category: 'Geral', icon: 'code', audioAvailable: false },
-    ];
-    const entries = signal({ ready: { response_id: 'ready', storage_path: 'ready.mp3', state: 'ready', duration_seconds: 12 } });
-    const enqueue = vi.fn(async (id: string) => {
-      entries.update((current) => ({ ...current, [id]: { response_id: id, storage_path: id + '.mp3', state: 'ready', duration_seconds: 10 } }));
-    });
-    const audio = { entries, open: () => {}, error: signal(''), loading: signal(false), refresh: vi.fn(async () => {}),
-      enqueue, url: vi.fn() };
+  it('mantém a tela de respostas focada nos cards, sem painel de gerenciamento em lote', async () => {
+    const response = { id: 'one', title: 'Resposta', answer: 'Texto', category: 'Geral', icon: 'code', audioAvailable: false };
+    const entries = signal({});
     TestBed.configureTestingModule({ providers: [provideRouter([
       { path: 'preparations/:preparationId/responses', component: ResponseList },
     ]), {
-      provide: InterviewDataService, useValue: { isDemo: () => false, getResponses: () => responses,
+      provide: InterviewDataService, useValue: { isDemo: () => false, getResponses: () => [response],
         loadPreparation: async () => ({ id: 'p', title: 'Preparação' }), loadResponses: async () => {} },
     }] });
-    TestBed.overrideComponent(ResponseList, { set: { providers: [{ provide: AudioLibrary, useValue: audio }] } });
+    TestBed.overrideComponent(ResponseList, { set: { providers: [{ provide: AudioLibrary, useValue: {
+      entries, open: () => {}, error: signal(''), loading: signal(false),
+    } }] } });
     const harness = await RouterTestingHarness.create('/preparations/p/responses');
-    await harness.fixture.whenStable();
-    harness.detectChanges();
-    const button = harness.routeNativeElement!.querySelector<HTMLButtonElement>('.audio-batch__button')!;
-    expect(button.textContent).toContain('Regenerar áudios');
-    button.click();
-    await harness.fixture.whenStable();
-    harness.detectChanges();
-    expect(enqueue).toHaveBeenCalledTimes(2);
-    expect(enqueue).toHaveBeenNthCalledWith(1, 'ready', true);
-    expect(enqueue).toHaveBeenNthCalledWith(2, 'missing', false);
-    expect(harness.routeNativeElement!.querySelector('.audio-batch__message')?.textContent).toContain('Todos os áudios');
+    await harness.fixture.whenStable(); harness.detectChanges();
+    const root = harness.routeNativeElement!;
+    expect(root.querySelector('.audio-batch')).toBeNull();
+    expect(root.querySelector('.active-preparation')).toBeNull();
+    expect(root.querySelector('.response-card')).not.toBeNull();
+    expect(root.querySelector('#responses-heading')?.textContent).toContain('Suas respostas');
   });
 
   it('permite regenerar individualmente um áudio existente pelo menu', async () => {

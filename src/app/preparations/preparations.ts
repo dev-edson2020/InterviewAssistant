@@ -35,7 +35,6 @@ export class Preparations implements OnInit {
   protected readonly createOpen = signal(false);
   protected readonly newTitle = signal('');
   protected readonly colors = CARD_COLORS;
-  protected readonly cardColor = cardColor;
   protected readonly newColor = signal<string>(CARD_COLORS[0]);
   protected readonly notice = signal('');
   protected readonly loading = signal(true);

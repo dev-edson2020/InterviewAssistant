@@ -1,4 +1,3 @@
-@use 'sass:map';
 @use '../../styles/mixins' as mixins;
 @use '../../styles/tokens' as tokens;
 
@@ -99,8 +98,10 @@
   gap: tokens.$space-2;
   padding: tokens.$space-3 tokens.$space-12 tokens.$space-3 tokens.$space-4;
   overflow: hidden;
+  border: tokens.$border-width solid tokens.$color-primary-border;
   border-radius: tokens.$radius-lg;
-  box-shadow: none;
+  background: linear-gradient(145deg, tokens.$color-card, tokens.$color-surface);
+  box-shadow: tokens.$shadow-sm;
   color: tokens.$color-text;
   text-align: start;
   text-decoration: none;
@@ -121,7 +122,8 @@
     place-items: center;
     border: 0;
     border-radius: tokens.$radius-sm;
-    background: color-mix(in srgb, var(--card-accent) 20%, transparent);
+    background: tokens.$color-primary-subtle;
+    color: tokens.$color-primary;
 
     app-card-icon { inline-size: tokens.$icon-size-lg + tokens.$space-2; block-size: tokens.$icon-size-lg + tokens.$space-2; }
 
@@ -130,7 +132,7 @@
 
   &__brand-pair { display: flex; align-items: center; gap: tokens.$space-1; }
   &__brand-pair svg { inline-size: tokens.$icon-size-lg; block-size: tokens.$icon-size-lg; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: tokens.$icon-stroke; }
-  &__brand-pair svg:last-child { color: #{map.get(tokens.$preparation-category-colors, 'angular')}; }
+  &__brand-pair svg:last-child { color: tokens.$color-primary; }
 
   &__title { display: block; min-inline-size: 0; color: tokens.$color-text; font-size: tokens.$font-size-sm; font-weight: 700; line-height: tokens.$line-height-tight; overflow-wrap: anywhere; text-wrap: balance; }
 
@@ -138,9 +140,10 @@
     margin-inline-start: auto;
     white-space: nowrap;
     padding: 3px tokens.$space-2;
-    border: tokens.$border-width solid rgba(tokens.$color-white, tokens.$opacity-surface);
+    border: tokens.$border-width solid tokens.$color-border;
     border-radius: tokens.$radius-pill;
-    background: rgba(tokens.$color-white, tokens.$opacity-subtle);
+    background: tokens.$color-background;
+    color: tokens.$color-text-secondary;
     font-size: tokens.$font-size-xs;
     font-weight: 600;
   }
