@@ -244,7 +244,8 @@
 @media (min-width: tokens.$breakpoint-tablet) { .sheet-backdrop { align-items: center; padding: tokens.$space-4; } .bottom-sheet { border-radius: tokens.$radius-xl; } }
 .bottom-sheet::before { content: ''; justify-self: center; width: 36px; height: 4px; margin-block: 0 tokens.$space-3; border-radius: tokens.$radius-pill; background: tokens.$color-text-muted; }
 .bottom-sheet h2 { padding: 0 tokens.$space-3 tokens.$space-3; font-size: tokens.$font-size-lg; overflow-wrap: anywhere; }
-.bottom-sheet button, .bottom-sheet a { display: flex; align-items: center; min-height: 48px; padding: tokens.$space-3; border: 0; border-radius: tokens.$radius-sm; background: transparent; color: tokens.$color-text; font: inherit; text-decoration: none; text-align: start; }
+.bottom-sheet button, .bottom-sheet a { display: flex; align-items: center; min-height: 48px; padding: tokens.$space-3; border: 0; border-radius: tokens.$radius-sm; background: transparent; color: tokens.$color-text; font: inherit; text-decoration: none; text-align: start; cursor: pointer; }
+.bottom-sheet button:disabled { cursor: not-allowed; }
 .bottom-sheet :is(button, a) svg { flex: none; width: 20px; height: 20px; margin-inline-end: tokens.$space-3; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 2; }
 .bottom-sheet .destructive { color: tokens.$color-error; }
 .bottom-sheet :is(button, a):focus-visible { @include mixins.focus-ring; }
