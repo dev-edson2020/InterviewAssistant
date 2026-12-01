@@ -202,7 +202,7 @@ export class ResponseList {
       for (const response of this.responses()) {
         if (this.destroyRef.destroyed) return;
         let entry = this.audio.entries()[response.id];
-        if (entry?.state === 'ready' && entry.storage_path) continue;
+        const replaceReadyAudio = entry?.state === 'ready' && !!entry.storage_path;
         if (['waiting', 'pending', 'processing'].includes(entry?.state ?? '')) continue;
 
         while (!this.destroyRef.destroyed) {
@@ -210,12 +210,12 @@ export class ResponseList {
             this.batchMessage.set('Aguardando espaço na fila de áudio…');
             if (!await this.waitForBatch('slot')) return;
             entry = this.audio.entries()[response.id];
-            if (entry?.state === 'ready' && entry.storage_path) break;
+            if (entry?.state === 'ready' && entry.storage_path && !replaceReadyAudio) break;
             if (['waiting', 'pending', 'processing'].includes(entry?.state ?? '')) break;
             continue;
           }
           try {
-            await this.audio.enqueue(response.id, !!entry?.storage_path);
+            await this.audio.enqueue(response.id, replaceReadyAudio || !!entry?.storage_path);
             queueFullSeconds = 0;
             this.batchMessage.set('Pedidos enviados. ' + this.batchDone() + ' de ' + this.responses().length + ' áudios prontos.');
             break;
