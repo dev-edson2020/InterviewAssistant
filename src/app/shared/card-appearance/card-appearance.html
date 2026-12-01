@@ -15,8 +15,8 @@
   <div class="appearance__selection">
     <app-card-icon [icon]="icon" />
     <span>{{ selected?.label || icon }}</span>
-    <span class="appearance__separator" aria-hidden="true"></span>
     @if (showColors) {
+      <span class="appearance__separator" aria-hidden="true"></span>
       <span class="appearance__swatch" [style.background]="color" aria-hidden="true"></span>
       <span>{{ color }}</span>
     }
@@ -27,7 +27,7 @@
     <button type="button" role="tab" data-tab="colors" [id]="id + '-colors'" [attr.aria-controls]="id + '-panel'" [attr.aria-selected]="tab === 'colors'" [attr.tabindex]="tab === 'colors' ? 0 : -1" [disabled]="disabled" (click)="switchTab('colors')" (keydown.arrowright)="$event.preventDefault(); switchTab('icons', true)" (keydown.arrowleft)="$event.preventDefault(); switchTab('icons', true)">Cores</button>
   </div>
   }
-  <div class="appearance__panel" role="tabpanel" [id]="id + '-panel'" [attr.aria-labelledby]="id + '-' + tab">
+  <div class="appearance__panel" [attr.role]="showColors ? 'tabpanel' : 'group'" [id]="id + '-panel'" [attr.aria-labelledby]="showColors ? id + '-' + tab : null" [attr.aria-label]="showColors ? null : 'Selecionar ícone'">
     @if (tab === 'icons') {
       @for (category of categories; track category.label) {
         <h3 class="appearance__category">{{ category.label }}</h3>
