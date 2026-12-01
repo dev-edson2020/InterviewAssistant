@@ -119,7 +119,7 @@ class AgentTest(unittest.TestCase):
         self.assertEqual(prepare_text(original), expected)
         self.assertEqual(original, (
             'APIs REST, API, RabbitMQ, Keycloak, Flyway, Docker, PostgreSQL, '
-            'MySQL, SQL Server, SQL, Spring Boot, Angular, TypeScript, C# e .NET.'
+            'MySQL, Oracle, SQL Server, SQL, Spring Boot, Angular, TypeScript, C# e .NET.'
         ))
 
     def test_interview_cards_terms_receive_speech_aliases(self):
