@@ -94,6 +94,30 @@ describe('reprodução nos cards', () => {
     expect(harness.routeNativeElement!.querySelector('.audio-batch__message')?.textContent).toContain('Todos os áudios');
   });
 
+  it('permite regenerar um áudio pronto usando substituição explícita', async () => {
+    const response = { id: 'r', title: 'RabbitMQ', answer: 'Texto', category: 'Geral', icon: 'code', audioAvailable: true };
+    const entries = signal({ r: { response_id: 'r', storage_path: 'old.mp3', state: 'ready', duration_seconds: 10 } });
+    const enqueue = vi.fn(async () => {});
+    const audio = { entries, open: () => {}, error: signal(''), loading: signal(false), enqueue, refresh: vi.fn(async () => {}) };
+    TestBed.configureTestingModule({ providers: [provideRouter([
+      { path: 'preparations/:preparationId/responses', component: ResponseList },
+    ]), {
+      provide: InterviewDataService, useValue: { isDemo: () => false, getResponses: () => [response],
+        loadPreparation: async () => ({ id: 'p', title: 'Preparação' }), loadResponses: async () => {} },
+    }] });
+    TestBed.overrideComponent(ResponseList, { set: { providers: [{ provide: AudioLibrary, useValue: audio }] } });
+    const harness = await RouterTestingHarness.create('/preparations/p/responses');
+    await harness.fixture.whenStable(); harness.detectChanges();
+    (harness.routeNativeElement!.querySelector('.card-menu-trigger') as HTMLButtonElement).click();
+    harness.detectChanges();
+    const regenerate = [...harness.routeNativeElement!.querySelectorAll<HTMLButtonElement>('.bottom-sheet button')]
+      .find((button) => button.textContent?.includes('Regenerar áudio'));
+    expect(regenerate).toBeTruthy();
+    regenerate!.click();
+    await harness.fixture.whenStable();
+    expect(enqueue).toHaveBeenCalledWith('r', true);
+  });
+
   it('não oferece geração repetida enquanto aguarda o agente', async () => {
     const entries = signal({ one: { storage_path: null, state: 'waiting', duration_seconds: null } });
     const responses = [{ id: 'one', title: 'Teste final', answer: 'Texto', category: 'Geral', icon: 'code', audioAvailable: false }];
