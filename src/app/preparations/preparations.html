@@ -21,6 +21,7 @@
       <p class="status-message status-message--error" role="alert">{{ loadError() }}</p>
       <button type="button" class="button button--secondary" (click)="load()">Tentar novamente</button>
     }
+    @if (!loading()) {
     <div class="preparation-grid">
       @for (preparation of cards(); track preparation.id; let index = $index) {
         <div class="preparation-item" [attr.data-order-id]="preparation.id" [appLongPressOrder]="preparation.id" [orderDisabled]="data.isDemo(preparation.id) || saving()" [class.is-organizing]="draggingId() === preparation.id" (orderStart)="holdStart($event)" (orderHover)="hoverOrder($event)" (orderDrop)="dropOrder($event)" (orderCancel)="draggingId.set(null); organizing.set(false)">
@@ -41,6 +42,7 @@
         Use Nova preparação para salvar sua primeira coleção na conta.
       }
     </p> }
+    }
   </section>
 </main>
 
