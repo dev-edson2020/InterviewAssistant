@@ -42,7 +42,7 @@ describe('AppNavigation', () => {
     expect(router.url).toBe('/preparations');
     const links = Array.from(fixture.nativeElement.querySelectorAll('nav a')) as HTMLAnchorElement[];
     expect(links).toHaveLength(1);
-    expect(links.map(link => link.textContent.trim())).toEqual(['Preparações']);
+    expect(links.map(link => link.textContent.trim())).toEqual(['Início']);
     expect(fixture.nativeElement.querySelector('a[href="/configuracoes"]')).toBeNull();
     expect(fixture.nativeElement.querySelector('.app-navigation__unavailable')).toBeNull();
     expect(fixture.nativeElement.querySelector('a[href="/preparations"]').getAttribute('aria-current')).toBe('page');
