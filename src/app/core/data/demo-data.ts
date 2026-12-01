@@ -45,7 +45,7 @@ export const DEMO_RESPONSES: ResponseCard[] = [
     title: 'Sobre mim',
     category: 'Apresentação',
     answer:
-      'Sou uma pessoa desenvolvedora de software com experiência em criar soluções claras e confiáveis. Gosto de aprender, colaborar com o time e transformar necessidades em entregas úteis.',
+      'Sou formado em Análise e Desenvolvimento de Sistemas e trabalho com desenvolvimento de software. Tenho experiência com Java, Spring Boot, Angular, C#, .NET e bancos de dados. Gosto de entender o problema, colocar a mão no código e buscar uma solução que funcione bem.',
     icon: 'profile',
     audioAvailable: true,
   },
@@ -54,7 +54,7 @@ export const DEMO_RESPONSES: ResponseCard[] = [
     title: 'Experiência profissional',
     category: 'Trajetória',
     answer:
-      'Na minha trajetória, trabalhei em produtos e equipes com diferentes desafios. Procuro entender o contexto, dividir o trabalho em etapas e manter a comunicação próxima durante a entrega.',
+      'Já trabalhei em empresas e projetos diferentes. Na ITIX, trabalhei com Java, Spring Boot e Angular. Na Engineering, participei de um projeto para a Volvo, com foco em Angular e integração com APIs. Também trabalhei com C# e .NET em projetos para a Unimed e a Ouro Safra.',
     icon: 'briefcase',
     audioAvailable: true,
   },
@@ -63,7 +63,7 @@ export const DEMO_RESPONSES: ResponseCard[] = [
     title: 'Projetos desenvolvidos',
     category: 'Trajetória',
     answer:
-      'Nos projetos em que participei, contribui desde a compreensão do problema até a implementação e manutenção. Tenho atenção à qualidade do código, à experiência de uso e à evolução contínua.',
+      'Na ITIX, trabalhei em aplicações SaaS e tive contato com Docker, PostgreSQL, RabbitMQ, Keycloak e Flyway. Na Engineering, participei da modernização de um sistema da Volvo. Na Ouro Safra, trabalhei em um sistema de pesagem e classificação de caminhões, integrado a balanças, sensores, cancelas e ao ERP.',
     icon: 'projects',
     audioAvailable: false,
   },
@@ -72,7 +72,7 @@ export const DEMO_RESPONSES: ResponseCard[] = [
     title: 'Java e orientação a objetos',
     category: 'Java',
     answer:
-      'Uso Java para desenvolver aplicações organizadas em responsabilidades claras. Conceitos de orientação a objetos ajudam a manter o código coeso, facilitar testes e permitir evolução segura.',
+      'Trabalhei com Java na ITIX e na Engineering, usando Spring Boot. A orientação a objetos ajuda a organizar o código em classes com responsabilidades claras. No dia a dia, isso facilita a manutenção, os testes e a evolução das funcionalidades.',
     icon: 'code',
     audioAvailable: true,
   },
@@ -81,7 +81,7 @@ export const DEMO_RESPONSES: ResponseCard[] = [
     title: 'Spring Boot',
     category: 'Java',
     answer:
-      'Com Spring Boot, estruturo serviços e APIs aproveitando a configuração automática do framework. Organizo a aplicação em camadas e mantenho regras de negócio separadas da infraestrutura.',
+      'Usei Spring Boot na ITIX, no desenvolvimento e na manutenção de aplicações SaaS. Ele era usado no back-end para organizar os serviços e disponibilizar APIs para o sistema. Também tive contato com Java e Spring Boot no projeto da Volvo, na Engineering.',
     icon: 'layers',
     audioAvailable: false,
   },
@@ -90,7 +90,7 @@ export const DEMO_RESPONSES: ResponseCard[] = [
     title: 'C# e .NET',
     category: 'C# e .NET',
     answer:
-      'Em C# e .NET, valorizo a tipagem, a organização em serviços e a clareza das dependências. A plataforma oferece recursos sólidos para construir aplicações e APIs que podem ser testadas e mantidas.',
+      'Trabalhei com C# e .NET em projetos para a Unimed e a Ouro Safra. Na Unimed, atuei em aplicações e portais com Angular e Oracle. Na Ouro Safra, usei C# e .NET 9 em um sistema agroindustrial de pesagem e classificação de caminhões.',
     icon: 'code',
     audioAvailable: true,
   },
@@ -99,7 +99,7 @@ export const DEMO_RESPONSES: ResponseCard[] = [
     title: 'APIs REST',
     category: 'Arquitetura',
     answer:
-      'Ao desenhar uma API REST, mantenho recursos e métodos HTTP consistentes, valido entradas e retorno códigos de status adequados. Também considero documentação, segurança e compatibilidade.',
+      'Trabalhei com APIs REST tanto no back-end quanto na integração com o Angular. A tela envia uma requisição, a API recebe os dados, executa as regras necessárias e devolve uma resposta, normalmente em JSON. Também trabalhei com manutenção e integração desses serviços.',
     icon: 'api',
     audioAvailable: true,
   },
@@ -108,7 +108,7 @@ export const DEMO_RESPONSES: ResponseCard[] = [
     title: 'PostgreSQL',
     category: 'Dados',
     answer:
-      'Uso PostgreSQL para persistir dados relacionais com integridade e consultas bem estruturadas. Analiso índices e planos de execução quando preciso melhorar o desempenho.',
+      'Usei PostgreSQL na ITIX, inclusive com Docker para subir o banco no ambiente de desenvolvimento e Flyway para controlar as migrações. Também trabalhei com bancos relacionais em outros projetos, fazendo consultas e analisando dados durante a manutenção dos sistemas.',
     icon: 'database',
     audioAvailable: false,
   },
@@ -117,7 +117,7 @@ export const DEMO_RESPONSES: ResponseCard[] = [
     title: 'Docker',
     category: 'Infraestrutura',
     answer:
-      'Docker ajuda a padronizar ambientes de desenvolvimento e execução. Gosto de manter imagens enxutas e configurações explícitas para reduzir diferenças entre ambientes.',
+      'Na ITIX, usei Docker para executar o PostgreSQL em um container no ambiente de desenvolvimento. Assim, o banco ficava disponível para a aplicação sem precisar instalar o PostgreSQL diretamente na máquina.',
     icon: 'docker',
     audioAvailable: true,
   },
@@ -126,7 +126,7 @@ export const DEMO_RESPONSES: ResponseCard[] = [
     title: 'Angular e componentes',
     category: 'Front-end',
     answer:
-      'Em Angular, organizo a interface em componentes com responsabilidades bem definidas. Isso facilita a reutilização, a manutenção e a construção de fluxos acessíveis.',
+      'Trabalhei com Angular na ITIX e na Engineering. Na Engineering, no projeto da Volvo, desenvolvi e ajustei telas e funcionalidades que consumiam APIs REST. No Angular, os componentes cuidam das partes da tela e os serviços concentram funções compartilhadas e a comunicação com o back-end.',
     icon: 'layers',
     audioAvailable: true,
   },
@@ -135,7 +135,7 @@ export const DEMO_RESPONSES: ResponseCard[] = [
     title: 'Desafios técnicos',
     category: 'Colaboração',
     answer:
-      'Quando encontro um desafio técnico, começo esclarecendo o problema e suas restrições. Depois comparo alternativas, valido a solução em partes e compartilho decisões com o time.',
+      'Um desafio que encontrei foi trabalhar em um sistema da Ouro Safra integrado a equipamentos como balanças, sensores, cancelas e leitores de TAG. Era importante que a identificação do caminhão, a pesagem e a liberação acontecessem na ordem correta. Eu analisava o fluxo do sistema e as integrações para localizar e corrigir problemas.',
     icon: 'sparkles',
     audioAvailable: false,
   },
@@ -144,7 +144,7 @@ export const DEMO_RESPONSES: ResponseCard[] = [
     title: 'Experiências com equipes',
     category: 'Colaboração',
     answer:
-      'Trabalho bem em equipes que compartilham contexto e feedback com respeito. Procuro ouvir diferentes perspectivas e contribuir para que as decisões e prioridades fiquem claras.',
+      'Nos projetos em que participei, trabalhei junto com outras pessoas de desenvolvimento e áreas do cliente. Procuro entender o que precisa ser feito, conversar quando tenho alguma dúvida e acompanhar as tarefas até a entrega. Também utilizava Pull Requests para revisar e acompanhar as alterações.',
     icon: 'team',
     audioAvailable: true,
   },
