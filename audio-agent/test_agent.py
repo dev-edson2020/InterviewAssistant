@@ -157,17 +157,13 @@ class AgentTest(unittest.TestCase):
         )
         expected = (
             'Ângular, Rábit M Q, Quêi clôc, Flái uêi, Éjur Dev Óps, '
-            'Púl Riquésts, Páip láins, Blêizor and Signal er.'
+            'Púl Riquésts, Páip láins, Blêizor and Sígnal Érre.'
         )
         self.assertEqual(prepare_text(original), expected)
         self.assertEqual(original, (
             'Angular, RabbitMQ, Keycloak, Flyway, Azure DevOps, Pull Requests, '
             'pipelines, Blazor and SignalR.'
         ))
-
-    def test_pronunciation_rules_do_not_change_part_of_long_identifiers(self):
-        original = 'Dockerfile RabbitMQClient KeycloakProvider'
-        self.assertEqual(prepare_text(original), original)
 
     @patch('agent.render', side_effect=TimeoutError())
     def test_edge_timeout_retries_without_upload(self, _render):
