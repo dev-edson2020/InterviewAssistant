@@ -108,11 +108,11 @@ class AgentTest(unittest.TestCase):
     def test_technical_terms_receive_brazilian_portuguese_speech_aliases(self):
         original = (
             'APIs REST, API, RabbitMQ, Keycloak, Flyway, Docker, PostgreSQL, '
-            'MySQL, SQL Server, SQL, Spring Boot, Angular, TypeScript, C# e .NET.'
+            'MySQL, Oracle, SQL Server, SQL, Spring Boot, Angular, TypeScript, C# e .NET.'
         )
         expected = (
             'A, Pê, Is Rést, A, Pê, I, Rábit M Q, Quêi clôc, Flái uêi, '
-            'Dóquer, Póst-gres Quê Éle, Mai Ésse Quê Éle, '
+            'Dóquer, Póst-gres Quê Éle, Mai Ésse Quê Éle, Óracle, '
             'Ésse, Quê, Éle Sérver, Ésse, Quê, Éle, '
             'Spríng Bút, Ângular, Táip Script, C sharp e dot net.'
         )
