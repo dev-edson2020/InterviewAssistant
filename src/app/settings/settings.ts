@@ -1,5 +1,4 @@
 import { Component, computed, DestroyRef, effect, inject, OnDestroy, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
 import { PlaybackSettings } from '../core/services/playback-settings.service';
 import { NoticeComponent } from '../shared/notice.component';
 import { InterviewDataService } from '../core/services/interview-data.service';
@@ -8,7 +7,7 @@ import { AudioBatch } from '../core/services/audio-batch';
 
 @Component({
   selector: 'app-settings',
-  imports: [RouterLink, NoticeComponent],
+  imports: [NoticeComponent],
   providers: [AudioLibrary],
   templateUrl: './settings.html',
   styleUrl: './settings.scss',
