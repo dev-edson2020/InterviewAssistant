@@ -20,6 +20,6 @@ describe('App', () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
     const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('img')?.alt).toBe('Interview Assistant');
+    expect(compiled.querySelector('.app-header__brand-copy strong')?.textContent?.trim()).toBe('Interview Assistant');
   });
 });
