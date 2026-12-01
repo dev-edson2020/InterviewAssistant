@@ -22,7 +22,7 @@ describe('AppNavigation', () => {
         { provide: AuthService, useValue: { status } },
         { provide: InterviewDataService, useValue: { audioOwner: owner } },
         provideRouter([
-          { path: '', component: RouteStub },
+          { path: '', pathMatch: 'full', redirectTo: 'preparations' },
           { path: 'preparations/lista/responses', pathMatch: 'full', redirectTo: 'preparations' },
           { path: 'preparations', component: RouteStub },
           { path: 'preparations/:preparationId/responses', component: RouteStub },
@@ -32,34 +32,49 @@ describe('AppNavigation', () => {
     });
   });
 
-  it('distinguishes Início and Preparações and returns to the last opened responses', async () => {
+  it('uses Preparações as the entry screen and keeps only Preparações and Ajustes in navigation', async () => {
+    const fixture = TestBed.createComponent(AppNavigation);
+    const router = TestBed.inject(Router);
+
+    await router.navigateByUrl('/');
+    fixture.detectChanges();
+
+    expect(router.url).toBe('/preparations');
+    const links = Array.from(fixture.nativeElement.querySelectorAll('nav a')) as HTMLAnchorElement[];
+    expect(links).toHaveLength(2);
+    expect(links.map(link => link.textContent.trim())).toEqual(['Preparações', 'Ajustes']);
+    expect(fixture.nativeElement.querySelector('.app-navigation__unavailable')).toBeNull();
+    expect(fixture.nativeElement.querySelector('a[href="/preparations"]').getAttribute('aria-current')).toBe('page');
+  });
+
+  it('keeps Preparações active while a preparation response list is open', async () => {
     const fixture = TestBed.createComponent(AppNavigation);
     const router = TestBed.inject(Router);
     const active = TestBed.inject(ActivePreparation);
-    await router.navigateByUrl('/');
-    fixture.detectChanges();
-    expect(fixture.nativeElement.querySelector('a[href="/"]').getAttribute('aria-current')).toBe('page');
-    expect(fixture.nativeElement.querySelector('a[href="/preparations"]').getAttribute('aria-current')).toBeNull();
-    expect(fixture.nativeElement.querySelector('.app-navigation__unavailable')).not.toBeNull();
 
     await router.navigateByUrl('/preparations/alpha/responses');
     fixture.detectChanges();
-    expect(active.id()).toBe('alpha');
-    expect(fixture.nativeElement.querySelector('a[href="/preparations/alpha/responses"]').getAttribute('aria-current')).toBe('page');
 
-    await router.navigateByUrl('/preparations/lista/responses');
-    fixture.detectChanges();
-    expect(router.url).toBe('/preparations');
-    expect(fixture.nativeElement.querySelector('a[href="/preparations"]').getAttribute('aria-current')).toBe('page');
     expect(active.id()).toBe('alpha');
-    expect(fixture.nativeElement.querySelector('a[href="/preparations/alpha/responses"]')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('a[href="/preparations"]').getAttribute('aria-current')).toBe('page');
+    expect(fixture.nativeElement.querySelector('a[href="/preparations/alpha/responses"]')).toBeNull();
 
     await router.navigateByUrl('/preparations/beta/responses');
     fixture.detectChanges();
     expect(active.id()).toBe('beta');
+
     await router.navigateByUrl('/preparations');
     fixture.detectChanges();
-    expect(fixture.nativeElement.querySelector('a[href="/preparations/beta/responses"]')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('a[href="/preparations"]').getAttribute('aria-current')).toBe('page');
+  });
+
+  it('marks Ajustes as active on the settings screen', async () => {
+    const fixture = TestBed.createComponent(AppNavigation);
+    await TestBed.inject(Router).navigateByUrl('/configuracoes');
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('a[href="/configuracoes"]').getAttribute('aria-current')).toBe('page');
+    expect(fixture.nativeElement.querySelector('a[href="/preparations"]').getAttribute('aria-current')).toBeNull();
   });
 
   it('clears the active preparation when the user signs out', async () => {
