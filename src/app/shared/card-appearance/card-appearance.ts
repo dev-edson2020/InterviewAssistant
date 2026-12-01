@@ -15,6 +15,7 @@ export class CardAppearance {
   @Input({ required: true }) icon = '';
   @Input({ required: true }) color = '';
   @Input() disabled = false;
+  @Input() showColors = true;
   @Output() iconChange = new EventEmitter<string>();
   @Output() colorChange = new EventEmitter<string>();
   protected readonly colors = CARD_COLORS;

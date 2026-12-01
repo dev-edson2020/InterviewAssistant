@@ -4,8 +4,10 @@
     <span class="appearance__toggle-summary">
       <app-card-icon [icon]="icon" />
       <span>{{ selected?.label || icon }}</span>
-      <span class="appearance__swatch" [style.background]="color" aria-hidden="true"></span>
-      <span>{{ color }}</span>
+      @if (showColors) {
+        <span class="appearance__swatch" [style.background]="color" aria-hidden="true"></span>
+        <span>{{ color }}</span>
+      }
     </span>
     <span class="appearance__chevron" [class.appearance__chevron--open]="expanded" aria-hidden="true"><svg viewBox="0 0 20 20" focusable="false"><path d="m5 7.5 5 5 5-5" /></svg></span>
   </button>
@@ -13,15 +15,19 @@
   <div class="appearance__selection">
     <app-card-icon [icon]="icon" />
     <span>{{ selected?.label || icon }}</span>
-    <span class="appearance__separator" aria-hidden="true"></span>
-    <span class="appearance__swatch" [style.background]="color" aria-hidden="true"></span>
-    <span>{{ color }}</span>
+    @if (showColors) {
+      <span class="appearance__separator" aria-hidden="true"></span>
+      <span class="appearance__swatch" [style.background]="color" aria-hidden="true"></span>
+      <span>{{ color }}</span>
+    }
   </div>
+  @if (showColors) {
   <div class="appearance__tabs" role="tablist" aria-label="Personalização do card">
     <button type="button" role="tab" data-tab="icons" [id]="id + '-icons'" [attr.aria-controls]="id + '-panel'" [attr.aria-selected]="tab === 'icons'" [attr.tabindex]="tab === 'icons' ? 0 : -1" [disabled]="disabled" (click)="switchTab('icons')" (keydown.arrowright)="$event.preventDefault(); switchTab('colors', true)" (keydown.arrowleft)="$event.preventDefault(); switchTab('colors', true)">Ícones</button>
     <button type="button" role="tab" data-tab="colors" [id]="id + '-colors'" [attr.aria-controls]="id + '-panel'" [attr.aria-selected]="tab === 'colors'" [attr.tabindex]="tab === 'colors' ? 0 : -1" [disabled]="disabled" (click)="switchTab('colors')" (keydown.arrowright)="$event.preventDefault(); switchTab('icons', true)" (keydown.arrowleft)="$event.preventDefault(); switchTab('icons', true)">Cores</button>
   </div>
-  <div class="appearance__panel" role="tabpanel" [id]="id + '-panel'" [attr.aria-labelledby]="id + '-' + tab">
+  }
+  <div class="appearance__panel" [attr.role]="showColors ? 'tabpanel' : 'group'" [id]="id + '-panel'" [attr.aria-labelledby]="showColors ? id + '-' + tab : null" [attr.aria-label]="showColors ? null : 'Selecionar ícone'">
     @if (tab === 'icons') {
       @for (category of categories; track category.label) {
         <h3 class="appearance__category">{{ category.label }}</h3>
@@ -31,7 +37,7 @@
           }
         </div>
       }
-    } @else {
+    } @else if (showColors) {
       <div class="appearance__colors">
         @for (choice of colors; track choice; let index = $index) {
           <button type="button" [attr.aria-label]="'Cor ' + (index + 1) + ', ' + choice" [attr.aria-pressed]="color === choice" [disabled]="disabled" (click)="colorChange.emit(choice)"><span [style.background]="choice"></span></button>

@@ -211,7 +211,9 @@ describe('reprodução nos cards', () => {
     expect(editor.querySelector<HTMLTextAreaElement>('textarea[name=answer]')?.value).toBe(response.answer);
     (editor.querySelector('.appearance__toggle') as HTMLButtonElement).click(); harness.detectChanges();
     expect(editor.querySelector('[aria-label="Equipe"]')?.getAttribute('aria-pressed')).toBe('true');
-    expect(editor.querySelector('.appearance__selection')?.textContent).toContain('#123456');
+    expect(editor.querySelector('.appearance__selection')?.textContent).not.toContain('#123456');
+    expect(editor.querySelector('[data-tab="colors"]')).toBeNull();
+    expect(editor.querySelector('[aria-label="Equipe"]')?.getAttribute('aria-pressed')).toBe('true');
   }, 15000);
 
 });
