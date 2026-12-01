@@ -3,7 +3,7 @@ import { Component, computed, ElementRef, inject, OnInit, signal } from '@angula
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { InterviewDataService, interviewDataMessage } from '../core/services/interview-data.service';
-import { CARD_COLORS } from '../core/models/card-colors';
+import { CARD_COLORS, cardColor } from '../core/models/card-colors';
 import { DeletionService } from '../core/services/deletion.service';
 import { Preparation, PreparationIcon } from '../core/models/preparation.model';
 import { cardIcon } from '../core/models/card-icons';
