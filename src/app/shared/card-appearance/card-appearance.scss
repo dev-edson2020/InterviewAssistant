@@ -55,9 +55,23 @@
 .appearance__chevron {
   grid-column: 2;
   grid-row: 1;
-  color: t.$color-text-muted;
-  font-size: 1.2rem;
-  transition: transform .18s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  color: t.$color-primary;
+  transition: transform .2s ease;
+}
+.appearance__chevron svg {
+  display: block;
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 .appearance__chevron--open { transform: rotate(180deg); }
 .appearance__toggle:focus-visible { outline: 2px solid t.$color-primary; outline-offset: 4px; border-radius: 6px; }
@@ -65,5 +79,5 @@
 @media (max-width: 420px) {
   .appearance__toggle { grid-template-columns: 1fr auto; }
   .appearance__toggle-summary { grid-column: 1; grid-row: 2; }
-  .appearance__chevron { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
+  .appearance__chevron { grid-column: 2; grid-row: 1; align-self: center; }
 }
