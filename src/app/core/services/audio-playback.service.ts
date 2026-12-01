@@ -26,7 +26,7 @@ export class AudioPlayback {
     this.media.preload = 'none';
     this.media.addEventListener('play', () => this.playing.set(true));
     this.media.addEventListener('pause', () => this.playing.set(false));
-    this.media.addEventListener('ended', () => this.playing.set(false));
+    this.media.addEventListener('ended', () => this.stop());
     this.media.addEventListener('timeupdate', () => this.updateTime());
     this.media.addEventListener('loadedmetadata', () => this.updateTime());
     this.media.addEventListener('error', () => this.error.set('Falha ao carregar o áudio. Toque para tentar novamente.'));
