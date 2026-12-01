@@ -202,8 +202,7 @@
   border: 1px solid rgba(34,211,238,.65); border-radius: 50%; color: #22d3ee;
   background: rgba(6,182,212,.08);
 }
-.response-card__audio svg { inline-size: 17px; block-size: 17px; fill: currentColor; stroke: none; }
-.response-card__audio svg path { d: path("M8 5v14l11-7z"); }
+.response-card__audio svg { inline-size: 18px; block-size: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .response-card .card-menu-trigger { position: absolute; inset-inline-end: 0; inset-block-start: 0; inline-size: 28px; min-block-size: 28px; block-size: 28px; border-radius: 50%; background: transparent; color: #9bb1c2; font-size: 18px; }
 .response-card__body { padding-inline-end: 35px; }
 .mobile-bottom-nav {
