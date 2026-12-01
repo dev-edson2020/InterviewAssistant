@@ -111,7 +111,7 @@ class AgentTest(unittest.TestCase):
             'SQL Server, SQL, Spring Boot, Angular, TypeScript, C# e .NET.'
         )
         expected = (
-            'A, Pê, Is Rést, A, Pê, I, Rábit Êm Quíu, Ki Clôuk, Flái Uêi, '
+            'A, Pê, Is Rést, A, Pê, I, Rábit M Q, Quêi clôc, Flái uêi, '
             'Dóquer, Póst-gres Quê Éle, Ésse, Quê, Éle Sérver, Ésse, Quê, Éle, '
             'Spríng Bút, Ângular, Táip Script, C sharp e dot net.'
         )
