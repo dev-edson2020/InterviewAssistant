@@ -291,8 +291,6 @@ AUDIO_PRONUNCIATION_RULES = (
     (r"\bPull Request\b", "Púl Riquést"),
     (r"\bPipelines\b", "Páip láins"),
     (r"\bPipeline\b", "Páip láin"),
-    (r"\bEngineering\b", "Ênginíring"),
-    (r"\bITIX\b", "Ítics"),
     (r"\bSQL\s+Server\b", "Ésse, Quê, Éle Sérver"),
     (r"\bPostgreSQL\b", "Póst-gres Quê Éle"),
     (r"\bPostgres\b", "Póst-gres"),
