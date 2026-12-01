@@ -90,7 +90,7 @@ export class AuthService {
   }
 
   private isPrivatePath(path: string): boolean {
-    return path === '/' || path === '/configuracoes' || /^\/preparations\/[^/]+\/responses(?:\/new|\/[^/]+\/edit)?$/.test(path);
+    return path === '/' || path === '/preparations' || path === '/configuracoes' || /^\/preparations\/[^/]+\/responses(?:\/new|\/[^/]+\/edit)?$/.test(path);
   }
 
   private get configuredClient(): SupabaseClient {

@@ -98,10 +98,13 @@ describe('authentication through the application routes', () => {
     expect(router.url).toBe('/');
     expect(fixture.nativeElement.querySelector('app-home')).not.toBeNull();
     await navigate('/preparations');
-    expect(router.url).toBe('/preparations/lista/responses');
+    expect(router.url).toBe('/preparations');
     expect(heading()).toBe('Preparações');
     expect(fixture.nativeElement.querySelectorAll('.preparation-grid')).toHaveLength(1);
     expect(fixture.nativeElement.querySelector('.preparation-grid [data-preparation="angular"]')).not.toBeNull();
+    await navigate('/preparations/lista/responses');
+    expect(router.url).toBe('/preparations');
+    expect(heading()).toBe('Prepara\u00e7\u00f5es');
 
     const avatar = fixture.nativeElement.querySelector('app-header button[aria-label="Conta"]') as HTMLButtonElement;
     avatar.click();

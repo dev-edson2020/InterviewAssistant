@@ -4,7 +4,7 @@
   } @else if (error()) {
     <div class="home__state"><p class="status-message status-message--error" role="alert">{{ error() }}</p><button class="button button--secondary" type="button" (click)="load()">Tentar novamente</button></div>
   } @else if (current(); as preparation) {
-    <a class="home-preparation" routerLink="/preparations/lista/responses" aria-label="Escolher preparação">
+    <a class="home-preparation" routerLink="/preparations" aria-label="Escolher preparação">
       <span class="home-preparation__icon" aria-hidden="true"><app-card-icon [icon]="preparation.icon" /></span>
       <span class="home-preparation__copy"><small>Preparação ativa @if (data.isDemo(preparation.id)) { · Demonstração }</small><h1>{{ preparation.title }}</h1></span>
       <span class="home-preparation__arrow" aria-hidden="true">›</span>
@@ -46,7 +46,7 @@
       <a class="home-responses__all" [routerLink]="['/preparations', preparation.id, 'responses']">Ver todas as respostas <span aria-hidden="true">›</span></a>
     </section>
   } @else {
-    <div class="home__state"><h1>Nenhuma preparação selecionada</h1><p>Escolha ou crie uma preparação para começar.</p><a class="button button--primary" routerLink="/preparations/lista/responses">Ver preparações</a></div>
+    <div class="home__state"><h1>Nenhuma preparação selecionada</h1><p>Escolha ou crie uma preparação para começar.</p><a class="button button--primary" routerLink="/preparations">Ver preparações</a></div>
   }
 </main>
 

@@ -23,7 +23,8 @@ describe('AppNavigation', () => {
         { provide: InterviewDataService, useValue: { audioOwner: owner } },
         provideRouter([
           { path: '', component: RouteStub },
-          { path: 'preparations/lista/responses', component: RouteStub },
+          { path: 'preparations/lista/responses', pathMatch: 'full', redirectTo: 'preparations' },
+          { path: 'preparations', component: RouteStub },
           { path: 'preparations/:preparationId/responses', component: RouteStub },
           { path: 'configuracoes', component: RouteStub },
         ]),
@@ -38,7 +39,7 @@ describe('AppNavigation', () => {
     await router.navigateByUrl('/');
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('a[href="/"]').getAttribute('aria-current')).toBe('page');
-    expect(fixture.nativeElement.querySelector('a[href="/preparations/lista/responses"]').getAttribute('aria-current')).toBeNull();
+    expect(fixture.nativeElement.querySelector('a[href="/preparations"]').getAttribute('aria-current')).toBeNull();
     expect(fixture.nativeElement.querySelector('.app-navigation__unavailable')).not.toBeNull();
 
     await router.navigateByUrl('/preparations/alpha/responses');
@@ -48,9 +49,17 @@ describe('AppNavigation', () => {
 
     await router.navigateByUrl('/preparations/lista/responses');
     fixture.detectChanges();
-    expect(fixture.nativeElement.querySelector('a[href="/preparations/lista/responses"]').getAttribute('aria-current')).toBe('page');
+    expect(router.url).toBe('/preparations');
+    expect(fixture.nativeElement.querySelector('a[href="/preparations"]').getAttribute('aria-current')).toBe('page');
     expect(active.id()).toBe('alpha');
     expect(fixture.nativeElement.querySelector('a[href="/preparations/alpha/responses"]')).not.toBeNull();
+
+    await router.navigateByUrl('/preparations/beta/responses');
+    fixture.detectChanges();
+    expect(active.id()).toBe('beta');
+    await router.navigateByUrl('/preparations');
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('a[href="/preparations/beta/responses"]')).not.toBeNull();
   });
 
   it('clears the active preparation when the user signs out', async () => {

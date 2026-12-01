@@ -1,9 +1,13 @@
+import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { InterviewDataError, InterviewDataService } from '../core/services/interview-data.service';
 import { ResponseEditor } from './response-editor';
 import { AudioLibrary } from '../core/services/audio-library.service';
+
+@Component({ template: '<p>Lista de preparações</p>' })
+class PreparationsScreen {}
 
 describe('ResponseEditor', () => {
   const preparation = { id: 'angular', title: 'Angular', summary: '', icon: 'angular', topics: [] };
@@ -18,6 +22,7 @@ describe('ResponseEditor', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([
+          { path: 'preparations', component: PreparationsScreen },
           { path: 'preparations/:preparationId/responses/new', component: ResponseEditor },
           { path: 'preparations/:preparationId/responses/:responseId/edit', component: ResponseEditor },
         ]),
@@ -81,6 +86,10 @@ describe('ResponseEditor', () => {
     expect(harness.routeNativeElement?.querySelector('h1')?.textContent).toBe('Editor indisponível');
     expect(harness.routeNativeElement?.querySelector('form')).toBeNull();
     expect(saveResponse).not.toHaveBeenCalled();
+    harness.routeNativeElement!.querySelector<HTMLAnchorElement>('a')!.click();
+    await harness.fixture.whenStable();
+    expect(TestBed.inject(Router).url).toBe('/preparations');
+    expect(harness.routeNativeElement?.textContent).toContain('Lista de preparações');
   });
 
   it('sugere um ícone e salva a escolha manual', async () => {

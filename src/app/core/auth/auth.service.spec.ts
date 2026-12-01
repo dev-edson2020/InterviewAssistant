@@ -177,11 +177,12 @@ describe('AuthService', () => {
     expect(service.navigationTarget('//example.test')).toBe('/');
     expect(service.navigationTarget('/auth/callback')).toBe('/');
     expect(service.navigationTarget('/preparations/angular/responses/java/edit')).toBe('/preparations/angular/responses/java/edit');
+    expect(service.navigationTarget('/preparations')).toBe('/preparations');
     expect(service.navigationTarget('/preparations/lista/responses')).toBe('/preparations/lista/responses');
   });
 
-  it('treats the reserved preparations list as private on account change and logout', async () => {
-    Object.defineProperty(TestBed.inject(Router), 'url', { value: '/preparations/lista/responses' });
+  it('treats the preparations list as private on account change and logout', async () => {
+    Object.defineProperty(TestBed.inject(Router), 'url', { value: '/preparations' });
     await service.initialize();
     emit('SIGNED_IN', session('A'));
     navigate.mockClear();
@@ -193,7 +194,7 @@ describe('AuthService', () => {
   });
 
   it('redirects an expired session and recovery session away from the preparations list', async () => {
-    Object.defineProperty(TestBed.inject(Router), 'url', { value: '/preparations/lista/responses' });
+    Object.defineProperty(TestBed.inject(Router), 'url', { value: '/preparations' });
     await service.initialize();
     emit('SIGNED_IN', session('A', 2));
     sdk.getSession.mockResolvedValue({ data: { session: null }, error: new Error('expired') });

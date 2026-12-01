@@ -14,10 +14,26 @@ import { Router } from '@angular/router';
 class OtherScreen {}
 
 describe('reprodução nos cards', () => {
+  it('retorna à lista de preparações quando a preparação está indisponível', async () => {
+    TestBed.configureTestingModule({ providers: [
+      provideRouter([{ path: 'preparations/:preparationId/responses', component: ResponseList }, { path: 'preparations', component: OtherScreen }]),
+      { provide: InterviewDataService, useValue: { isDemo: () => true, getResponses: () => [], loadPreparation: async () => { throw new Error('Indisponível'); } } },
+    ] });
+    TestBed.overrideComponent(ResponseList, { set: { providers: [{ provide: AudioLibrary, useValue: { open: () => {} } }] } });
+    const harness = await RouterTestingHarness.create('/preparations/ausente/responses');
+    await harness.fixture.whenStable();
+    harness.detectChanges();
+    expect(harness.routeNativeElement?.querySelector('h1')?.textContent).toContain('Preparação indisponível');
+    harness.routeNativeElement!.querySelector<HTMLAnchorElement>('a')!.click();
+    await harness.fixture.whenStable();
+    expect(TestBed.inject(Router).url).toBe('/preparations');
+    expect(harness.routeNativeElement?.textContent).toContain('Outra tela');
+  });
+
   it('atualiza a duração do card quando a biblioteca recebe o áudio concluído', async () => {
     const response = { id: 'one', title: 'Resposta', answer: 'Texto', category: 'Geral', icon: 'code', audioAvailable: false };
     const entries = signal({ one: { storage_path: 'one.mp3', state: 'ready', duration_seconds: 0.72 } });
-    TestBed.configureTestingModule({ providers: [provideRouter([{ path: 'preparations/:preparationId/responses', component: ResponseList }]), {
+    TestBed.configureTestingModule({ providers: [provideRouter([{ path: 'preparations/:preparationId/responses', component: ResponseList }, { path: 'preparations', component: OtherScreen }]), {
       provide: InterviewDataService, useValue: { isDemo: () => false, getResponses: () => [response],
         loadPreparation: async () => ({ id: 'p', title: 'Preparação' }), loadResponses: async () => {} },
     }] });
@@ -28,6 +44,11 @@ describe('reprodução nos cards', () => {
     entries.set({ one: { storage_path: 'new.mp3', state: 'ready', duration_seconds: 45.96 } });
     harness.detectChanges();
     expect(harness.routeNativeElement!.querySelector('.response-card__time')?.textContent?.trim()).toBe('0:45');
+    const back = harness.routeNativeElement!.querySelector<HTMLAnchorElement>('a[aria-label="Voltar às preparações"]')!;
+    back.click();
+    await harness.fixture.whenStable();
+    expect(TestBed.inject(Router).url).toBe('/preparations');
+    expect(harness.routeNativeElement?.textContent).toContain('Outra tela');
   });
 
   it('reproduz, pausa e troca de resposta usando um único elemento de mídia', async () => {
