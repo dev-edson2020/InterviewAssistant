@@ -132,6 +132,21 @@ export class ResponseList {
     if (this.organizing()) this.organizing.set(false);
   }
 
+  protected audioStatus(id: string): { label: string; kind: string; action: boolean } {
+    const entry = this.audio.entries()[id];
+    if (this.generatingId() === id) return { label: 'Solicitando áudio…', kind: 'busy', action: false };
+    if (this.audio.loading()) return { label: 'Consultando áudio…', kind: 'neutral', action: false };
+    if (this.audio.error()) return { label: 'Áudio indisponível', kind: 'error', action: false };
+    if (entry?.state === 'waiting') return { label: 'Aguardando agente', kind: 'busy', action: false };
+    if (entry?.state === 'pending' || entry?.state === 'processing') return { label: 'Gerando áudio', kind: 'busy', action: false };
+    if (entry?.state === 'failed') return { label: 'Tentar novamente', kind: 'error', action: true };
+    if (!entry?.storage_path) return { label: 'Gerar áudio', kind: 'neutral', action: true };
+    const freshness = this.audio.freshness()[id];
+    if (freshness === 'changed') return { label: 'Áudio desatualizado', kind: 'warning', action: true };
+    if (freshness === 'updated') return { label: 'Áudio atualizado', kind: 'success', action: false };
+    return { label: 'Verificando áudio', kind: 'neutral', action: false };
+  }
+
   protected async generate(response: ResponseCard): Promise<void> {
     const state = this.audio.entries()[response.id]?.state;
     if (this.generatingId() || ['waiting', 'pending', 'processing'].includes(state ?? '')) return;
