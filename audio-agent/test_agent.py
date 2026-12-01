@@ -108,18 +108,47 @@ class AgentTest(unittest.TestCase):
     def test_technical_terms_receive_brazilian_portuguese_speech_aliases(self):
         original = (
             'APIs REST, API, RabbitMQ, Keycloak, Flyway, Docker, PostgreSQL, '
-            'SQL Server, SQL, Spring Boot, Angular, TypeScript, C# e .NET.'
+            'MySQL, Oracle, SQL Server, SQL, Spring Boot, Angular, TypeScript, C# e .NET.'
         )
         expected = (
             'A, Pê, Is Rést, A, Pê, I, Rábit M Q, Quêi clôc, Flái uêi, '
-            'Dóquer, Póst-gres Quê Éle, Ésse, Quê, Éle Sérver, Ésse, Quê, Éle, '
+            'Dóquer, Póst-gres Quê Éle, Mai Ésse Quê Éle, Óracle, '
+            'Ésse, Quê, Éle Sérver, Ésse, Quê, Éle, '
             'Spríng Bút, Ângular, Táip Script, C sharp e dot net.'
         )
         self.assertEqual(prepare_text(original), expected)
         self.assertEqual(original, (
             'APIs REST, API, RabbitMQ, Keycloak, Flyway, Docker, PostgreSQL, '
-            'SQL Server, SQL, Spring Boot, Angular, TypeScript, C# e .NET.'
+            'MySQL, Oracle, SQL Server, SQL, Spring Boot, Angular, TypeScript, C# e .NET.'
         ))
+
+    def test_interview_cards_terms_receive_speech_aliases(self):
+        original = (
+            'Back-end, front-end, Full Stack, Razor Components, TAG, RFID, '
+            'Engineering, ITIX, container, realm, client, Controller, Service, '
+            'Repository, List, Set, Map, GET, POST, PUT, PATCH, DELETE, '
+            'INNER JOIN e LEFT JOIN.'
+        )
+        expected = (
+            'Béqui end, Frânt end, Fúl Sték, Rêizer Compônents, Tégui, '
+            'Érre, Éfe, I, Dê, Ênginíring, Ítics, Contêiner, Rélm, Cláient, '
+            'Contrôler, Sêrvis, Repózitori, Líst, Sét, Mépi, Guét, Pôust, '
+            'Pút, Pétch, Dilít, Íner Djôin e Léft Djôin.'
+        )
+        self.assertEqual(prepare_text(original), expected)
+        self.assertEqual(original, (
+            'Back-end, front-end, Full Stack, Razor Components, TAG, RFID, '
+            'Engineering, ITIX, container, realm, client, Controller, Service, '
+            'Repository, List, Set, Map, GET, POST, PUT, PATCH, DELETE, '
+            'INNER JOIN e LEFT JOIN.'
+        ))
+
+    def test_pronunciation_rules_do_not_change_part_of_long_identifiers(self):
+        original = (
+            'Dockerfile RabbitMQClient KeycloakProvider '
+            'BackendService FrontendComponent MySQLClient TAGReader'
+        )
+        self.assertEqual(prepare_text(original), original)
 
     def test_user_approved_company_and_tool_pronunciations(self):
         original = (
@@ -128,17 +157,13 @@ class AgentTest(unittest.TestCase):
         )
         expected = (
             'Ângular, Rábit M Q, Quêi clôc, Flái uêi, Éjur Dev Óps, '
-            'Púl Riquésts, Páip láins, Blêizor and Signal er.'
+            'Púl Riquésts, Páip láins, Blêizor and Sígnal Érre.'
         )
         self.assertEqual(prepare_text(original), expected)
         self.assertEqual(original, (
             'Angular, RabbitMQ, Keycloak, Flyway, Azure DevOps, Pull Requests, '
             'pipelines, Blazor and SignalR.'
         ))
-
-    def test_pronunciation_rules_do_not_change_part_of_long_identifiers(self):
-        original = 'Dockerfile RabbitMQClient KeycloakProvider'
-        self.assertEqual(prepare_text(original), original)
 
     @patch('agent.render', side_effect=TimeoutError())
     def test_edge_timeout_retries_without_upload(self, _render):

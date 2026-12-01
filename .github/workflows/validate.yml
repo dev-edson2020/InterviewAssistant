@@ -2,7 +2,7 @@ name: Validate Interview Assistant
 
 on:
   push:
-    branches: [fix/layouts-four-telas-20261201, fix/header-centered-preparations-nav-20261201]
+    branches: [fix/layouts-four-telas-20261201, fix/header-centered-preparations-nav-20261201, fix/pt-br-audio-pronunciation-dictionary-20261201]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -36,3 +36,15 @@ jobs:
 
       - name: Run tests
         run: npm test -- --watch=false
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install audio agent dependencies
+        run: python -m pip install -r audio-agent/edge-tts-test-requirements.txt aiohttp
+
+      - name: Run audio agent tests
+        run: python -m unittest discover -s audio-agent -p "test_*.py"
+
