@@ -38,9 +38,7 @@ describe('gerenciamento de áudios nas configurações', () => {
     section.querySelector<HTMLButtonElement>('button')!.click();
     await fixture.whenStable(); fixture.detectChanges();
     expect(enqueue).toHaveBeenCalledWith('one', true);
-    (fixture.nativeElement.querySelector('.settings__back') as HTMLAnchorElement).click();
-    await fixture.whenStable();
-    expect(TestBed.inject(Router).url).toBe('/preparations');
-    expect(harness.routeNativeElement?.textContent).toContain('Lista de preparações');
+    expect(fixture.nativeElement.querySelector('.settings__back')).toBeNull();
+    expect(TestBed.inject(Router).url).toBe('/configuracoes');
   });
 });
