@@ -1,6 +1,8 @@
 name: Validate Interview Assistant
 
 on:
+  push:
+    branches: [fix/layouts-four-telas-20261201]
   pull_request:
     branches: [main]
   workflow_dispatch:
