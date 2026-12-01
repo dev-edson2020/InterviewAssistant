@@ -63,7 +63,7 @@ describe('reprodução nos cards', () => {
     vi.restoreAllMocks();
   }, 15000);
 
-  it('gera em lote somente os cards sem áudio pronto e atualiza o progresso', async () => {
+  it('regenera em lote os áudios existentes e gera os que faltam', async () => {
     const responses = [
       { id: 'ready', title: 'Já pronto', answer: 'Texto', category: 'Geral', icon: 'code', audioAvailable: false },
       { id: 'missing', title: 'Sem áudio', answer: 'Texto', category: 'Geral', icon: 'code', audioAvailable: false },
@@ -89,8 +89,9 @@ describe('reprodução nos cards', () => {
     button.click();
     await harness.fixture.whenStable();
     harness.detectChanges();
-    expect(enqueue).toHaveBeenCalledTimes(1);
-    expect(enqueue).toHaveBeenCalledWith('missing', false);
+    expect(enqueue).toHaveBeenCalledTimes(2);
+    expect(enqueue).toHaveBeenNthCalledWith(1, 'ready', true);
+    expect(enqueue).toHaveBeenNthCalledWith(2, 'missing', false);
     expect(harness.routeNativeElement!.querySelector('.audio-batch__message')?.textContent).toContain('Todos os áudios');
   });
 
