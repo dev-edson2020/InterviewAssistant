@@ -103,8 +103,27 @@ class AgentTest(unittest.TestCase):
     def test_text_preparation_keeps_original_unchanged(self):
         original = 'Trabalho com C# e .NET.'
         self.assertEqual(prepare_text(original), 'Trabalho com C sharp e dot net.')
-        self.assertEqual(prepare_text('Trabalho com APIs REST e uma API externa.'), 'Trabalho com A P I REST e uma A P I externa.')
         self.assertEqual(original, 'Trabalho com C# e .NET.')
+
+    def test_technical_terms_receive_brazilian_portuguese_speech_aliases(self):
+        original = (
+            'APIs REST, API, RabbitMQ, Keycloak, Flyway, Docker, PostgreSQL, '
+            'SQL Server, SQL, Spring Boot, Angular, TypeScript, C# e .NET.'
+        )
+        expected = (
+            'A, Pê, Is Rést, A, Pê, I, Rábit Êm Quíu, Ki Clôuk, Flái Uêi, '
+            'Dóquer, Póst-gres Quê Éle, Ésse, Quê, Éle Sérver, Ésse, Quê, Éle, '
+            'Spríng Bút, Ângular, Táip Script, C sharp e dot net.'
+        )
+        self.assertEqual(prepare_text(original), expected)
+        self.assertEqual(original, (
+            'APIs REST, API, RabbitMQ, Keycloak, Flyway, Docker, PostgreSQL, '
+            'SQL Server, SQL, Spring Boot, Angular, TypeScript, C# e .NET.'
+        ))
+
+    def test_pronunciation_rules_do_not_change_part_of_long_identifiers(self):
+        original = 'Dockerfile RabbitMQClient KeycloakProvider'
+        self.assertEqual(prepare_text(original), original)
 
     @patch('agent.render', side_effect=TimeoutError())
     def test_edge_timeout_retries_without_upload(self, _render):
