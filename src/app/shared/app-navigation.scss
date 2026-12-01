@@ -4,10 +4,33 @@
 .app-navigation {
   position: fixed; z-index: tokens.$layer-player; inset-inline: 0; inset-block-end: 0;
   display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center;
-  padding: tokens.$space-1 tokens.$space-2 calc(tokens.$space-1 + env(safe-area-inset-bottom, 0px));
+  padding: tokens.$space-1 tokens.$space-3 calc(tokens.$space-1 + env(safe-area-inset-bottom, 0px));
   border-block-start: 1px solid tokens.$color-border; background: tokens.$color-elevated;
-  a { display: grid; justify-items: center; align-content: center; inline-size: min(100%, 220px); min-block-size: 56px; gap: tokens.$space-1; color: tokens.$color-text-secondary; font-size: tokens.$font-size-xs; text-decoration: none; }
-  a[aria-current='page'] { color: tokens.$color-primary; }
+  a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: min(100%, 280px);
+    min-block-size: 52px;
+    gap: tokens.$space-3;
+    padding: tokens.$space-2 tokens.$space-5;
+    border: 1px solid rgba(tokens.$color-primary, 0.42);
+    border-radius: tokens.$radius-md;
+    background: linear-gradient(110deg, rgba(tokens.$color-primary, 0.14), rgba(#0878dc, 0.16));
+    box-shadow: inset 0 1px 0 rgba(tokens.$color-white, 0.05), 0 0 14px rgba(tokens.$color-primary, 0.08);
+    color: tokens.$color-text;
+    font-size: tokens.$font-size-md;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    text-decoration: none;
+    transition: border-color tokens.$duration-fast tokens.$ease-standard, background tokens.$duration-fast tokens.$ease-standard, box-shadow tokens.$duration-fast tokens.$ease-standard;
+  }
+  a[aria-current='page'] {
+    border-color: rgba(tokens.$color-primary, 0.72);
+    background: linear-gradient(110deg, rgba(tokens.$color-primary, 0.2), rgba(#0878dc, 0.2));
+    color: #eafaff;
+    box-shadow: inset 0 0 0 1px rgba(tokens.$color-primary, 0.08), 0 0 18px rgba(tokens.$color-primary, 0.13);
+  }
   a:focus-visible { @include mixins.focus-ring; }
-  svg { inline-size: 20px; block-size: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  svg { inline-size: 24px; block-size: 24px; flex: none; fill: none; stroke: tokens.$color-primary; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
 }
