@@ -1,10 +1,25 @@
 <header class="app-header" aria-label="Interview Assistant">
   <div class="app-header__inner">
-    <img class="app-header__logo" src="assets/brand/interview-assistant-logo.svg" alt="Interview Assistant" />
+    <a class="app-header__brand" href="/" aria-label="Interview Assistant, início">
+      <span class="app-header__brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 48 48" fill="none">
+          <path d="M24 8a5 5 0 0 0-5 5v10a5 5 0 0 0 10 0V13a5 5 0 0 0-5-5Z" />
+          <path d="M14 21v2a10 10 0 0 0 20 0v-2M24 33v7m-7 0h14M8 17v9m32-9v9" />
+          <path d="M5 13v17m38-17v17" opacity=".55"/>
+        </svg>
+      </span>
+      <span class="app-header__brand-copy">
+        <strong>Interview Assistant</strong>
+        <small>Prepare-se para sua próxima entrevista</small>
+      </span>
+    </a>
     @if (auth.status() === 'signed-in') {
       <div class="app-header__account" (keydown.escape)="accountOpen.set(false)">
-        <button class="app-header__avatar" type="button" aria-label="Conta" [attr.aria-expanded]="accountOpen()" (click)="accountOpen.set(!accountOpen())">
-          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 21a8 8 0 0 0-16 0m8-10a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z" /></svg>
+        <button class="app-header__avatar" type="button" aria-label="Perfil e configurações" [attr.aria-expanded]="accountOpen()" (click)="accountOpen.set(!accountOpen())">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M20 21a8 8 0 0 0-16 0m8-10a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z"/>
+            <path d="M19 13.5v2m0 3v.01m-2.6-3.5-1.7-1m1.7 4-1.7 1m6.9-4-1.7-1m1.7 4-1.7 1m-1.6-3.5a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z"/>
+          </svg>
         </button>
         @if (accountOpen()) {
           <div appOverlayHistory class="app-header__menu">
