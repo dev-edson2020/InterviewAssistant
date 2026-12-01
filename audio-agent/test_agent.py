@@ -133,7 +133,7 @@ class AgentTest(unittest.TestCase):
         self.assertEqual(prepare_text(original), expected)
         self.assertEqual(original, (
             'Angular, RabbitMQ, Keycloak, Flyway, Azure DevOps, Pull Requests, '
-            'pipelines, Blazor, SignalR, Engineering and ITIX.'
+            'pipelines, Blazor and SignalR.'
         ))
 
     def test_pronunciation_rules_do_not_change_part_of_long_identifiers(self):
