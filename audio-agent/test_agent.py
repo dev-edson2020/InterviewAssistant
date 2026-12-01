@@ -121,6 +121,21 @@ class AgentTest(unittest.TestCase):
             'SQL Server, SQL, Spring Boot, Angular, TypeScript, C# e .NET.'
         ))
 
+    def test_user_approved_company_and_tool_pronunciations(self):
+        original = (
+            'Angular, RabbitMQ, Keycloak, Flyway, Azure DevOps, Pull Requests, '
+            'pipelines, Blazor, SignalR, Engineering and ITIX.'
+        )
+        expected = (
+            'Ângular, Rábit M Q, Quêi clôc, Flái uêi, Éjur Dev Óps, '
+            'Púl Riquésts, Páip láins, Blêizor, Signal er, Ênginíring and Ítics.'
+        )
+        self.assertEqual(prepare_text(original), expected)
+        self.assertEqual(original, (
+            'Angular, RabbitMQ, Keycloak, Flyway, Azure DevOps, Pull Requests, '
+            'pipelines, Blazor, SignalR, Engineering and ITIX.'
+        ))
+
     def test_pronunciation_rules_do_not_change_part_of_long_identifiers(self):
         original = 'Dockerfile RabbitMQClient KeycloakProvider'
         self.assertEqual(prepare_text(original), original)
