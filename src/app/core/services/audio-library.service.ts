@@ -39,6 +39,8 @@ export class AudioLibrary {
   readonly freshness = signal<Record<string, AudioFreshness>>({});
   private readonly pending = new Map<string, string>();
   private readonly requests = new Map<string, Promise<void>>();
+  private pruning: { owner: string; promise: Promise<void> } | null = null;
+  private lastPrune: { owner: string; at: number } | null = null;
   private inFlight: { preparation: string; owner: string; promise: Promise<void> } | null = null;
   readonly error = signal('');
   readonly loading = computed(() => {
@@ -132,13 +134,57 @@ export class AudioLibrary {
     finally { if (this.requests.get(responseId) === request) this.requests.delete(responseId); }
   }
 
+  // Remove superseded versions through Storage, not SQL. The database permits
+  // removal only when an existing newer ready audio for the same answer survives.
+  private async pruneObsolete(force = false): Promise<void> {
+    const scope = this.data.audioSession();
+    const owner = scope.userId;
+    if (this.pruning?.owner === owner) return this.pruning.promise;
+    if (!force && this.lastPrune?.owner === owner && Date.now() - this.lastPrune.at < 60_000) return;
+    const current = () => !this.destroy.destroyed && this.data.audioSession() === scope;
+    const run = async () => {
+      const { data, error } = await scope.client.rpc('interview_audio_obsolete_paths', {})
+        .setHeader('Authorization', `Bearer ${scope.accessToken}`);
+      if (error) throw error;
+      if (!current()) return;
+      const paths = ((data as { path: string }[] | null) ?? []).map(item => item.path);
+      try {
+        for (let i = 0; i < paths.length; i += 40) {
+          if (!current()) return;
+          const result = await scope.client.storage.from('interview-audios').remove(paths.slice(i, i + 40));
+          if (result.error) throw result.error;
+        }
+      } finally {
+        if (current()) {
+          const result = await scope.client.rpc('interview_audio_obsolete_finalize', {})
+            .setHeader('Authorization', `Bearer ${scope.accessToken}`);
+          if (result.error) throw result.error;
+        }
+      }
+      this.lastPrune = { owner, at: Date.now() };
+    };
+    const promise = run();
+    this.pruning = { owner, promise };
+    try { await promise; }
+    finally { if (this.pruning?.promise === promise) this.pruning = null; }
+  }
+
   private async send(responseId: string, replace: boolean): Promise<void> {
     const scope = this.data.audioSession();
     const id = this.pending.get(responseId) ?? crypto.randomUUID();
     this.pending.set(responseId, id);
-    const { error, status } = await scope.client.rpc('interview_audio_enqueue', {
+    await this.pruneObsolete().catch(() => undefined);
+    if (this.data.audioSession() !== scope) return;
+    const enqueue = () => scope.client.rpc('interview_audio_enqueue', {
       p_response: responseId, p_job: id, p_replace: replace,
     }).setHeader('Authorization', `Bearer ${scope.accessToken}`).retry(false);
+    let result = await enqueue();
+    if (result.error?.message === 'audio_storage_limit' && this.data.audioSession() === scope) {
+      await this.pruneObsolete(true).catch(() => undefined);
+      if (this.data.audioSession() !== scope) return;
+      result = await enqueue();
+    }
+    const { error, status } = result;
     if (this.data.audioSession() !== scope) return;
     if (!error || (status >= 400 && status < 500 && status !== 408 && status !== 429)) {
       this.pending.delete(responseId);
